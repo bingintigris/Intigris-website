@@ -283,99 +283,73 @@ function AiHero({ mode, onMode, onCta }) {
 /*  1 · The AI gap: the statement lights up word by word while scrolling  */
 /* ==================================================================== */
 /* ---------- The AI gap cards: G3 'animated visuals' (chosen by Bing 2026-11-30; G1/G2/G4/G5 in git history 1fdd423).
-   Every visual goes from chaos to order (7 s CSS loop). Three versions per card to compare: ?anim=1|2|3 (default 1). ---------- */
-const A1_CHIPS = () => [
-  [tx('my own prompt', 'mijn eigen prompt'), tx('shared prompts', 'gedeelde prompts'), 6, 12, -8, 6, 32],
-  ['copy-paste', tx('templates', 'templates'), 56, 8, 7, 52, 32],
-  [tx('no policy', 'geen beleid'), tx('AI policy', 'AI-beleid'), 24, 44, -5, 6, 54],
-  [tx('random tool', 'losse tool'), tx('approved tools', 'vaste tools'), 60, 46, 9, 52, 54],
-  [tx('private account', 'privé-account'), tx('team account', 'teamaccount'), 4, 76, 6, 6, 76],
-  [tx('who knows?', 'wie weet?'), tx('one way of working', 'één werkwijze'), 50, 78, -6, 52, 76],
+   Every visual goes from chaos to order (7 s CSS loop).
+   - No structure: V1's loose chips fly into an 'AI policy' document and become its lines (Bing 2026-11-30)
+   - A legal duty: V1 (papers → record folder + §4 stamp) plus a '✓ measures in place' label
+   - Tools, not processes: three new versions to compare, ?anim=1|2|3 (default 1)
+   Earlier versions of all nine animations: git history 00cfef1. ---------- */
+const NS_CHIPS = () => [
+  [tx('my own prompt', 'mijn eigen prompt'), tx('shared prompts', 'gedeelde prompts'), 6, 12, -8],
+  ['copy-paste', tx('templates', 'templates'), 56, 8, 7],
+  [tx('no policy', 'geen beleid'), tx('AI policy', 'AI-beleid'), 24, 44, -5],
+  [tx('random tool', 'losse tool'), tx('approved tools', 'vaste tools'), 60, 46, 9],
+  [tx('private account', 'privé-account'), tx('team account', 'teamaccount'), 4, 76, 6],
+  [tx('who knows?', 'wie weet?'), tx('one way of working', 'één werkwijze'), 50, 78, -6],
 ];
-const C2_TOOLS = () => [['chat', 8, 18, -9], ['mail', 62, 12, 8], ['Excel', 20, 62, 6], ['CRM', 66, 64, -7]];
 const Ord = ({ children, cls = '' }) => <span className={'gv-ord ' + cls}>{children}</span>;
+const Gear = ({ ai }) => (
+  <svg viewBox="0 0 64 64" aria-hidden="true"><circle className="teeth" cx="32" cy="32" r="23" /><circle className="body" cx="32" cy="32" r="17" />{ai ? <text x="32" y="36.5" textAnchor="middle">AI</text> : <circle className="hole" cx="32" cy="32" r="5" />}</svg>
+);
 function GapVisual({ k, v }) {
-  /* ---- 1 · no structure ---- */
-  if (k === 0 && v === 2) return (
-    <div className="gv-vis gv-a2" aria-hidden="true">
-      <svg viewBox="0 0 300 150">
-        <g className="t"><path d="M40 30 C120 140, 180 10, 258 120" /><path d="M40 75 C140 -5, 165 150, 258 30" /><path d="M40 120 C110 60, 200 150, 258 75" /><path d="M40 30 C95 95, 205 105, 258 30" /></g>
-        <g className="o"><path d="M40 30 L134 75" /><path d="M40 75 L134 75" /><path d="M40 120 L134 75" /><path d="M166 75 L258 30" /><path d="M166 75 L258 75" /><path d="M166 75 L258 120" /></g>
-        {[30, 75, 120].map((y) => <circle key={'p' + y} cx="32" cy={y} r="9" className="ppl" />)}
-        {[30, 75, 120].map((y) => <rect key={'t' + y} x="256" y={y - 9} width="18" height="18" rx="5" className="tool" />)}
-        <g className="hub"><circle cx="150" cy="75" r="17" /><text x="150" y="79" textAnchor="middle">AI</text></g>
-      </svg>
-      <Ord cls="gv-ord--bottom">✓ {tx('one shared workspace', 'één gedeelde werkplek')}</Ord>
-    </div>
-  );
-  if (k === 0 && v === 3) return (
-    <div className="gv-vis gv-a3" aria-hidden="true">
-      <div className="gv-doc"><Ord cls="gv-doc-title">✓ {tx('AI policy', 'AI-beleid')}</Ord></div>
-      {[[8, 14, -10], [62, 10, 8], [24, 56, 6], [70, 58, -7], [44, 30, 4]].map(([x, y, r], i) => (
-        <span key={i} className="gv-note" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--gy': (34 + i * 11) + '%', '--gw': [30, 26, 30, 22, 28][i] + '%' }}><i /><i /></span>
-      ))}
-    </div>
-  );
+  /* ---- 1 · no structure: loose chips → lines of an AI policy ---- */
   if (k === 0) return (
-    <div className="gv-vis gv-a1" aria-hidden="true">
-      <Ord cls="gv-ord--top">✓ {tx('Team AI playbook', 'Team-AI-playbook')}</Ord>
-      {A1_CHIPS().map(([c, o, x, y, r, gx, gy]) => (
-        <span key={c} className="gv-chip" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--gx': gx + '%', '--gy': gy + '%' }}><b className="c">{c}</b><b className="o">{o}</b></span>
+    <div className="gv-vis gv-ns" aria-hidden="true">
+      <div className="gv-doc"><span className="gv-doc-title">{tx('AI policy', 'AI-beleid')}</span></div>
+      {NS_CHIPS().map(([c, o, x, y, r], i) => (
+        <span key={c} className="gv-chip" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--gy': (26 + i * 10.5) + '%' }}><b className="c">{c}</b><b className="o"><em>✓</em> {o}</b></span>
       ))}
     </div>
   );
-  /* ---- 2 · a legal duty ---- */
-  if (k === 1 && v === 2) return (
-    <div className="gv-vis gv-b2" aria-hidden="true">
-      <div className="gv-team">{['SV', 'MK', 'JB', 'LD', 'RT'].map((n, i) => (
-        <span key={n} className="gv-av" style={{ '--d': (i * .28) + 's' }}><b>{n}</b><i className="c">!</i><i className="o">✓</i></span>
-      ))}</div>
-      <span className="gv-bar"><i /></span>
-      <Ord cls="gv-ord--bottom">✓ {tx('everyone trained · record complete', 'iedereen getraind · dossier compleet')}</Ord>
-    </div>
-  );
-  if (k === 1 && v === 3) return (
-    <div className="gv-vis gv-b3" aria-hidden="true">
-      <svg className="gv-warn" viewBox="0 0 60 54"><path d="M30 4 L56 50 H4 Z" /><path d="M30 20 V34 M30 41 V42" /></svg>
-      <svg className="gv-shield" viewBox="0 0 60 66"><path d="M30 4 L54 13 V32 C54 48 43 58 30 62 C17 58 6 48 6 32 V13 Z" /><path d="M19 34 L27 42 L42 25" /></svg>
-      <span className="gv-b3-chip"><b className="c">Art. 4 · {tx('supervision since 2 Aug 2026', 'toezicht sinds 2 aug 2026')}</b><b className="o">✓ {tx('measures in place', 'maatregelen genomen')}</b></span>
-    </div>
-  );
+  /* ---- 2 · a legal duty: loose papers → record folder + stamp, plus 'measures in place' ---- */
   if (k === 1) return (
     <div className="gv-vis gv-b1" aria-hidden="true">
       <div className="gv-folder"><span>{tx('AI literacy record', 'AI-geletterdheidsdossier')}</span></div>
-      {[[10, 14, -12], [66, 10, 10], [18, 56, 8], [70, 54, -9]].map(([x, y, r], i) => (
+      {[[10, 14, -12], [66, 10, 10], [18, 52, 8], [70, 50, -9]].map(([x, y, r], i) => (
         <span key={i} className="gv-sheet" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg' }}><i /><i /><i /><em>?</em></span>
       ))}
       <span className="gv-stamp">§4 ✓<small>{tx('documented', 'vastgelegd')}</small></span>
+      <Ord cls="gv-measures">✓ {tx('measures in place', 'maatregelen genomen')}</Ord>
     </div>
   );
-  /* ---- 3 · tools, not processes ---- */
-  if (k === 2 && v === 2) return (
-    <div className="gv-vis gv-c2" aria-hidden="true">
-      {C2_TOOLS().map(([t, x, y, r], i) => <span key={t} className="gv-tool" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--gx': (5 + i * 24) + '%' }}>{t}</span>)}
-      {[0, 1, 2].map((i) => <Ord key={i} cls="gv-arrow" ><span style={{ left: (21 + i * 24) + '%' }}>→</span></Ord>)}
-      <span className="gv-pulse" />
+  /* ---- 3 · tools, not processes: three versions ---- */
+  if (v === 2) return (
+    <div className="gv-vis gv-t2" aria-hidden="true">
+      {[[16, 24, 30, 0], [70, 22, 58, 2], [34, 70, 72, 3]].map(([x, y, gx, n], i) => (
+        <span key={i} className={'gv-gear gv-gear--' + n} style={{ '--x': x + '%', '--y': y + '%', '--gx': gx + '%' }}><span className="spin"><Gear /></span></span>
+      ))}
+      <span className="gv-gear gv-gear--ai" style={{ '--x': '50%', '--y': '120%', '--gx': '44%' }}><span className="spin"><Gear ai /></span></span>
+      <Ord cls="gv-ord--bottom">✓ {tx('everything turns together', 'alles draait samen')}</Ord>
     </div>
   );
-  if (k === 2 && v === 3) return (
-    <div className="gv-vis gv-c3" aria-hidden="true">
-      <div className="gv-win gv-win--l"><small>{tx('AI chat', 'AI-chat')}</small><i /><i /><i /></div>
-      <div className="gv-win gv-win--r"><small>CRM</small>{[0, 1, 2].map((i) => <span key={i} className="gv-field" style={{ '--d': (i * .5) + 's' }}><i /></span>)}</div>
-      <span className="gv-cursor"><svg viewBox="0 0 16 20"><path d="M2 2 L2 16 L6 12 L9 18 L11 17 L8 11 L14 11 Z" /></svg><b>Ctrl+C / Ctrl+V</b></span>
-      <span className="gv-link"><i /></span>
-      <Ord cls="gv-ord--bottom">✓ {tx('connected · filled automatically', 'gekoppeld · automatisch ingevuld')}</Ord>
+  if (v === 3) return (
+    <div className="gv-vis gv-t3" aria-hidden="true">
+      <span className="gv-t3-line"><i /></span>
+      {[['Chat', 22, 18, -7, 4], ['Mail', 40, 26, 5, 28], ['CRM', 30, 40, -4, 52], ['Excel', 46, 12, 8, 76]].map(([t, x, y, r, gx], i) => (
+        <span key={t} className="gv-app" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--gx': gx + '%', '--z': i, '--d': (i * .25) + 's' }}><small>{t}</small><i /><i /></span>
+      ))}
+      <span className="gv-t3-cursor"><svg viewBox="0 0 16 20"><path d="M2 2 L2 16 L6 12 L9 18 L11 17 L8 11 L14 11 Z" /></svg></span>
+      <span className="gv-pulse gv-pulse--t3" />
+      <Ord cls="gv-ord--bottom">✓ {tx('one flow, no switching', 'één flow, niet meer schakelen')}</Ord>
     </div>
   );
   return (
-    <div className="gv-vis gv-c1" aria-hidden="true">
-      <span className="gv-c1-bubble"><Icon k="spark" /><b className="c">{tx('Ask me anything', 'Vraag maar raak')}</b><b className="o">{tx('AI drafts', 'AI maakt concept')}</b></span>
-      <span className="gv-c1-dash" />
-      <span className="gv-c1-line" />
-      <span className="gv-c1-step" style={{ left: '6%' }}>{tx('quote', 'offerte')}</span>
-      <span className="gv-c1-slot" />
-      <span className="gv-c1-step" style={{ left: '76%' }}>{tx('invoice', 'factuur')}</span>
-      <span className="gv-pulse gv-pulse--c1" />
+    <div className="gv-vis gv-t1" aria-hidden="true">
+      <span className="gv-t1-chat"><i /><i /><em>?</em></span>
+      <span className="gv-t1-line"><i /></span>
+      {[tx('lead', 'lead'), tx('quote', 'offerte'), tx('order', 'order'), tx('invoice', 'factuur')].map((t, i) => (
+        <span key={t} className="gv-t1-step" style={{ left: (4 + i * 24) + '%', '--d': (i * .22) + 's' }}>{t}<b className="gv-t1-spark"><Icon k="spark" /></b></span>
+      ))}
+      <Ord cls="gv-ord--bottom">✓ {tx('AI in every step', 'AI in elke stap')}</Ord>
     </div>
   );
 }
@@ -1022,50 +996,31 @@ const LADDER_CSS = `
 .gv3-text { padding: 24px 26px 28px; } .gv3-text h3 { margin: 14px 0 8px; font-size: 24px; }
 .gv-vis { position: relative; height: 200px; overflow: hidden; border-bottom: 1px solid var(--hx-line); background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.18), transparent 60%), #140c06; }
 .gv-vis * { --T: 7s; }
-/* shared: things that appear in the 'order' phase, and chaos/order label swaps */
 .gv-ord { position: absolute; opacity: 0; font-family: var(--hx-mono); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #7fd49b; animation: gvOrd var(--T) ease infinite; }
-.gv-ord--top { left: 6%; top: 8%; } .gv-ord--bottom { left: 50%; bottom: 10px; transform: translateX(-50%); white-space: nowrap; }
+.gv-ord--bottom { left: 50%; bottom: 10px; transform: translateX(-50%); white-space: nowrap; }
 @keyframes gvOrd { 0%, 44% { opacity: 0; } 52%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
 .gv-vis .c { animation: gvC var(--T) ease infinite; } .gv-vis .o { opacity: 0; animation: gvO var(--T) ease infinite; }
 @keyframes gvC { 0%, 38% { opacity: 1; } 46%, 88% { opacity: 0; } 96%, 100% { opacity: 1; } }
 @keyframes gvO { 0%, 38% { opacity: 0; } 46%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+@keyframes gvLink { 0%, 40% { transform: scaleX(0); } 52%, 88% { transform: scaleX(1); } 96%, 100% { transform: scaleX(0); } }
+.gv-pulse { position: absolute; width: 9px; height: 9px; margin: -4px 0 0 -4px; border-radius: 50%; background: #7fd49b; box-shadow: 0 0 10px #7fd49b; opacity: 0; animation: gvPulse var(--T) linear infinite; }
+@keyframes gvPulse { 0%, 54% { left: 10%; opacity: 0; } 57% { opacity: 1; } 84% { left: 90%; opacity: 1; } 88%, 100% { left: 90%; opacity: 0; } }
 
-/* A1 · chips snap into a grid */
-.gv-chip { position: absolute; left: var(--x); top: var(--y); display: inline-grid; padding: 5px 10px; border-radius: 9px; font-family: var(--hx-mono); font-size: 11.5px; color: rgba(252,247,235,.75); background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.16); white-space: nowrap; animation: gvA1 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
-.gv-chip b { grid-area: 1 / 1; font-weight: 400; }
-@keyframes gvA1 {
+/* 1 · no structure: loose chips → the lines of an AI policy */
+.gv-doc { position: absolute; left: 24%; top: 7%; width: 52%; height: 86%; border-radius: 10px; background: rgba(252,247,235,.06); border: 1px solid rgba(252,247,235,.2); opacity: 0; animation: gvOrd var(--T) ease infinite; }
+.gv-doc-title { position: absolute; left: 9%; top: 6%; font: 500 10.5px var(--hx-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hx-coral); }
+.gv-chip { position: absolute; left: var(--x); top: var(--y); display: inline-grid; padding: 5px 10px; border-radius: 9px; font-family: var(--hx-mono); font-size: 11.5px; color: rgba(252,247,235,.75); background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.16); white-space: nowrap; animation: gvNS var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
+.gv-chip b { grid-area: 1 / 1; font-weight: 400; } .gv-chip em { font-style: normal; color: #7fd49b; }
+@keyframes gvNS {
   0% { left: var(--x); top: var(--y); transform: rotate(var(--r)) translate(0, 0); }
   12% { transform: rotate(calc(var(--r) * -1)) translate(5px, -4px); }
   24% { transform: rotate(var(--r)) translate(-4px, 4px); }
   36% { left: var(--x); top: var(--y); transform: rotate(var(--r)); }
-  48%, 88% { left: var(--gx); top: var(--gy); transform: none; background: rgba(255,95,54,.14); border-color: rgba(255,95,54,.5); color: #fcf7eb; }
+  50%, 88% { left: 28%; top: var(--gy); transform: none; padding: 1px 4px; font-size: 11px; background: transparent; border-color: transparent; color: #fcf7eb; }
   100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); } }
-/* A2 · tangle → hub */
-.gv-a2 svg { position: absolute; left: 6%; top: 8%; width: 88%; height: 76%; }
-.gv-a2 path { fill: none; stroke-width: 2; }
-.gv-a2 .t path { stroke: rgba(252,247,235,.32); animation: gvTang var(--T) ease infinite; }
-@keyframes gvTang { 0%, 34% { opacity: 1; } 42%, 92% { opacity: 0; } 100% { opacity: 1; } }
-.gv-a2 .o path { stroke: var(--hx-coral); stroke-dasharray: 120; stroke-dashoffset: 120; animation: gvDraw var(--T) ease infinite; filter: drop-shadow(0 0 4px rgba(255,95,54,.6)); }
-@keyframes gvDraw { 0%, 42% { stroke-dashoffset: 120; opacity: 1; } 56%, 88% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-.gv-a2 .ppl { fill: #2a1a0e; stroke: rgba(252,247,235,.6); stroke-width: 2; } .gv-a2 .tool { fill: #2a1a0e; stroke: rgba(252,247,235,.45); stroke-width: 2; }
-.gv-a2 .hub { opacity: 0; transform-origin: 150px 75px; animation: gvHub var(--T) cubic-bezier(.34,1.56,.64,1) infinite; }
-.gv-a2 .hub circle { fill: var(--hx-coral); } .gv-a2 .hub text { font: 500 11px var(--hx-mono); fill: #2a1300; }
-@keyframes gvHub { 0%, 40% { opacity: 0; transform: scale(.3); } 50%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-/* A3 · notes → document */
-.gv-doc { position: absolute; left: 28%; top: 10%; width: 44%; height: 80%; border-radius: 10px; background: rgba(252,247,235,.06); border: 1px solid rgba(252,247,235,.2); opacity: 0; animation: gvOrd var(--T) ease infinite; }
-.gv-doc-title { position: absolute; left: 10%; top: 8%; opacity: 1; animation: none; }
-.gv-note { position: absolute; left: var(--x); top: var(--y); width: 58px; height: 34px; padding: 7px; display: grid; gap: 5px; align-content: start; border-radius: 6px; background: rgba(255,214,140,.16); border: 1px solid rgba(255,214,140,.35); animation: gvA3 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
-.gv-note i { height: 3px; border-radius: 3px; background: rgba(252,247,235,.45); animation: gvC var(--T) ease infinite; } .gv-note i + i { width: 60%; }
-@keyframes gvA3 {
-  0% { left: var(--x); top: var(--y); width: 58px; height: 34px; transform: rotate(var(--r)); }
-  14% { transform: rotate(calc(var(--r) * -1)) translate(4px, -3px); }
-  28% { transform: rotate(var(--r)) translate(-3px, 3px); }
-  36% { left: var(--x); top: var(--y); width: 58px; height: 34px; transform: rotate(var(--r)); }
-  50%, 88% { left: 34%; top: var(--gy); width: var(--gw); height: 7px; padding: 0; transform: none; border-radius: 4px; background: rgba(252,247,235,.55); border-color: transparent; }
-  100% { left: var(--x); top: var(--y); width: 58px; height: 34px; transform: rotate(var(--r)); } }
 
-/* B1 · loose papers → record folder + stamp */
-.gv-folder { position: absolute; left: 32%; top: 18%; width: 36%; height: 64%; border-radius: 6px 12px 12px 12px; background: linear-gradient(180deg, rgba(255,95,54,.28), rgba(255,95,54,.12)); border: 1px solid rgba(255,95,54,.55); opacity: 0; animation: gvOrd var(--T) ease infinite; display: grid; place-items: center; }
+/* 2 · a legal duty: loose papers → record folder + stamp + 'measures in place' */
+.gv-folder { position: absolute; left: 32%; top: 10%; width: 36%; height: 60%; border-radius: 6px 12px 12px 12px; background: linear-gradient(180deg, rgba(255,95,54,.28), rgba(255,95,54,.12)); border: 1px solid rgba(255,95,54,.55); opacity: 0; animation: gvOrd var(--T) ease infinite; display: grid; place-items: center; }
 .gv-folder span { font-family: var(--hx-mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #fcf7eb; text-align: center; padding: 0 8px; }
 .gv-sheet { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 56px; padding: 8px 7px; display: grid; gap: 5px; align-content: start; border-radius: 4px; background: rgba(252,247,235,.1); border: 1px solid rgba(252,247,235,.25); animation: gvB1 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
 .gv-sheet i { height: 3px; border-radius: 3px; background: rgba(252,247,235,.4); } .gv-sheet i:nth-child(2) { width: 70%; }
@@ -1075,73 +1030,62 @@ const LADDER_CSS = `
   14% { transform: rotate(calc(var(--r) * -1)) translate(3px, -3px); }
   28% { transform: rotate(var(--r)) translate(-3px, 3px); }
   36% { left: var(--x); top: var(--y); transform: rotate(var(--r)); opacity: 1; }
-  50%, 92% { left: 45%; top: 34%; transform: scale(.4); opacity: 0; }
+  50%, 92% { left: 45%; top: 28%; transform: scale(.4); opacity: 0; }
   100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); opacity: 1; } }
-.gv-stamp { position: absolute; left: 58%; top: 52%; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid #7fd49b; color: #7fd49b; font-weight: 500; font-size: 15px; line-height: 1.1; text-align: center; opacity: 0; animation: gvStamp var(--T) ease infinite; }
+.gv-stamp { position: absolute; left: 58%; top: 40%; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid #7fd49b; color: #7fd49b; font-weight: 500; font-size: 15px; line-height: 1.1; text-align: center; opacity: 0; animation: gvStamp var(--T) ease infinite; }
 .gv-stamp small { font-family: var(--hx-mono); font-size: 8px; letter-spacing: .06em; text-transform: uppercase; }
 @keyframes gvStamp { 0%, 54% { opacity: 0; transform: scale(1.8) rotate(-20deg); } 60% { opacity: 1; transform: scale(.92) rotate(-8deg); } 64%, 88% { opacity: 1; transform: scale(1) rotate(-8deg); } 96%, 100% { opacity: 0; } }
-/* B2 · the team gets trained */
-.gv-team { position: absolute; left: 0; right: 0; top: 26%; display: flex; justify-content: center; gap: 16px; }
-.gv-av { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(252,247,235,.1); border: 1px solid rgba(252,247,235,.2); }
-.gv-av b { font-size: 11px; font-weight: 500; color: #fcf7eb; }
-.gv-av i { position: absolute; right: -5px; top: -5px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 10px; font-weight: 500; animation-delay: var(--d) !important; }
-.gv-av i.c { background: #ff7a55; color: #2a1300; } .gv-av i.o { background: #3fae62; color: #fff; }
-.gv-bar { position: absolute; left: 18%; right: 18%; top: 62%; height: 6px; border-radius: 6px; background: rgba(252,247,235,.1); overflow: hidden; }
-.gv-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, var(--hx-coral), #7fd49b); transform-origin: left; animation: gvBar var(--T) ease infinite; }
-@keyframes gvBar { 0%, 30% { transform: scaleX(0); } 50%, 90% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-/* B3 · alarm → shield */
-.gv-warn, .gv-shield { position: absolute; left: 50%; top: 18%; width: 70px; height: 70px; margin-left: -35px; }
-.gv-warn path { fill: none; stroke: #ff7a55; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-.gv-warn { animation: gvWarn var(--T) ease infinite; }
-@keyframes gvWarn { 0% { opacity: 1; transform: scale(1); } 8% { transform: scale(1.08); } 16% { transform: scale(1); } 24% { transform: scale(1.08); } 34% { opacity: 1; transform: scale(1); } 42%, 92% { opacity: 0; transform: scale(.6); } 100% { opacity: 1; transform: scale(1); } }
-.gv-shield path:first-child { fill: rgba(63,174,98,.18); stroke: #7fd49b; stroke-width: 3; stroke-linejoin: round; }
-.gv-shield path + path { fill: none; stroke: #7fd49b; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.gv-shield { opacity: 0; animation: gvHubS var(--T) cubic-bezier(.34,1.56,.64,1) infinite; }
-@keyframes gvHubS { 0%, 40% { opacity: 0; transform: scale(.4); } 50%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-.gv-b3-chip { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: inline-grid; white-space: nowrap; }
-.gv-b3-chip b { grid-area: 1 / 1; justify-self: center; padding: 6px 12px; border-radius: 999px; font: 400 10.5px var(--hx-mono); letter-spacing: .05em; text-transform: uppercase; }
-.gv-b3-chip .c { background: rgba(255,95,54,.16); color: #ff8a6a; } .gv-b3-chip .o { background: rgba(63,174,98,.16); color: #7fd49b; }
+.gv-measures { left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(63,174,98,.16); animation-name: gvMeasures; }
+@keyframes gvMeasures { 0%, 60% { opacity: 0; } 66%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
 
-/* C1 · the loose bubble docks into the process */
-.gv-c1-line { position: absolute; left: 8%; right: 8%; top: 70%; height: 2px; background: rgba(252,247,235,.2); }
-.gv-c1-step { position: absolute; top: calc(70% - 13px); padding: 6px 10px; border-radius: 8px; font: 400 10.5px var(--hx-mono); color: rgba(252,247,235,.7); background: #1e140c; border: 1px solid rgba(252,247,235,.18); }
-.gv-c1-slot { position: absolute; left: 41%; top: calc(70% - 15px); width: 18%; height: 30px; border-radius: 8px; border: 1.5px dashed rgba(252,247,235,.3); animation: gvC var(--T) ease infinite; }
-.gv-c1-dash { position: absolute; left: 50%; top: 36%; height: 24%; border-left: 2px dashed rgba(252,247,235,.3); animation: gvC var(--T) ease infinite; }
-.gv-c1-bubble { position: absolute; left: 50%; top: 12%; display: inline-grid; grid-template-columns: auto auto; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 14px 14px 14px 4px; background: var(--hx-coral); color: #2a1300; font-size: 12.5px; font-weight: 500; white-space: nowrap; animation: gvC1 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
-.gv-c1-bubble svg { width: 14px; height: 14px; } .gv-c1-bubble b { grid-area: 1 / 2; font-weight: 500; }
-@keyframes gvC1 {
-  0% { top: 12%; transform: translateX(-50%) translateY(-4px); border-radius: 14px 14px 14px 4px; }
-  12% { transform: translateX(-50%) translateY(6px); } 24% { transform: translateX(-50%) translateY(-4px); }
-  36% { top: 12%; transform: translateX(-50%); }
-  50%, 88% { top: calc(70% - 15px); transform: translateX(-50%) scale(.92); border-radius: 8px; box-shadow: 0 0 22px rgba(255,95,54,.6); }
-  100% { top: 12%; transform: translateX(-50%) translateY(-4px); } }
-.gv-pulse { position: absolute; top: calc(70% - 4px); width: 9px; height: 9px; margin-left: -4px; border-radius: 50%; background: #7fd49b; box-shadow: 0 0 10px #7fd49b; opacity: 0; animation: gvPulse var(--T) linear infinite; }
-@keyframes gvPulse { 0%, 54% { left: 10%; opacity: 0; } 57% { opacity: 1; } 84% { left: 90%; opacity: 1; } 88%, 100% { left: 90%; opacity: 0; } }
-/* C2 · loose tools → pipeline */
-.gv-tool { position: absolute; left: var(--x); top: var(--y); padding: 7px 12px; border-radius: 9px; font: 400 11.5px var(--hx-mono); color: rgba(252,247,235,.75); background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.16); animation: gvC2 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
-@keyframes gvC2 {
-  0% { left: var(--x); top: var(--y); transform: rotate(var(--r)); }
-  12% { transform: rotate(calc(var(--r) * -1)) translate(5px, -4px); } 24% { transform: rotate(var(--r)) translate(-4px, 4px); }
-  36% { left: var(--x); top: var(--y); transform: rotate(var(--r)); }
-  48%, 88% { left: var(--gx); top: calc(70% - 15px); transform: none; background: rgba(255,95,54,.14); border-color: rgba(255,95,54,.5); color: #fcf7eb; }
-  100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); } }
-.gv-arrow { position: static; } .gv-arrow span { position: absolute; top: calc(70% - 9px); color: var(--hx-coral); font-size: 14px; }
-.gv-c2 .gv-pulse { top: calc(70% + 16px); }
-/* C3 · copy-paste → connected */
-.gv-win { position: absolute; top: 16%; width: 34%; height: 56%; padding: 10px; display: grid; gap: 7px; align-content: start; border-radius: 10px; background: rgba(252,247,235,.06); border: 1px solid rgba(252,247,235,.18); }
-.gv-win small { font: 400 9.5px var(--hx-mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(252,247,235,.5); }
-.gv-win--l { left: 6%; } .gv-win--r { right: 6%; }
-.gv-win--l i { height: 4px; border-radius: 4px; background: rgba(252,247,235,.4); } .gv-win--l i:nth-of-type(2) { width: 80%; } .gv-win--l i:nth-of-type(3) { width: 60%; }
-.gv-field { height: 12px; border-radius: 4px; border: 1px solid rgba(252,247,235,.2); overflow: hidden; }
-.gv-field i { display: block; height: 100%; background: rgba(252,247,235,.35); transform-origin: left; animation: gvField var(--T) ease infinite; animation-delay: var(--d); }
-@keyframes gvField { 0%, 8% { transform: scaleX(0); } 30%, 40% { transform: scaleX(.45); background: rgba(252,247,235,.35); } 50%, 88% { transform: scaleX(1); background: #3fae62; } 96%, 100% { transform: scaleX(0); } }
-.gv-cursor { position: absolute; top: 40%; display: flex; align-items: center; gap: 5px; animation: gvCursor var(--T) ease-in-out infinite; }
-.gv-cursor svg { width: 14px; height: 18px; } .gv-cursor path { fill: #fcf7eb; stroke: #140c06; stroke-width: 1; }
-.gv-cursor b { padding: 3px 6px; border-radius: 6px; font: 400 9px var(--hx-mono); background: rgba(255,95,54,.2); color: #ff8a6a; white-space: nowrap; }
-@keyframes gvCursor { 0% { left: 18%; opacity: 1; } 12% { left: 62%; } 24% { left: 18%; } 36% { left: 62%; opacity: 1; } 42%, 92% { opacity: 0; } 100% { left: 18%; opacity: 1; } }
-.gv-link { position: absolute; left: 40%; right: 40%; top: 44%; height: 3px; }
-.gv-link i { position: absolute; inset: 0; border-radius: 3px; background: var(--hx-coral); box-shadow: 0 0 10px rgba(255,95,54,.7); transform-origin: left; transform: scaleX(0); animation: gvLink var(--T) ease infinite; }
-@keyframes gvLink { 0%, 40% { transform: scaleX(0); } 48%, 88% { transform: scaleX(1); } 96%, 100% { transform: scaleX(0); } }
+/* 3 · T1 AI in every step */
+.gv-t1-chat { position: absolute; left: 36%; top: 10%; width: 28%; height: 32%; padding: 10px; display: grid; gap: 6px; align-content: start; border-radius: 12px 12px 12px 4px; background: rgba(255,95,54,.2); border: 1px solid rgba(255,95,54,.55); animation: gvT1chat var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
+.gv-t1-chat i { height: 4px; border-radius: 4px; background: rgba(252,247,235,.5); } .gv-t1-chat i + i { width: 60%; }
+.gv-t1-chat em { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 500; background: #ff7a55; color: #2a1300; }
+@keyframes gvT1chat { 0% { transform: translateY(-4px) rotate(-3deg); opacity: 1; } 12% { transform: translateY(6px) rotate(3deg); } 24% { transform: translateY(-4px) rotate(-2deg); } 36% { transform: none; opacity: 1; } 48%, 92% { transform: translateY(60px) scale(.2); opacity: 0; } 100% { transform: translateY(-4px) rotate(-3deg); opacity: 1; } }
+.gv-t1-line { position: absolute; left: 10%; right: 10%; top: calc(62% + 1px); height: 2px; background: rgba(252,247,235,.18); }
+.gv-t1-line i { position: absolute; inset: 0; background: var(--hx-coral); box-shadow: 0 0 8px rgba(255,95,54,.6); transform-origin: left; animation: gvLink var(--T) ease infinite; }
+.gv-t1-step { position: absolute; top: calc(62% - 14px); width: 20%; padding: 7px 0; text-align: center; border-radius: 8px; font: 400 10.5px var(--hx-mono); color: rgba(252,247,235,.7); background: #1e140c; border: 1px solid rgba(252,247,235,.18); animation: gvT1step var(--T) ease infinite; animation-delay: var(--d); }
+@keyframes gvT1step { 0%, 46% { border-color: rgba(252,247,235,.18); color: rgba(252,247,235,.7); } 54%, 88% { border-color: rgba(255,95,54,.7); color: #fcf7eb; } 96%, 100% { border-color: rgba(252,247,235,.18); } }
+.gv-t1-spark { position: absolute; right: -8px; top: -9px; width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; background: var(--hx-coral); color: #2a1300; opacity: 0; transform: scale(.3); animation: gvT1spark var(--T) cubic-bezier(.34,1.56,.64,1) infinite; animation-delay: inherit; }
+.gv-t1-spark svg { width: 12px; height: 12px; }
+@keyframes gvT1spark { 0%, 48% { opacity: 0; transform: scale(.3); } 54%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+/* 3 · T2 gears */
+.gv-gear { position: absolute; left: var(--x); top: var(--y); width: 64px; height: 64px; margin: -32px 0 0 -32px; animation: gvGear var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
+.gv-gear .spin { display: block; width: 100%; height: 100%; animation: gvSpin 4s linear infinite; }
+.gv-gear--2 .spin, .gv-gear--ai .spin { animation-direction: reverse; }
+.gv-gear--3 .spin { animation-duration: 5.2s; }
+.gv-gear svg { width: 100%; height: 100%; overflow: visible; }
+.gv-gear .teeth { fill: none; stroke: rgba(252,247,235,.35); stroke-width: 8; stroke-dasharray: 7 5.04; }
+.gv-gear .body { fill: #2a1a0e; stroke: rgba(252,247,235,.35); stroke-width: 2; } .gv-gear .hole { fill: #140c06; }
+.gv-gear--ai .teeth { stroke: var(--hx-coral); } .gv-gear--ai .body { fill: var(--hx-coral); stroke: var(--hx-coral); }
+.gv-gear--ai text { font: 600 13px var(--hx-mono); fill: #2a1300; }
+@keyframes gvSpin { to { transform: rotate(360deg); } }
+@keyframes gvGear {
+  0% { left: var(--x); top: var(--y); transform: translate(0, 0); filter: none; }
+  14% { transform: translate(6px, -5px); } 28% { transform: translate(-5px, 4px); }
+  36% { left: var(--x); top: var(--y); transform: none; }
+  50%, 88% { left: var(--gx); top: 46%; transform: none; filter: drop-shadow(0 0 8px rgba(255,95,54,.45)); }
+  100% { left: var(--x); top: var(--y); transform: none; } }
+.gv-gear--ai { animation-name: gvGearAI; }
+@keyframes gvGearAI { 0%, 36% { left: var(--x); top: 120%; } 50%, 88% { left: var(--gx); top: 46%; } 100% { left: var(--x); top: 120%; } }
+/* 3 · T3 app switching → one flow */
+.gv-app { position: absolute; left: var(--x); top: var(--y); width: 36%; height: 44%; padding: 8px 9px; display: grid; gap: 6px; align-content: start; border-radius: 9px; background: #23170d; border: 1px solid rgba(252,247,235,.2); box-shadow: 0 10px 24px -12px rgba(0,0,0,.8); z-index: var(--z); animation: gvApp var(--T) cubic-bezier(.22,.61,.36,1) infinite, gvFlick 1.2s steps(1) infinite; animation-delay: 0s, var(--d); }
+.gv-app small { font: 400 9.5px var(--hx-mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(252,247,235,.6); }
+.gv-app i { height: 4px; border-radius: 4px; background: rgba(252,247,235,.3); } .gv-app i + i { width: 60%; }
+@keyframes gvApp {
+  0% { left: var(--x); top: var(--y); width: 36%; height: 44%; transform: rotate(var(--r)); }
+  18% { transform: rotate(calc(var(--r) * -1)) translate(4px, -3px); }
+  36% { left: var(--x); top: var(--y); width: 36%; height: 44%; transform: rotate(var(--r)); }
+  50%, 88% { left: var(--gx); top: 28%; width: 20%; height: 40%; transform: none; border-color: rgba(255,95,54,.55); }
+  100% { left: var(--x); top: var(--y); width: 36%; height: 44%; transform: rotate(var(--r)); } }
+@keyframes gvFlick { 0% { filter: brightness(1.35); } 50% { filter: brightness(.8); } }
+.gv-t3-line { position: absolute; left: 14%; right: 14%; top: 48%; height: 2px; z-index: 0; }
+.gv-t3-line i { position: absolute; inset: 0; background: var(--hx-coral); box-shadow: 0 0 8px rgba(255,95,54,.6); transform-origin: left; animation: gvLink var(--T) ease infinite; }
+.gv-pulse--t3 { top: 48%; z-index: 9; }
+.gv-t3-cursor { position: absolute; z-index: 9; width: 14px; height: 18px; animation: gvT3cur var(--T) steps(1) infinite; }
+.gv-t3-cursor svg { width: 100%; height: 100%; } .gv-t3-cursor path { fill: #fcf7eb; stroke: #140c06; stroke-width: 1; }
+@keyframes gvT3cur { 0% { left: 30%; top: 30%; opacity: 1; } 8% { left: 62%; top: 24%; } 16% { left: 44%; top: 56%; } 24% { left: 70%; top: 50%; } 32% { left: 36%; top: 40%; } 40%, 100% { opacity: 0; } }
 
 @media (max-width: 899px) { .gv3 { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .gv-wrap *, .gv-wrap *::after { animation: none !important; transition: none !important; } .gv-wrap [style*="--i"] { opacity: 1 !important; transform: none !important; } }
