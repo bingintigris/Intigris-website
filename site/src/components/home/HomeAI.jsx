@@ -16,6 +16,8 @@
 /*  pinned/horizontal parts fall back to plain stacks below 900px.       */
 /* ==================================================================== */
 import React, { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { scrollShift } from '../../lib/scrollShift.js';
 import { tx, lp } from '../../lib/i18n.js';
 import { V3FaqChat, V3Styles } from '../../legacy/components/CloudKitV3.jsx';
 import { CkStyles } from '../../legacy/components/CloudKit.jsx';
@@ -788,18 +790,35 @@ function LadderPath() {
   const ref = useRef(null);
   const [act, setAct] = useState(0);
   const [armed, setArmed] = useState(false);
+  /* Bing 2026-11-30: plays once. When the visitor scrolls past Run, the section settles: all four
+     cards unfold their text, the pin is removed and the scroll position is corrected so nothing on
+     screen moves. Scrolling back up passes a still overview; no replay (until a page reload). */
+  const [settled, setSettled] = useState(false);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
       setArmed(true);
       const root = ref.current;
-      ScrollTrigger.create({ trigger: root.querySelector('.hx-pp-track'), start: 'top top', end: 'bottom bottom',
-        onUpdate: (s) => { const p = Math.min(1, s.progress * 1.48); /* Run is reached at ~68%, then a longer hold (Bing 2026-11-30) */ root.style.setProperty('--p', p.toFixed(3)); const i = Math.min(3, Math.floor(p * 3 + .001)); setAct((a) => (a === i ? a : i)); } });
+      let done = false, st;
+      const settle = () => {
+        if (done) return; done = true;
+        const bottomBefore = root.getBoundingClientRect().bottom;
+        st && st.kill();
+        root.style.setProperty('--p', '1');
+        flushSync(() => setSettled(true));
+        scrollShift(window.scrollY + (root.getBoundingClientRect().bottom - bottomBefore));
+        ScrollTrigger.refresh();
+      };
+      st = ScrollTrigger.create({ trigger: root.querySelector('.hx-pp-track'), start: 'top top', end: 'bottom bottom',
+        onUpdate: (s) => { const p = Math.min(1, s.progress * 1.48); /* Run is reached at ~68%, then a longer hold (Bing 2026-11-30) */ root.style.setProperty('--p', p.toFixed(3)); const i = Math.min(3, Math.floor(p * 3 + .001)); setAct((a) => (a === i ? a : i)); },
+        onLeave: () => requestAnimationFrame(settle) });
+      /* page opened below the section (anchor link, reload further down): settle straight away */
+      requestAnimationFrame(() => { if (st && st.progress >= 1) settle(); });
       return () => setArmed(false);
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (armed ? ' armed' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
           <div className="container-wide hx-pp-inner">
@@ -807,14 +826,14 @@ function LadderPath() {
             <div className="hx-pp-rail" aria-hidden="true">
               <span className="hx-pp-line"><i /></span>
               <span className="hx-pp-head" />
-              {R.map((x, i) => <span key={x.k} className={'hx-pp-node' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')} style={{ left: (12.5 + 25 * i) + '%' }}><Icon k={x.k} /></span>)}
+              {R.map((x, i) => <span key={x.k} className={'hx-pp-node' + (settled || i <= act ? ' on' : '') + (!settled && i === act ? ' cur' : '')} style={{ left: (12.5 + 25 * i) + '%' }}><Icon k={x.k} /></span>)}
             </div>
             <div className="hx-pp-cards">
               {R.map((r, i) => (
-                <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
+                <div key={r.k} className={'hx-pp-card' + (settled || i <= act ? ' on' : '') + (!settled && i === act ? ' cur' : '')} style={{ '--i': i }}>
                     {/* still frame + title on every card; the text below folds open only on the selected card
                         (E1 'drop-down', chosen by Bing 2026-11-30; E2 flip / E3 grow in place: git history f44204b) */}
-                    <div className="hx-pp-scene">{i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
+                    <div className="hx-pp-scene">{!settled && i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
                     <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                     <h3>{r.t}.</h3>
                     <div className="hx-pp-more"><div>
@@ -933,6 +952,12 @@ const LADDER_CSS = `
 
 /* ===== details only on the selected card: drop-down ===== */
 .hx-pp-more > div { display: flex; flex-direction: column; }
+/* settled (after scrolling past Run): no pin, all four cards unfold one after another */
+.hx-pp.is-settled .hx-pp-track { height: auto; }
+.hx-pp.is-settled .hx-ladder-sticky { position: relative; top: auto; height: auto; min-height: 100vh; padding-top: clamp(40px, 6vh, 80px); padding-bottom: clamp(32px, 5vh, 64px); }
+.hx-pp.is-settled .hx-pp-more { grid-template-rows: 1fr; opacity: 1; transition-delay: calc(var(--i, 0) * 90ms); }
+.hx-pp.is-settled .hx-pp-card { opacity: 1; transform: none; }
+.hx-pp.is-settled .hx-pp-cards { align-items: stretch; } /* equal heights in the overview */
 /* text folds open under the title; block anchored at the top so nothing re-centres */
 .hx-pp--drop .hx-ladder-sticky { align-items: flex-start; padding-top: clamp(64px, 9vh, 110px); }
 .hx-pp--drop .hx-pp-cards { align-items: start; }
