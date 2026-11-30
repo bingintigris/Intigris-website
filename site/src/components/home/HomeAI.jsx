@@ -807,7 +807,15 @@ function LadderPath() {
         root.style.setProperty('--p', '1');
         flushSync(() => setSettled(true));
         scrollShift(window.scrollY + (root.getBoundingClientRect().bottom - bottomBefore));
-        ScrollTrigger.refresh();
+        /* while the cards unfold the section can still grow a little: follow that growth with the
+           scroll position frame by frame, so the next section stays exactly where it is */
+        let lastH = root.offsetHeight; const t0 = performance.now();
+        const follow = () => {
+          const dh = root.offsetHeight - lastH;
+          if (dh) { scrollShift(window.scrollY + dh); lastH += dh; }
+          if (performance.now() - t0 < 1200) requestAnimationFrame(follow); else ScrollTrigger.refresh();
+        };
+        requestAnimationFrame(follow);
       };
       st = ScrollTrigger.create({ trigger: root.querySelector('.hx-pp-track'), start: 'top top', end: 'bottom bottom',
         onUpdate: (s) => { const p = Math.min(1, s.progress * 1.48); /* Run is reached at ~68%, then a longer hold (Bing 2026-11-30) */ root.style.setProperty('--p', p.toFixed(3)); const i = Math.min(3, Math.floor(p * 3 + .001)); setAct((a) => (a === i ? a : i)); },
@@ -839,7 +847,6 @@ function LadderPath() {
                     <div className="hx-pp-more"><div>
                       <p>{r.d}</p>
                       <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
-                      <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
                     </div></div>
                 </div>
               ))}
@@ -954,7 +961,7 @@ const LADDER_CSS = `
 .hx-pp-more > div { display: flex; flex-direction: column; }
 /* settled (after scrolling past Run): no pin, all four cards unfold one after another */
 .hx-pp.is-settled .hx-pp-track { height: auto; }
-.hx-pp.is-settled .hx-ladder-sticky { position: relative; top: auto; height: auto; min-height: 100vh; padding-top: clamp(40px, 6vh, 80px); padding-bottom: clamp(32px, 5vh, 64px); }
+.hx-pp.is-settled .hx-ladder-sticky { position: relative; top: auto; height: auto; min-height: 100vh; padding-top: clamp(40px, 6vh, 80px); padding-bottom: clamp(130px, 17vh, 190px); } /* Bing 2026-11-30: more space above the next section (~100px visible) */
 .hx-pp.is-settled .hx-pp-more { grid-template-rows: 1fr; opacity: 1; transition-delay: calc(var(--i, 0) * 90ms); }
 .hx-pp.is-settled .hx-pp-card { opacity: 1; transform: none; }
 .hx-pp.is-settled .hx-pp-cards { align-items: stretch; } /* equal heights in the overview */
