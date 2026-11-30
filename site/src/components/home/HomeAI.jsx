@@ -331,54 +331,15 @@ const RUNGS = () => [
     li: [tx('Monitoring and fixes', 'Monitoring en fixes'), tx('Monthly improvement rounds', 'Maandelijkse verbeterrondes'), tx('Or a Fractional AI lead at your table', 'Of een Fractional AI-lead aan tafel')] },
 ];
 /* a small live scene per step */
-/* Learn scene: five variants to compare (Bing 2026-11-30), ?learn=1..5; default 1.
-   1 prompt → answer → checked · 2 better prompt · 3 team levels up · 4 fact check · 5 right tool per task */
+/* Learn scene: "better prompt" (L2, chosen by Bing 2026-11-30; L1/L3/L4/L5 in git history 24dc9c1).
+   A weak prompt gets a 3/10 answer; role, goal and format snap in and the answer becomes 9/10. 6 s CSS loop. */
 function LearnScene() {
-  const [v, setV] = useState(1);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('learn')); if (q >= 1 && q <= 5) setV(q); }, []);
-  if (v === 2) return (
+  return (
     <div className="hx-scene hx-scene--learn">
       <div className="hx-l2">
         <div className="hx-l2-prompt"><span className="hx-mono">{tx('prompt', 'prompt')}</span><em>{tx('write an email', 'schrijf een mail')}</em>
           <i className="c1">{tx('role', 'rol')}</i><i className="c2">{tx('goal', 'doel')}</i><i className="c3">{tx('format', 'vorm')}</i></div>
         <div className="hx-l2-out"><div className="hx-l2-lines"><b /><b /><b /></div><span className="hx-l2-score bad">3/10</span><span className="hx-l2-score good">9/10</span></div>
-      </div>
-    </div>
-  );
-  if (v === 3) return (
-    <div className="hx-scene hx-scene--learn">
-      <div className="hx-l3">
-        <div className="hx-l3-team">{['SV', 'MK', 'JB', 'LD', 'RT'].map((n, i) => <div key={n} className="hx-l3-p" style={{ '--d': (i * .25) + 's', '--h': [.55, .4, .7, .35, .5][i] }}><span className="hx-l3-bar"><i /></span><b>{n}</b></div>)}</div>
-        <div className="hx-l3-stamp"><i>✓</i>{tx('AI-ready team', 'AI-klaar team')}</div>
-      </div>
-    </div>
-  );
-  if (v === 4) return (
-    <div className="hx-scene hx-scene--learn">
-      <div className="hx-l4">
-        <div className="hx-l4-card"><span className="hx-l4-ai"><Icon k="spark" /></span><div className="hx-l4-lines"><b /><b className="claim" /><b /></div><span className="hx-l4-lens" /></div>
-        <div className="hx-l4-flags"><span className="warn">⚠ {tx('check source', 'check de bron')}</span><span className="ok">✓ {tx('verified', 'geverifieerd')}</span></div>
-      </div>
-    </div>
-  );
-  if (v === 5) return (
-    <div className="hx-scene hx-scene--learn">
-      <div className="hx-l5">
-        <div className="hx-l5-col">{[tx('Write', 'Schrijven'), tx('Analyse', 'Analyseren'), tx('Summarise', 'Samenvatten')].map((t, i) => <span key={t} className="task" style={{ '--d': (i * .9) + 's' }}>{t}</span>)}</div>
-        <svg className="hx-l5-links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path style={{ '--d': '0s' }} d="M0 17 C 50 17, 50 50, 100 50" /><path style={{ '--d': '.9s' }} d="M0 50 C 50 50, 50 83, 100 83" /><path style={{ '--d': '1.8s' }} d="M0 83 C 50 83, 50 17, 100 17" />
-        </svg>
-        <div className="hx-l5-col">{['Copilot', 'Claude', 'ChatGPT'].map((t, i) => <span key={t} className="tool" style={{ '--d': ([1.8, 0, .9][i]) + 's' }}>{t}</span>)}</div>
-      </div>
-    </div>
-  );
-  /* 1 · prompt → answer → checked */
-  return (
-    <div className="hx-scene hx-scene--learn">
-      <div className="hx-learn">
-        <div className="hx-learn-prompt"><span className="hx-learn-you hx-mono">{tx('you', 'jij')}</span><span className="hx-learn-t">{tx('Summarise this email in 3 bullets', 'Vat deze mail samen in 3 punten')}</span><i className="hx-learn-caret" /></div>
-        <div className="hx-learn-ai"><span className="hx-learn-spark"><Icon k="spark" /></span><div className="hx-learn-lines"><b /><b /><b /></div></div>
-        <div className="hx-learn-ok"><i>✓</i>{tx('Checked by you', 'Door jou gecontroleerd')}</div>
       </div>
     </div>
   );
@@ -946,11 +907,11 @@ const LADDER_CSS = `
 @media (prefers-reduced-motion: reduce) {
   .hx-pp-track { height: auto; } .hx-pp .hx-ladder-sticky { display: none; }
   .hx-pp .hx-ladder-mobile { display: grid; gap: 12px; } .hx-pp { padding: 100px 0; }
-  .hx-pp-scene, .hx-learn * { animation: none !important; }
+  .hx-pp-scene { animation: none !important; }
 }
 
 
-/* ===== Learn variants 2–5 (6 s loops; the card scene is ~280 × 150) ===== */
+/* ===== Learn scene: better prompt (6 s loop; the card scene is ~280 × 150) ===== */
 /* 2 · better prompt */
 .hx-l2 { width: 88%; display: grid; gap: 10px; }
 .hx-l2-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 8px 10px; border-radius: 12px; background: rgba(252,247,235,.08); border: 1px solid rgba(252,247,235,.18); font-size: 12.5px; color: #fcf7eb; }
@@ -971,68 +932,8 @@ const LADDER_CSS = `
 .hx-l2-score.good { background: rgba(127,212,155,.18); color: #7fd49b; animation: hxL2good 6s infinite; }
 @keyframes hxL2bad { 0%, 12% { opacity: 0; } 18%, 40% { opacity: 1; } 46%, 100% { opacity: 0; } }
 @keyframes hxL2good { 0%, 66% { opacity: 0; transform: scale(.7); } 74%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-/* 3 · team levels up */
-.hx-l3 { width: 88%; display: grid; gap: 10px; justify-items: center; }
-.hx-l3-team { display: flex; gap: 14px; align-items: flex-end; }
-.hx-l3-p { display: grid; justify-items: center; gap: 5px; }
-.hx-l3-bar { position: relative; width: 10px; height: 58px; border-radius: 6px; background: rgba(252,247,235,.12); overflow: hidden; }
-.hx-l3-bar i { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; border-radius: inherit; background: linear-gradient(0deg, var(--hx-coral), #ffb199); transform-origin: bottom; transform: scaleY(0); animation: hxL3fill 6s cubic-bezier(.22,.61,.36,1) infinite; animation-delay: var(--d); }
-@keyframes hxL3fill { 0% { transform: scaleY(0); } 18% { transform: scaleY(var(--h)); } 30% { transform: scaleY(var(--h)); } 58%, 90% { transform: scaleY(1); background: linear-gradient(0deg, #3fae62, #8fe0a8); } 100% { transform: scaleY(0); } }
-.hx-l3-p b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 500; background: rgba(252,247,235,.12); color: #fcf7eb; }
-.hx-l3-stamp { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; background: rgba(127,212,155,.16); color: #7fd49b; border: 1px solid rgba(127,212,155,.4); opacity: 0; transform: scale(1.6) rotate(-6deg); animation: hxL3stamp 6s cubic-bezier(.34,1.56,.64,1) infinite; }
-.hx-l3-stamp i { font-style: normal; }
-@keyframes hxL3stamp { 0%, 62% { opacity: 0; transform: scale(1.6) rotate(-6deg); } 70%, 90% { opacity: 1; transform: scale(1) rotate(-3deg); } 100% { opacity: 0; } }
-/* 4 · fact check */
-.hx-l4 { width: 86%; display: grid; gap: 9px; }
-.hx-l4-card { position: relative; display: grid; grid-template-columns: 24px 1fr; gap: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.16); overflow: hidden; }
-.hx-l4-ai { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; background: var(--hx-coral); color: #2a1300; } .hx-l4-ai svg { width: 14px; height: 14px; }
-.hx-l4-lines { display: grid; gap: 6px; padding-top: 3px; }
-.hx-l4-lines b { display: block; height: 6px; border-radius: 6px; background: rgba(252,247,235,.55); }
-.hx-l4-lines b:nth-child(1) { width: 94%; } .hx-l4-lines b:nth-child(3) { width: 70%; }
-.hx-l4-lines b.claim { width: 82%; animation: hxL4claim 6s infinite; }
-@keyframes hxL4claim { 0%, 40% { background: rgba(252,247,235,.55); box-shadow: none; } 46%, 66% { background: #ff7a55; box-shadow: 0 0 0 3px rgba(255,95,54,.25); } 74%, 92% { background: #7fd49b; box-shadow: 0 0 0 3px rgba(127,212,155,.2); } 100% { background: rgba(252,247,235,.55); } }
-.hx-l4-lens { position: absolute; top: 8px; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #fcf7eb; box-shadow: 0 0 12px rgba(252,247,235,.4); animation: hxL4lens 6s ease-in-out infinite; }
-.hx-l4-lens::after { content: ''; position: absolute; right: -8px; bottom: -6px; width: 10px; height: 3px; border-radius: 3px; background: #fcf7eb; transform: rotate(45deg); }
-@keyframes hxL4lens { 0% { left: 10%; top: 4px; opacity: 0; } 8% { opacity: 1; } 22% { left: 70%; top: 4px; } 40%, 70% { left: 44%; top: 14px; } 84% { opacity: 1; } 92%, 100% { left: 44%; top: 14px; opacity: 0; } }
-.hx-l4-flags { position: relative; height: 22px; }
-.hx-l4-flags span { position: absolute; right: 0; top: 0; padding: 4px 10px; border-radius: 999px; font-size: 11px; opacity: 0; }
-.hx-l4-flags .warn { background: rgba(255,95,54,.2); color: #ff8a6a; animation: hxL4warn 6s infinite; }
-.hx-l4-flags .ok { background: rgba(127,212,155,.18); color: #7fd49b; animation: hxL4ok 6s infinite; }
-@keyframes hxL4warn { 0%, 44% { opacity: 0; transform: translateY(4px); } 50%, 66% { opacity: 1; transform: none; } 72%, 100% { opacity: 0; } }
-@keyframes hxL4ok { 0%, 72% { opacity: 0; transform: scale(.8); } 78%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-/* 5 · right tool per task */
-.hx-l5 { width: 88%; height: 100px; display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; }
-.hx-l5-col { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
-.hx-l5-col span { padding: 5px 10px; border-radius: 9px; font-size: 11.5px; text-align: center; background: rgba(252,247,235,.08); color: rgba(252,247,235,.7); border: 1px solid rgba(252,247,235,.14); animation: hxL5on 6s infinite; animation-delay: var(--d); }
-.hx-l5-col .tool { font-family: var(--hx-mono); font-size: 10.5px; }
-@keyframes hxL5on { 0%, 10% { background: rgba(252,247,235,.08); color: rgba(252,247,235,.7); border-color: rgba(252,247,235,.14); } 16%, 60% { background: rgba(255,95,54,.22); color: #fcf7eb; border-color: rgba(255,95,54,.6); } 70%, 100% { background: rgba(252,247,235,.08); color: rgba(252,247,235,.7); border-color: rgba(252,247,235,.14); } }
-.hx-l5-links { width: 100%; height: 100%; overflow: visible; }
-.hx-l5-links path { fill: none; stroke: var(--hx-coral); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 160; stroke-dashoffset: 160; filter: drop-shadow(0 0 4px rgba(255,95,54,.7)); animation: hxL5draw 6s infinite; animation-delay: var(--d); }
-@keyframes hxL5draw { 0%, 4% { stroke-dashoffset: 160; opacity: 1; } 16%, 60% { stroke-dashoffset: 0; opacity: 1; } 72%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .hx-l2 *, .hx-l3 *, .hx-l4 *, .hx-l5 * { animation: none !important; opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .hx-l2 * { animation: none !important; } .hx-l2-score.bad, .hx-l2-prompt i { opacity: 1 !important; transform: none !important; } .hx-l2-lines b { transform: scaleX(1) !important; } }
 
-/* ===== Learn scene: prompt → answer → checked (6 s loop) ===== */
-.hx-learn { width: min(86%, 380px); display: grid; gap: 10px; }
-.hx-learn-prompt { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(252,247,235,.08); border: 1px solid rgba(252,247,235,.18); animation: hxLearnSend 6s infinite; }
-.hx-learn-you { color: rgba(252,247,235,.5); font-size: 9.5px; }
-.hx-learn-t { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; color: #fcf7eb; animation: hxLearnType 6s steps(32, end) infinite; }
-.hx-learn-caret { width: 2px; height: 14px; background: var(--hx-coral); animation: hxBlinkC .8s steps(1) infinite; }
-.hx-learn-ai { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
-.hx-learn-spark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--hx-coral); color: #2a1300; opacity: 0; animation: hxLearnSpark 6s infinite; }
-.hx-learn-spark svg { width: 15px; height: 15px; }
-.hx-learn-lines { display: grid; gap: 6px; padding-top: 3px; }
-.hx-learn-lines b { display: block; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(252,247,235,.75), rgba(252,247,235,.35)); transform-origin: left; transform: scaleX(0); animation: hxLearnLine 6s infinite; }
-.hx-learn-lines b:nth-child(1) { width: 92%; } .hx-learn-lines b:nth-child(2) { width: 78%; animation-name: hxLearnLine2; } .hx-learn-lines b:nth-child(3) { width: 64%; animation-name: hxLearnLine3; }
-.hx-learn-ok { justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; background: rgba(127,212,155,.16); color: #7fd49b; opacity: 0; transform: scale(.8); animation: hxLearnOk 6s infinite; }
-.hx-learn-ok i { font-style: normal; }
-@keyframes hxLearnType { 0%, 4% { max-width: 0; } 34%, 92% { max-width: 320px; } 100% { max-width: 0; } }
-@keyframes hxBlinkC { 50% { opacity: 0; } }
-@keyframes hxLearnSend { 0%, 36% { border-color: rgba(252,247,235,.18); } 39% { border-color: var(--hx-coral); box-shadow: 0 0 0 4px rgba(255,95,54,.2); } 46%, 100% { border-color: rgba(252,247,235,.18); box-shadow: none; } }
-@keyframes hxLearnSpark { 0%, 38% { opacity: 0; transform: scale(.6); } 44%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-@keyframes hxLearnLine { 0%, 44% { transform: scaleX(0); } 54%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes hxLearnLine2 { 0%, 50% { transform: scaleX(0); } 60%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes hxLearnLine3 { 0%, 56% { transform: scaleX(0); } 66%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
-@keyframes hxLearnOk { 0%, 68% { opacity: 0; transform: scale(.8); } 74%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .hx-pp-scene .hx-scene--learn { padding: 0; align-items: center; }
 `;
 
