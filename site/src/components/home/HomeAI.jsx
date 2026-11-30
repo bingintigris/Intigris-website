@@ -775,39 +775,19 @@ const LadderMobile = ({ R }) => (
   </div>
 );
 /* ---------- B · Progress path ---------- */
-/* Placeholder in the scene area of cards that are not active (Bing 2026-11-30: three styles to compare,
-   ?ph=1|2|3; ?phall=1 shows all four cards inactive for the compare page). Default 1.
-   1 still frame (calm preview of the card's own scene) · 2 big number + keywords · 3 small illustration */
-const PH_WORDS = () => ({
-  learn: [tx('Prompting', 'Prompting'), 'AI Act', tx('Hands-on', 'Hands-on')],
-  scan: [tx('Interviews', 'Interviews'), tx('Time', 'Tijd'), tx('Business case', 'Business case')],
-  build: ['Agents', 'Workflows', tx('Integrations', 'Koppelingen')],
-  run: [tx('Monitor', 'Monitoren'), tx('Improve', 'Verbeteren'), tx('Optimise', 'Optimaliseren')],
-});
-const PH_ART = {
-  learn: (<g><rect x="22" y="10" width="76" height="46" rx="5" className="ln" /><path d="M32 46 V38 M42 46 V30 M52 46 V34 M62 46 V24" className="acc" /><path d="M46 56 L40 70 M74 56 L80 70" className="ln" /><circle cx="44" cy="74" r="0" /><circle cx="100" cy="14" r="7" className="accfill" /><path d="M97 22 h6" className="acc" /></g>),
-  scan: (<g><rect x="8" y="30" width="24" height="18" rx="4" className="ln" /><rect x="48" y="30" width="24" height="18" rx="4" className="ln" /><rect x="88" y="30" width="24" height="18" rx="4" className="ln" /><path d="M32 39 h16 M72 39 h16" className="ln" /><circle cx="64" cy="34" r="17" className="acc" /><path d="M76 46 L88 58" className="acc thick" /></g>),
-  build: (<g><rect x="30" y="50" width="28" height="18" rx="3" className="ln" /><rect x="62" y="50" width="28" height="18" rx="3" className="ln" /><rect x="46" y="14" width="28" height="18" rx="3" className="accfill" /><path d="M60 34 V46" className="acc dash" /><circle cx="100" cy="22" r="7" className="ln" /><path d="M100 13 v-3 M100 31 v3 M91 22 h-3 M109 22 h3" className="ln" /></g>),
-  run: (<g><path d="M24 62 A36 36 0 0 1 96 62" className="ln" /><path d="M30 62 h-6 M60 26 v-6 M90 62 h6 M35 37 l-4-4 M85 37 l4-4" className="ln" /><path d="M60 62 L82 40" className="acc thick" /><circle cx="60" cy="62" r="4" className="accfill" /></g>),
-};
+/* Placeholder in the scene area of inactive cards: a calm still frame of the card's own scene
+   (P1, chosen by Bing 2026-11-30; P2 number + keywords and P3 illustration in git history 49341e7). */
 function PhStill({ k }) {
   if (k === 'learn') return <div className="ph1 ph1--learn"><div className="ph1-prompt"><em>{tx('write an email', 'schrijf een mail')}</em><i>{tx('role', 'rol')}</i><i>{tx('goal', 'doel')}</i><i>{tx('format', 'vorm')}</i></div><div className="ph1-lines"><b /><b /><b /></div></div>;
   if (k === 'scan') return <div className="ph1 ph1--scan"><span className="ph1-radar"><b style={{ left: '30%', top: '36%' }} className="c" /><b style={{ left: '66%', top: '28%' }} /><b style={{ left: '58%', top: '66%' }} className="c" /><b style={{ left: '36%', top: '68%' }} /></span></div>;
   if (k === 'build') return <div className="ph1"><svg viewBox="0 0 240 110" aria-hidden="true"><path className="w" d="M30 55 C75 55 75 25 120 25 S165 55 210 55" /><path className="w" d="M30 55 C75 55 75 85 120 85 S165 55 210 55" /><path className="w hot" d="M30 55 C75 55 75 25 120 25 S165 55 210 55" />{[[30, 55], [120, 25], [120, 85], [210, 55]].map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" className={'n' + (i === 3 ? ' end' : '')} />)}</svg></div>;
   return <div className="ph1"><svg viewBox="0 0 240 110" preserveAspectRatio="none" aria-hidden="true"><path className="a" d="M0 96 L30 88 L60 91 L90 76 L120 79 L150 60 L180 63 L210 44 L240 32 L240 110 L0 110Z" /><path className="l" d="M0 96 L30 88 L60 91 L90 76 L120 79 L150 60 L180 63 L210 44 L240 32" /></svg></div>;
 }
-function Placeholder({ k, n, v }) {
-  if (v === 2) return <div className="ph2"><b>{n}</b><div>{PH_WORDS()[k].map((w) => <span key={w}>{w}</span>)}</div></div>;
-  if (v === 3) return <div className="ph3"><svg viewBox="0 0 120 80" aria-hidden="true">{PH_ART[k]}</svg></div>;
-  return <PhStill k={k} />;
-}
 function LadderPath() {
   const R = RUNGS();
   const ref = useRef(null);
   const [act, setAct] = useState(0);
   const [armed, setArmed] = useState(false);
-  const [ph, setPh] = useState({ v: 1, all: false });
-  useEffect(() => { const u = new URLSearchParams(window.location.search); const v = Number(u.get('ph')); setPh({ v: v >= 1 && v <= 3 ? v : 1, all: u.has('phall') }); }, []);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -831,9 +811,9 @@ function LadderPath() {
             </div>
             <div className="hx-pp-cards">
               {R.map((r, i) => (
-                <div key={r.k} className={'hx-pp-card' + (ph.all || i <= act ? ' on' : '') + (!ph.all && i === act ? ' cur' : '')}>
+                <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
                   {/* fixed-height scene area on every card (Bing 2026-11-30: no up/down movement between steps) */}
-                  <div className="hx-pp-scene">{!ph.all && i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><Placeholder k={r.k} n={r.n} v={ph.v} /></div>}</div>
+                  <div className="hx-pp-scene">{i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
                   <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                   <h3>{r.t}.</h3>
                   <p>{r.d}</p>
@@ -949,7 +929,7 @@ const LADDER_CSS = `
 
 /* ===== placeholders (inactive cards) ===== */
 .hx-pp-scene-idle { color: var(--hx-ink); }
-/* 1 · still frame */
+/* still frame */
 .ph1 { position: absolute; inset: 0; display: grid; place-items: center; }
 .ph1 svg { width: 86%; height: 78%; }
 .ph1--learn { align-content: center; justify-items: start; gap: 9px; padding: 0 16px; }
@@ -962,18 +942,6 @@ const LADDER_CSS = `
 .ph1 .w { fill: none; stroke: rgba(42,23,8,.16); stroke-width: 2; } .ph1 .w.hot { stroke: rgba(255,95,54,.55); stroke-dasharray: 60 400; }
 .ph1 .n { fill: #fff; stroke: rgba(42,23,8,.3); stroke-width: 2; } .ph1 .n.end { stroke: #4c693a; }
 .ph1 .l { fill: none; stroke: var(--hx-coral); stroke-width: 2.5; vector-effect: non-scaling-stroke; } .ph1 .a { fill: rgba(255,95,54,.1); }
-/* 2 · big number + keywords */
-.ph2 { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 0 18px; }
-.ph2 b { font-size: 56px; font-weight: 500; letter-spacing: -.05em; line-height: .9; color: transparent; -webkit-text-stroke: 1.5px rgba(255,95,54,.55); }
-.ph2 div { display: flex; flex-wrap: wrap; gap: 5px; }
-.ph2 span { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid rgba(42,23,8,.1); color: rgba(42,23,8,.7); }
-/* 3 · small illustration */
-.ph3 { position: absolute; inset: 0; display: grid; place-items: center; }
-.ph3 svg { width: 62%; height: 80%; overflow: visible; }
-.ph3 .ln { fill: none; stroke: rgba(42,23,8,.38); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.ph3 .acc { fill: none; stroke: var(--hx-coral); stroke-width: 2.6; stroke-linecap: round; }
-.ph3 .acc.thick { stroke-width: 4; } .ph3 .acc.dash { stroke-dasharray: 3 4; }
-.ph3 .accfill { fill: rgba(255,95,54,.85); }
 
 /* ===== Learn scene: better prompt (6 s loop; the card scene is ~280 × 150) ===== */
 /* 2 · better prompt */
