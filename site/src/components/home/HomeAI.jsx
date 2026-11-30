@@ -282,6 +282,106 @@ function AiHero({ mode, onMode, onCta }) {
 /* ==================================================================== */
 /*  1 · The AI gap: the statement lights up word by word while scrolling  */
 /* ==================================================================== */
+/* ---------- The AI gap: five redesigns of the three cards (Bing 2026-11-30), ?gap=1..5; 0 = current ---------- */
+const GAP_FIX = () => [
+  tx('One AI approach for the whole team: shared tools, prompts and an AI policy.', 'Eén AI-aanpak voor het hele team: gedeelde tools, prompts en een AI-beleid.'),
+  tx('Workshops with an AI literacy record for your files.', 'Workshops met een AI-geletterdheidsdossier voor je administratie.'),
+  tx('AI-ify: AI built into the way your work actually runs.', 'AI-ify: AI ingebouwd in hoe je werk echt loopt.'),
+];
+const CHAOS = () => ['ChatGPT', tx('my own prompt', 'mijn eigen prompt'), 'copy-paste', tx('no policy', 'geen beleid'), tx('random tool', 'losse tool'), 'Claude', tx('private account', 'privé-account')];
+function GapVisual({ k }) {
+  if (k === 0) return (
+    <div className="gv-vis gv-vis--chaos" aria-hidden="true">
+      {CHAOS().map((c, i) => <span key={c} style={{ '--x': [8, 52, 22, 62, 36, 6, 48][i] + '%', '--y': [14, 8, 46, 42, 72, 70, 78][i] + '%', '--d': (-i * .7) + 's', '--r': [-8, 6, -4, 9, -6, 5, -3][i] + 'deg' }}>{c}</span>)}
+    </div>
+  );
+  if (k === 1) return (
+    <div className="gv-vis gv-vis--law" aria-hidden="true">
+      <div className="gv-seal"><b>§4</b><small>AI Act</small></div>
+      <span className="gv-date">{tx('supervision since 2 Aug 2026', 'toezicht sinds 2 aug 2026')}</span>
+    </div>
+  );
+  return (
+    <div className="gv-vis gv-vis--tools" aria-hidden="true">
+      <div className="gv-bubble"><Icon k="spark" />{tx('Ask me anything', 'Vraag maar raak')}</div>
+      <svg viewBox="0 0 220 60"><path className="gv-dash" d="M110 6 V30" /><path className="gv-flow" d="M10 44 H210" /></svg>
+      <div className="gv-steps">{[tx('quote', 'offerte'), tx('order', 'order'), tx('invoice', 'factuur')].map((t) => <i key={t}>{t}</i>)}</div>
+    </div>
+  );
+}
+function GapTabs({ items }) {
+  const [act, setAct] = useState(0); const [touched, setTouched] = useState(false);
+  useEffect(() => { if (touched || reduced()) return; const t = setTimeout(() => setAct((a) => (a + 1) % 3), 4500); return () => clearTimeout(t); }, [act, touched]);
+  const it = items[act];
+  return (
+    <div className="gv5">
+      <div className="gv5-list" role="tablist">
+        {items.map((x, i) => (
+          <button key={x.n} type="button" role="tab" aria-selected={i === act} className={i === act ? 'on' : ''} onClick={() => { setTouched(true); setAct(i); }}>
+            <span className="hx-mono">{x.n}</span><b>{x.t}</b>{i === act && !touched && <i className="gv5-timer" key={'t' + act} />}
+          </button>
+        ))}
+      </div>
+      <div className="gv5-panel" key={act}>
+        <div className="gv5-vis"><GapVisual k={act} /></div>
+        <div className="gv5-text"><h3>{it.t}</h3><p>{it.d}</p><span className="gv-fix">→ {GAP_FIX()[act]}</span></div>
+      </div>
+    </div>
+  );
+}
+function GapVariant({ v, items }) {
+  const [ref, inV] = useIn(.2);
+  const F = GAP_FIX();
+  let body;
+  if (v === 1) body = (
+    <div className="gv1">
+      {items.map((it, i) => (
+        <div key={it.n} className="gv1-row" style={{ '--i': i }}>
+          <span className="gv1-n">{it.n}</span>
+          <div className="gv1-prob"><h3>{it.t}</h3><p>{it.d}</p></div>
+          <div className="gv1-fix"><span className="hx-mono">{tx('how we fix it', 'zo lossen we het op')}</span><b>{F[i]}</b></div>
+        </div>
+      ))}
+    </div>
+  );
+  else if (v === 2) body = (
+    <div className="gv2">
+      <div className="gv2-big" style={{ '--i': 0 }}>
+        <span className="hx-mono hx-num">{items[1].n}</span>
+        <b className="gv2-art">Art. 4</b>
+        <h3>{items[1].t}</h3><p>{items[1].d}</p>
+        <span className="gv-date">{tx('supervision since 2 Aug 2026', 'toezicht sinds 2 aug 2026')}</span>
+      </div>
+      {[0, 2].map((j, i) => (
+        <div key={j} className="gv2-tile" style={{ '--i': i + 1 }}>
+          <span className="gv2-ico"><Icon k={j === 0 ? 'flow' : 'link'} /></span>
+          <span className="hx-mono hx-num">{items[j].n}</span><h3>{items[j].t}</h3><p>{items[j].d}</p>
+        </div>
+      ))}
+    </div>
+  );
+  else if (v === 3) body = (
+    <div className="gv3">
+      {items.map((it, i) => (
+        <div key={it.n} className="gv3-card" style={{ '--i': i }}>
+          <GapVisual k={i} />
+          <div className="gv3-text"><span className="hx-mono hx-num">{it.n}</span><h3>{it.t}</h3><p>{it.d}</p></div>
+        </div>
+      ))}
+    </div>
+  );
+  else if (v === 4) body = (
+    <div className="gv4">
+      {items.map((it, i) => (
+        <div key={it.n} className="gv4-col" style={{ '--i': i }}>
+          <b className="gv4-n">{it.n}</b><h3>{it.t}</h3><p>{it.d}</p>
+        </div>
+      ))}
+    </div>
+  );
+  else body = <GapTabs items={items} />;
+  return <div ref={ref} className={'gv-wrap gv-wrap--' + v + (inV ? ' in' : '')}>{body}</div>;
+}
 function AiGap() {
   const ref = useRef(null);
   const statement = tx('Everyone uses AI. Few get real value from it. Most teams try Claude or ChatGPT on their own, without a plan, without rules and without a link to how the work actually runs.',
@@ -292,15 +392,18 @@ function AiGap() {
     { n: '02', t: tx('A legal duty', 'Een wettelijke plicht'), d: tx('Under the EU AI Act (Art. 4), organisations take measures to support their staff’s AI literacy. That includes business use of ChatGPT. Supervision started on 2 August 2026.', 'Onder de EU AI Act (art. 4) nemen organisaties maatregelen om de AI-geletterdheid van hun medewerkers te ondersteunen. Dat geldt ook voor zakelijk gebruik van ChatGPT. Het toezicht loopt sinds 2 augustus 2026.') },
     { n: '03', t: tx('Tools, not processes', 'Tools, geen processen'), d: tx('A chatbot next to your systems saves minutes. AI built into the way your work flows is where the real time comes back.', 'Een chatbot naast je systemen bespaart minuten. AI die in je werkprocessen zit, is waar de echte tijd terugkomt.') },
   ];
+  const [gv, setGv] = useState(0);
+  useEffect(() => { const v = Number(new URLSearchParams(window.location.search).get('gap')); if (v >= 1 && v <= 5) setGv(v); }, []);
   useGsap(ref, ({ gsap }) => {
     gsap.fromTo('.hx-gap-text .w', { opacity: .14 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.hx-gap-text', start: 'top 78%', end: 'bottom 45%', scrub: true } });
-    gsap.from('.hx-gap-card', { y: 60, opacity: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.hx-gap-cards', start: 'top 80%' } });
+    if (ref.current.querySelector('.hx-gap-cards')) gsap.from('.hx-gap-card', { y: 60, opacity: 0, duration: 1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '.hx-gap-cards', start: 'top 80%' } });
   });
   return (
     <section className="hx-sheet hx-dark hx-gap" ref={ref}>
       <div className="container-wide">
         <span className="hx-eyebrow"><i />{tx('THE AI GAP', 'DE AI-KLOOF')}</span>
         <p className="hx-gap-text">{statement.split(' ').map((w, i) => <span key={i} className={'w' + (hot.has(w) ? ' hot' : '')}>{w} </span>)}</p>
+        {gv ? <GapVariant v={gv} items={items} /> : (
         <div className="hx-gap-cards">
           {items.map((it) => (
             <div key={it.n} className="hx-gap-card hx-spot" onPointerMove={spot}>
@@ -308,7 +411,7 @@ function AiGap() {
               <h3>{it.t}</h3><p>{it.d}</p>
             </div>
           ))}
-        </div>
+        </div>)}
         <p className="hx-gap-out">{tx('We take you from “we do something with AI” to processes where AI saves time every single day.', 'Wij brengen je van “we doen iets met AI” naar processen waarin AI elke dag tijd bespaart.')}</p>
       </div>
     </section>
@@ -894,6 +997,71 @@ function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + 
 export { SiteAIHome, AiHero, AI_FAQ };
 
 const LADDER_CSS = `
+
+/* ===== The AI gap: five redesigns (dark section) ===== */
+.gv-wrap { margin-top: clamp(56px, 7vw, 96px); }
+.gv-wrap h3 { color: #fcf7eb; font-weight: 500; letter-spacing: -.025em; }
+.gv-wrap p { color: rgba(252,247,235,.66); font-size: 15.5px; line-height: 1.6; margin: 0; }
+.gv-wrap [style*="--i"] { opacity: 0; transform: translateY(40px); transition: opacity .7s ease, transform .9s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i, 0) * 120ms); }
+.gv-wrap.in [style*="--i"] { opacity: 1; transform: none; }
+.gv-date { display: inline-flex; padding: 6px 12px; border-radius: 999px; font-family: var(--hx-mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; background: rgba(255,95,54,.16); color: #ff8a6a; }
+.gv-fix { display: inline-block; margin-top: 14px; color: var(--hx-coral); font-weight: 500; }
+/* G1 · problem → solution */
+.gv1 { display: grid; gap: 0; border-top: 1px solid var(--hx-line); }
+.gv1-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) minmax(0, .9fr); gap: 32px; align-items: center; padding: 30px 0; border-bottom: 1px solid var(--hx-line); }
+.gv1-n { font-size: 56px; font-weight: 500; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.5px rgba(252,247,235,.3); }
+.gv1-prob h3 { margin: 0 0 8px; font-size: 28px; }
+.gv1-fix { padding: 20px 22px; border-radius: 20px; background: linear-gradient(120deg, rgba(255,95,54,.22), rgba(255,95,54,.06)); border: 1px solid rgba(255,95,54,.4); opacity: 0; transform: translateX(40px); transition: opacity .7s ease, transform .9s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i, 0) * 160ms + 450ms); }
+.gv-wrap.in .gv1-fix { opacity: 1; transform: none; }
+.gv1-fix .hx-mono { display: block; color: var(--hx-coral); margin-bottom: 6px; }
+.gv1-fix b { font-weight: 500; font-size: 17px; color: #fcf7eb; line-height: 1.4; }
+/* G2 · bento with focus */
+.gv2 { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); grid-template-rows: auto auto; gap: 16px; }
+.gv2-big { grid-row: 1 / span 2; position: relative; overflow: hidden; padding: 34px 32px; border-radius: 28px; background: radial-gradient(90% 120% at 100% 0%, rgba(255,95,54,.32), transparent 55%), rgba(252,247,235,.04); border: 1px solid rgba(255,95,54,.35); display: flex; flex-direction: column; gap: 12px; }
+.gv2-art { font-size: clamp(80px, 9vw, 140px); font-weight: 500; letter-spacing: -.06em; line-height: .9; color: var(--hx-coral); }
+.gv2-big h3 { margin: 6px 0 0; font-size: 32px; } .gv2-big .gv-date { align-self: flex-start; margin-top: auto; }
+.gv2-tile { padding: 26px 26px; border-radius: 24px; background: var(--hx-card); border: 1px solid var(--hx-line); }
+.gv2-ico { float: right; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,95,54,.12); color: var(--hx-coral); } .gv2-ico svg { width: 22px; height: 22px; }
+.gv2-tile h3 { margin: 12px 0 8px; font-size: 24px; }
+/* G3 · animated visuals (also used in G5) */
+.gv3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.gv3-card { border-radius: 26px; overflow: hidden; background: var(--hx-card); border: 1px solid var(--hx-line); }
+.gv3-card .gv-vis { height: 190px; border-bottom: 1px solid var(--hx-line); }
+.gv3-text { padding: 24px 26px 28px; } .gv3-text h3 { margin: 14px 0 8px; font-size: 24px; }
+.gv-vis { position: relative; overflow: hidden; background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.18), transparent 60%), #140c06; }
+.gv-vis--chaos span { position: absolute; left: var(--x); top: var(--y); padding: 5px 10px; border-radius: 9px; font-size: 12px; font-family: var(--hx-mono); color: rgba(252,247,235,.75); background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.16); transform: rotate(var(--r)); animation: gvJitter 3.2s ease-in-out infinite; animation-delay: var(--d); white-space: nowrap; }
+@keyframes gvJitter { 0%, 100% { transform: rotate(var(--r)) translate(0, 0); } 25% { transform: rotate(calc(var(--r) * -1)) translate(6px, -5px); } 50% { transform: rotate(var(--r)) translate(-5px, 4px); } 75% { transform: rotate(calc(var(--r) * .5)) translate(4px, 6px); } }
+.gv-vis--law { display: grid; place-items: center; align-content: center; gap: 14px; }
+.gv-seal { position: relative; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid var(--hx-coral); color: var(--hx-coral); }
+.gv-seal::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--hx-coral); animation: hxSonar 2.2s ease-out infinite; }
+.gv-seal b { font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1; } .gv-seal small { font-family: var(--hx-mono); font-size: 10px; letter-spacing: .1em; }
+.gv-vis--tools { display: grid; align-content: center; justify-items: center; padding: 0 18px; }
+.gv-bubble { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 16px 16px 16px 4px; background: var(--hx-coral); color: #2a1300; font-size: 13px; font-weight: 500; animation: gvFloat 3.4s ease-in-out infinite; } .gv-bubble svg { width: 15px; height: 15px; }
+@keyframes gvFloat { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(6px); } }
+.gv-vis--tools svg { width: 86%; height: 50px; overflow: visible; }
+.gv-dash { fill: none; stroke: rgba(252,247,235,.35); stroke-width: 2; stroke-dasharray: 4 5; } .gv-flow { fill: none; stroke: rgba(252,247,235,.2); stroke-width: 2; }
+.gv-steps { display: flex; justify-content: space-between; width: 86%; margin-top: -26px; }
+.gv-steps i { font-style: normal; font-family: var(--hx-mono); font-size: 10.5px; padding: 5px 9px; border-radius: 8px; background: #1e140c; border: 1px solid rgba(252,247,235,.16); color: rgba(252,247,235,.65); }
+/* G4 · editorial */
+.gv4 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hx-line); }
+.gv4-col { padding: 32px 32px 8px 0; } .gv4-col + .gv4-col { padding-left: 32px; border-left: 1px solid var(--hx-line); }
+.gv4-n { display: block; font-size: clamp(90px, 10vw, 150px); font-weight: 500; letter-spacing: -.06em; line-height: .9; color: transparent; -webkit-text-stroke: 1.5px rgba(252,247,235,.25); transition: color .4s, -webkit-text-stroke-color .4s; }
+.gv4-col:hover .gv4-n { color: var(--hx-coral); -webkit-text-stroke-color: var(--hx-coral); }
+.gv4-col h3 { margin: 18px 0 10px; font-size: 30px; }
+/* G5 · interactive tabs */
+.gv5 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: stretch; }
+.gv5-list { display: grid; gap: 8px; align-content: start; }
+.gv5-list button { position: relative; overflow: hidden; display: flex; align-items: baseline; gap: 16px; padding: 20px 22px; border-radius: 18px; border: 1px solid var(--hx-line); background: transparent; color: rgba(252,247,235,.45); font: inherit; text-align: left; cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.gv5-list button b { font-size: 26px; font-weight: 500; letter-spacing: -.025em; }
+.gv5-list button.on { color: #fcf7eb; background: rgba(255,95,54,.1); border-color: rgba(255,95,54,.45); } .gv5-list button.on .hx-mono { color: var(--hx-coral); }
+.gv5-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--hx-coral); transform-origin: left; animation: haiTimer 4.5s linear forwards; }
+@keyframes haiTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.gv5-panel { display: grid; grid-template-rows: 200px auto; border-radius: 26px; overflow: hidden; background: var(--hx-card); border: 1px solid var(--hx-line); animation: hxStage .5s ease; }
+.gv5-vis .gv-vis { height: 100%; }
+.gv5-text { padding: 24px 28px 28px; } .gv5-text h3 { margin: 0 0 8px; font-size: 28px; }
+@media (max-width: 899px) { .gv1-row, .gv2, .gv3, .gv4, .gv5 { grid-template-columns: 1fr; } .gv2-big { grid-row: auto; } .gv4-col + .gv4-col { padding-left: 0; border-left: 0; } .gv1-n { font-size: 40px; } }
+@media (prefers-reduced-motion: reduce) { .gv-wrap *, .gv-wrap *::after { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; } }
+
 /* ===== shared: dark step card (scene + text) ===== */
 .hx-step-card { border-radius: 28px; background: var(--hx-night); color: #fcf7eb; overflow: hidden; box-shadow: 0 40px 90px -40px rgba(14,8,4,.65); }
 .hx-step-card-visual { position: relative; height: clamp(150px, 20vh, 200px); background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.25), transparent 60%), #140c06; border-bottom: 1px solid var(--hx-line); display: grid; place-items: center; }
