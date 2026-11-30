@@ -788,6 +788,9 @@ function LadderPath() {
   const ref = useRef(null);
   const [act, setAct] = useState(0);
   const [armed, setArmed] = useState(false);
+  /* Bing 2026-11-30: details only on the selected card, three ways to compare (?exp=1|2|3; 0 = all text always) */
+  const [exp, setExp] = useState(0);
+  useEffect(() => { const v = Number(new URLSearchParams(window.location.search).get('exp')); if (v >= 1 && v <= 3) setExp(v); }, []);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -799,7 +802,7 @@ function LadderPath() {
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (armed ? ' armed' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (exp ? ' hx-pp--e' + exp : '') + (armed ? ' armed' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
           <div className="container-wide hx-pp-inner">
@@ -812,13 +815,32 @@ function LadderPath() {
             <div className="hx-pp-cards">
               {R.map((r, i) => (
                 <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
-                  {/* fixed-height scene area on every card (Bing 2026-11-30: no up/down movement between steps) */}
-                  <div className="hx-pp-scene">{i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
-                  <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
-                  <h3>{r.t}.</h3>
-                  <p>{r.d}</p>
-                  <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
-                  <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
+                  {exp === 2 ? (
+                    /* E2 · flip: light front (still frame + title), dark back (live scene + all text) */
+                    <div className="hx-flip">
+                      <div className="hx-face hx-face--front">
+                        <div className="hx-pp-scene hx-pp-scene--tall"><div className="hx-pp-scene-idle"><PhStill k={r.k} /></div></div>
+                        <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span><h3>{r.t}.</h3>
+                      </div>
+                      <div className="hx-face hx-face--back" aria-hidden={i !== act}>
+                        <div className="hx-pp-scene">{i === act && <RungScene key={'sc' + act} k={r.k} />}</div>
+                        <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span><h3>{r.t}.</h3>
+                        <p>{r.d}</p>
+                        <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
+                        <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
+                      </div>
+                    </div>
+                  ) : (<>
+                    {/* fixed-height scene area on every card (Bing 2026-11-30: no up/down movement between steps) */}
+                    <div className="hx-pp-scene">{i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
+                    <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
+                    <h3>{r.t}.</h3>
+                    <div className="hx-pp-more"><div>
+                      <p>{r.d}</p>
+                      <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
+                      <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
+                    </div></div>
+                  </>)}
                 </div>
               ))}
             </div>
@@ -926,6 +948,36 @@ const LADDER_CSS = `
 }
 
 
+
+
+/* ===== details only on the selected card: E1 drop-down · E2 flip · E3 grow in place ===== */
+.hx-pp-more > div { display: flex; flex-direction: column; }
+/* E1 · drop-down: text folds open under the title; block anchored at the top so nothing re-centres */
+.hx-pp--e1 .hx-ladder-sticky { align-items: flex-start; padding-top: clamp(64px, 9vh, 110px); }
+.hx-pp--e1 .hx-pp-cards { align-items: start; }
+.hx-pp--e1 .hx-pp-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .6s cubic-bezier(.22,.61,.36,1), opacity .45s ease; }
+.hx-pp--e1 .hx-pp-more > div { overflow: hidden; min-height: 0; }
+.hx-pp--e1 .hx-pp-card.cur .hx-pp-more { grid-template-rows: 1fr; opacity: 1; }
+.hx-pp--e1 .hx-pp-card h3 { margin-bottom: 4px; }
+/* E2 · flip: light front, dark back */
+.hx-pp--e2 .hx-pp-cards { perspective: 1800px; align-items: start; }
+.hx-pp--e2 .hx-pp-card, .hx-pp--e2.armed .hx-pp-card.cur { padding: 0; background: none; border: 0; box-shadow: none; height: min(480px, 58vh); }
+.hx-flip { position: relative; height: 100%; transform-style: preserve-3d; transition: transform .85s cubic-bezier(.22,.61,.36,1); }
+.hx-pp--e2 .hx-pp-card.cur .hx-flip { transform: rotateY(180deg); }
+.hx-face { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 22px; border-radius: 24px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hx-face--front { background: #fff; border: 1px solid rgba(42,23,8,.08); color: var(--hx-ink); }
+.hx-face--back { transform: rotateY(180deg); background: var(--hx-night); color: #fcf7eb; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.4); }
+.hx-face--back p { color: rgba(252,247,235,.78); }
+.hx-face--back .hx-pp-scene { background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; }
+.hx-face--back .hx-textlink { margin-top: auto; align-self: flex-start; }
+.hx-pp-scene--tall { height: auto; flex: 1 1 auto; min-height: 150px; }
+/* E3 · grow in place: big still frame; when selected it shrinks and the text slides up */
+.hx-pp--e3 .hx-pp-card { height: min(480px, 58vh); overflow: hidden; }
+.hx-pp--e3 .hx-pp-scene { height: calc(min(480px, 58vh) - 140px); transition: height .65s cubic-bezier(.22,.61,.36,1), background .5s ease; }
+.hx-pp--e3 .hx-pp-card.cur .hx-pp-scene { height: 150px; }
+.hx-pp--e3 .hx-pp-more { opacity: 0; transform: translateY(28px); transition: opacity .45s ease .12s, transform .6s cubic-bezier(.22,.61,.36,1) .08s; }
+.hx-pp--e3 .hx-pp-card.cur .hx-pp-more { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .hx-flip, .hx-pp--e1 .hx-pp-more, .hx-pp--e3 .hx-pp-scene, .hx-pp--e3 .hx-pp-more { transition: none !important; } }
 
 /* ===== placeholders (inactive cards) ===== */
 .hx-pp-scene-idle { color: var(--hx-ink); }
