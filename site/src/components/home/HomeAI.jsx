@@ -812,8 +812,8 @@ const AI_FAQ = () => [
 /*    C · Timeline       no pinning; centre line draws, cards pop in      */
 /*                       alternately left and right                       */
 /* ==================================================================== */
-const LADDER_LOOKS = ['current', 'a', 'b', 'c'];
-const LADDER_NAMES = { current: 'Current', a: 'A · Card stack', b: 'B · Progress path', c: 'C · Timeline' };
+const LADDER_LOOKS = ['current', 'a', 'b', 'b1', 'b2', 'b3', 'c'];
+const LADDER_NAMES = { current: 'Current', a: 'A · Card stack', b: 'B · Progress path', b1: 'B1 · Scene in card', b2: 'B2 · Animated background', b3: 'B3 · Pulse path', c: 'C · Timeline' };
 function useLadderLook() {
   const [look, set] = useState('current');
   const [preview, setPreview] = useState(false);
@@ -911,7 +911,41 @@ function LadderStack() {
 }
 
 /* ---------- B · Progress path ---------- */
-function LadderPath() {
+/* B2: big, soft coral animation behind the cards, one per step (crossfades on change) */
+const BG_TICKS = [[8, 30, 70], [20, 70, 46], [33, 22, 38], [46, 78, 60], [60, 28, 50], [72, 74, 40], [86, 34, 66], [92, 80, 44], [14, 52, 34], [80, 58, 30]];
+function PathBg({ k }) {
+  if (k === 'learn') return (
+    <div className="hx-pbg hx-pbg--learn" aria-hidden="true">
+      {BG_TICKS.map(([x, y, sz], i) => <span key={i} style={{ left: x + '%', top: y + '%', fontSize: sz + 'px', animationDelay: (i * .18) + 's' }}>✓</span>)}
+    </div>
+  );
+  if (k === 'scan') return (
+    <div className="hx-pbg hx-pbg--scan" aria-hidden="true">
+      <div className="hx-pbg-radar"><i className="hx-pbg-sweep" />{[[30, 40], [64, 30], [70, 66], [38, 72], [52, 52]].map(([x, y], i) => <b key={i} style={{ left: x + '%', top: y + '%', animationDelay: (i * .6) + 's' }} />)}</div>
+    </div>
+  );
+  if (k === 'build') return (
+    <div className="hx-pbg hx-pbg--build" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+        {[[620, 380, 520], [700, 520, 760], [560, 300, 700], [780, 640, 420]].map(([y1, cy, y2], i) => (
+          <g key={i}>
+            <path className="hx-pbg-wire" d={`M-40 ${y1} C 400 ${cy}, 1040 ${cy}, 1480 ${y2}`} />
+            <path className="hx-pbg-wire hx-pbg-wire--hot" style={{ animationDelay: (-i * .8) + 's' }} d={`M-40 ${y1} C 400 ${cy}, 1040 ${cy}, 1480 ${y2}`} />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+  return (
+    <div className="hx-pbg hx-pbg--run" aria-hidden="true">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
+        <path className="hx-pbg-area" d="M0 860 L180 820 L360 830 L540 760 L720 770 L900 680 L1080 690 L1260 600 L1440 540 L1440 900 L0 900Z" />
+        <path className="hx-pbg-chart" d="M0 860 L180 820 L360 830 L540 760 L720 770 L900 680 L1080 690 L1260 600 L1440 540" />
+      </svg>
+    </div>
+  );
+}
+function LadderPath({ fx = '' }) {
   const R = RUNGS();
   const ref = useRef(null);
   const [act, setAct] = useState(0);
@@ -927,9 +961,10 @@ function LadderPath() {
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (armed ? ' armed' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (fx ? ' hx-pp--' + fx : '') + (armed ? ' armed' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
+          {fx === 'b2' && <PathBg k={R[act].k} key={'bg' + act} />}
           <div className="container-wide hx-pp-inner">
             <LadderHead center />
             <div className="hx-pp-rail" aria-hidden="true">
@@ -940,6 +975,7 @@ function LadderPath() {
             <div className="hx-pp-cards">
               {R.map((r, i) => (
                 <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
+                  {fx === 'b1' && i === act && <div className="hx-pp-scene" key={'sc' + act}><RungScene k={r.k} /></div>}
                   <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                   <h3>{r.t}.</h3>
                   <p>{r.d}</p>
@@ -1002,7 +1038,7 @@ function SiteAIHome({ onCta, onMode }) {
   return (
     <div className="hx-root" ref={ref}>
       {/* Bing 2026-11-25: 'How we AI-ify' first (orange hero → light section), the AI gap second */}
-      {ladder === 'a' ? <LadderStack key="a" /> : ladder === 'b' ? <LadderPath key="b" /> : ladder === 'c' ? <LadderTimeline key="c" /> : <AiLadder key="current" />}
+      {ladder === 'a' ? <LadderStack key="a" /> : ladder === 'b' ? <LadderPath key="b" /> : ladder === 'b1' ? <LadderPath key="b1" fx="b1" /> : ladder === 'b2' ? <LadderPath key="b2" fx="b2" /> : ladder === 'b3' ? <LadderPath key="b3" fx="b3" /> : ladder === 'c' ? <LadderTimeline key="c" /> : <AiLadder key="current" />}
       <AiGap />
       <AiWorkshops onCta={onCta} />
       <AiMethod onCta={onCta} />
@@ -1098,6 +1134,47 @@ const LADDER_CSS = `
 .hx-tl.armed .hx-tl-row.rev .hx-step-card { --r: -2deg; }
 .hx-tl.armed .hx-tl-row .hx-tl-side { transform: translateY(30px); transition-delay: .08s; }
 .hx-tl.armed .hx-tl-row.in .hx-step-card, .hx-tl.armed .hx-tl-row.in .hx-tl-side { opacity: 1; transform: none; }
+
+
+/* ===== B1 · live scene inside the active card ===== */
+.hx-pp-scene { position: relative; height: 150px; margin: -8px -8px 16px; border-radius: 18px; overflow: hidden; background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; animation: hxSceneOpen .6s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes hxSceneOpen { from { height: 0; opacity: 0; margin-bottom: 0; } }
+.hx-pp-scene .hx-scene--learn { padding: 14px 20px; gap: 4px; } .hx-pp-scene .hx-chk { font-size: 12.5px; color: #fcf7eb; } .hx-pp-scene .hx-chk i { width: 18px; height: 18px; font-size: 10px; }
+.hx-pp-scene .hx-radar { width: 118px; height: 118px; } .hx-pp-scene .hx-scan-legend { right: 10px; bottom: 8px; font-size: 9.5px; }
+.hx-pp-scene .hx-scene--build svg { width: 92%; } .hx-pp-scene .hx-build-labels { font-size: 9px; bottom: 6px; }
+.hx-pp-scene .hx-run-kpis { left: 12px; top: 12px; font-size: 9.5px; } .hx-pp-scene .hx-run-kpis span { padding: 4px 7px; }
+
+/* ===== B2 · animated background per step ===== */
+.hx-pp--b2 .hx-ladder-sticky { overflow: hidden; }
+.hx-pp--b2 .hx-pp-inner { position: relative; z-index: 1; }
+.hx-pbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; animation: hxBgIn .8s ease both; }
+@keyframes hxBgIn { from { opacity: 0; } }
+.hx-pbg--learn span { position: absolute; color: var(--hx-coral); opacity: 0; font-weight: 500; line-height: 1; transform: scale(.4); animation: hxBgTick 3.6s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes hxBgTick { 0% { opacity: 0; transform: scale(.4) rotate(-10deg); } 15%, 70% { opacity: .16; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(1.1); } }
+.hx-pbg-radar { position: absolute; left: 50%; top: 64%; width: min(1100px, 120vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 70px, rgba(255,95,54,.10) 70px 72px); overflow: hidden; }
+.hx-pbg-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,95,54,.22), transparent 20%); animation: hxRot 5s linear infinite; }
+.hx-pbg-radar b { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--hx-coral); opacity: .25; animation: hxBlip 5s ease-in-out infinite; }
+.hx-pbg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hx-pbg-wire { fill: none; stroke: rgba(255,95,54,.12); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.hx-pbg-wire--hot { stroke: rgba(255,95,54,.45); stroke-width: 3; stroke-dasharray: 120 1700; animation: hxBgFlow 3.2s linear infinite; }
+@keyframes hxBgFlow { from { stroke-dashoffset: 1820; } to { stroke-dashoffset: 0; } }
+.hx-pbg-chart { fill: none; stroke: rgba(255,95,54,.45); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: hxDraw 2.4s cubic-bezier(.22,.61,.36,1) forwards; }
+.hx-pbg-area { fill: rgba(255,95,54,.08); opacity: 0; animation: hxFade 1s 1.2s forwards; }
+
+/* ===== B3 · pulse path: energy in the line, sparks, pulsing node, glowing card border ===== */
+.hx-pp--b3 .hx-pp-line { overflow: visible; }
+.hx-pp--b3 .hx-pp-line i { transform: none; width: calc(var(--p, 0) * 100%); right: auto; background: repeating-linear-gradient(90deg, var(--hx-coral) 0 22px, #ffb199 22px 44px); background-size: 88px 100%; animation: hxEnergy .7s linear infinite; }
+@keyframes hxEnergy { to { background-position: 88px 0; } }
+.hx-pp--b3 .hx-pp-head::before, .hx-pp--b3 .hx-pp-head::after { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffb199; box-shadow: 0 0 8px var(--hx-coral); animation: hxSpark 1s ease-out infinite; }
+.hx-pp--b3 .hx-pp-head::after { animation-delay: .5s; width: 4px; height: 4px; margin: -2px; }
+@keyframes hxSpark { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(-46px, var(--sy, -10px)); opacity: 0; } }
+.hx-pp--b3 .hx-pp-head::after { --sy: 12px; }
+.hx-pp--b3 .hx-pp-node.cur::before { content: ''; position: absolute; inset: -9px; border-radius: 24px; padding: 2px; background: conic-gradient(from var(--hx-angle, 0deg), var(--hx-coral), transparent 40%, var(--hx-coral) 80%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hxSpin 2.2s linear infinite; }
+.hx-pp--b3 .hx-pp-node.cur::after { content: ''; position: absolute; inset: 0; border-radius: 18px; border: 2px solid var(--hx-coral); animation: hxSonar 1.8s ease-out infinite; }
+@keyframes hxSonar { from { transform: scale(1); opacity: .7; } to { transform: scale(2.1); opacity: 0; } }
+.hx-pp--b3.armed .hx-pp-card.cur { position: relative; }
+.hx-pp--b3.armed .hx-pp-card.cur::after { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-angle, 0deg), var(--hx-coral), var(--hx-blue), #ffb199, var(--hx-coral)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hxSpin 4s linear infinite; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .hx-pbg, .hx-pbg *, .hx-pp--b3 *, .hx-pp--b3 *::before, .hx-pp--b3 *::after, .hx-pp-scene { animation: none !important; } }
 
 /* phones: A and B fall back to the stacked list; C becomes one column */
 @media (max-width: 899px) {
