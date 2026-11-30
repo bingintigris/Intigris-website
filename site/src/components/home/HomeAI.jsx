@@ -332,11 +332,14 @@ const RUNGS = () => [
 ];
 /* a small live scene per step */
 function RungScene({ k }) {
+  /* Learn (Bing 2026-11-30): a prompt types itself, the AI answers, you check it. Loops (CSS, 6 s). */
   if (k === 'learn') return (
     <div className="hx-scene hx-scene--learn">
-      {[tx('Prompting essentials', 'Prompting essentials'), tx('Data & GDPR', 'Data & AVG'), tx('Hallucinations', 'Hallucinaties'), tx('Your own tasks', 'Eigen taken'), tx('AI literacy record', 'AI-geletterdheidsdossier')].map((t, i) => (
-        <div key={t} className="hx-chk" style={{ '--d': i * .35 + 's' }}><i>✓</i>{t}</div>
-      ))}
+      <div className="hx-learn">
+        <div className="hx-learn-prompt"><span className="hx-learn-you hx-mono">{tx('you', 'jij')}</span><span className="hx-learn-t">{tx('Summarise this email in 3 bullets', 'Vat deze mail samen in 3 punten')}</span><i className="hx-learn-caret" /></div>
+        <div className="hx-learn-ai"><span className="hx-learn-spark"><Icon k="spark" /></span><div className="hx-learn-lines"><b /><b /><b /></div></div>
+        <div className="hx-learn-ok"><i>✓</i>{tx('Checked by you', 'Door jou gecontroleerd')}</div>
+      </div>
     </div>
   );
   if (k === 'scan') return (
@@ -363,65 +366,6 @@ function RungScene({ k }) {
     </div>
   );
 }
-function AiLadder() {
-  const R = RUNGS();
-  const ref = useRef(null);
-  const [act, setAct] = useState(0);
-  const st = useRef(null);
-  useGsap(ref, ({ gsap, ScrollTrigger }) => {
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px)', () => {
-      st.current = ScrollTrigger.create({ trigger: ref.current.querySelector('.hx-ladder-track'), start: 'top top', end: 'bottom bottom',
-        onUpdate: (s) => { ref.current && ref.current.style.setProperty('--p', s.progress.toFixed(3)); const i = Math.min(R.length - 1, Math.floor(s.progress * R.length * .999)); setAct((a) => (a === i ? a : i)); } });
-      return () => { st.current = null; };
-    });
-  });
-  const go = (i) => {
-    const s = st.current;
-    if (s && wide()) { const y = s.start + (s.end - s.start) * ((i + .5) / R.length); if (window.lenis) window.lenis.scrollTo(y); else window.scrollTo({ top: y, behavior: 'smooth' }); }
-    else setAct(i);
-  };
-  const r = R[act];
-  return (
-    <section id="ai-ify" className="hx-sheet hx-light hx-ladder" ref={ref}>
-      <div className="hx-ladder-track">
-        <div className="hx-ladder-sticky">
-          <div className="container-wide hx-ladder-grid">
-            <div className="hx-ladder-left">
-              <Head eyebrow={tx('HOW WE AI-IFY YOUR BUSINESS', 'ZO AI-IFYEN WE JE BEDRIJF')} a={tx('One partner for', 'Eén partner voor')} b={tx('the whole AI journey.', 'de hele AI-reis.')}
-                lede={tx('AI-ify is our approach to bringing AI into your business, one step at a time. Start where you are.', 'AI-ify is onze aanpak om AI stap voor stap in je bedrijf te brengen. Begin waar je staat.')} />
-              <div className="hx-rail" role="tablist" aria-label={tx('The four AI-ify steps', 'De vier AI-ify-stappen')}>
-                <span className="hx-rail-line" aria-hidden="true"><i /></span>
-                {R.map((x, i) => (
-                  <button key={x.k} type="button" role="tab" aria-selected={i === act} className={'hx-rail-item' + (i === act ? ' on' : '') + (i < act ? ' past' : '')} onClick={() => go(i)}>
-                    <span className="hx-rail-dot" /><span className="hx-mono">{x.n}</span><b>{x.t}</b><small>{x.sub}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="hx-stage" key={r.k}>
-              <div className="hx-stage-visual"><RungScene k={r.k} /></div>
-              <div className="hx-stage-text">
-                <span className="hx-mono hx-stage-n">{tx('STEP', 'STAP')} {r.n} · {r.sub}</span>
-                <h3>{r.t}.</h3>
-                <p>{r.d}</p>
-                <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
-                <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* phones: all four steps stacked */}
-      <div className="container-wide hx-ladder-mobile">
-        {R.map((x) => (
-          <div key={x.k} className="hx-mstep"><span className="hx-mono">{x.n} · {x.sub}</span><h3>{x.t}.</h3><p>{x.d}</p><ul>{x.li.map((l) => <li key={l}>{l}</li>)}</ul></div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* ==================================================================== */
 /*  3 · Workshops (Learn) · no prices                                    */
 /* ==================================================================== */
@@ -804,6 +748,8 @@ const AI_FAQ = () => [
 ];
 
 /* ==================================================================== */
+/*  How we AI-ify: progress path + live scene in the active card (B1)    */
+/*  (variants A/B/B2/B3/C and the old sticky ladder: git history 506ae1b) */
 /*  Ladder variants (Bing 2026-11-25): more feedback while scrolling,     */
 /*  cards that pop up, less scroll length. Preview with ?ladder=a|b|c.    */
 /*    A · Card stack     pinned; each step card lands on top of the last  */
@@ -812,30 +758,6 @@ const AI_FAQ = () => [
 /*    C · Timeline       no pinning; centre line draws, cards pop in      */
 /*                       alternately left and right                       */
 /* ==================================================================== */
-const LADDER_LOOKS = ['current', 'a', 'b', 'b1', 'b2', 'b3', 'c'];
-const LADDER_NAMES = { current: 'Current', a: 'A · Card stack', b: 'B · Progress path', b1: 'B1 · Scene in card', b2: 'B2 · Animated background', b3: 'B3 · Pulse path', c: 'C · Timeline' };
-function useLadderLook() {
-  const [look, set] = useState('current');
-  const [preview, setPreview] = useState(false);
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search).get('ladder');
-    if (q && LADDER_LOOKS.includes(q)) { set(q); setPreview(true); }
-  }, []);
-  const setLook = (k) => {
-    set(k);
-    const u = new URL(window.location.href); u.searchParams.set('ladder', k); window.history.replaceState(null, '', u);
-    setTimeout(() => window.ScrollTrigger && window.ScrollTrigger.refresh(), 400);
-  };
-  return [look, setLook, preview];
-}
-function LadderBar({ look, setLook }) {
-  return (
-    <div className="hx-lookbar" role="group" aria-label="Ladder preview">
-      <span className="hx-mono">{tx('How we AI-ify', 'Zo AI-ifyen we')}</span>
-      {LADDER_LOOKS.map((k) => <button key={k} type="button" className={k === look ? 'on' : ''} onClick={() => setLook(k)}>{LADDER_NAMES[k]}</button>)}
-    </div>
-  );
-}
 const LadderHead = ({ center }) => (
   <Head center={center} eyebrow={tx('HOW WE AI-IFY YOUR BUSINESS', 'ZO AI-IFYEN WE JE BEDRIJF')} a={tx('One partner for', 'Eén partner voor')} b={tx('the whole AI journey.', 'de hele AI-reis.')}
     lede={tx('AI-ify is our approach to bringing AI into your business, one step at a time. Start where you are.', 'AI-ify is onze aanpak om AI stap voor stap in je bedrijf te brengen. Begin waar je staat.')} />
@@ -848,104 +770,8 @@ const LadderMobile = ({ R }) => (
     ))}
   </div>
 );
-/* one dark step card: live scene on top, text below */
-const StepCard = ({ r, className = '', scene = true }) => (
-  <div className={'hx-step-card ' + className}>
-    <div className="hx-step-card-visual">{scene ? <RungScene k={r.k} /> : <span className="hx-step-card-ico"><Icon k={r.k} /></span>}</div>
-    <div className="hx-step-card-text">
-      <span className="hx-mono hx-stage-n">{tx('STEP', 'STAP')} {r.n} · {r.sub}</span>
-      <h3>{r.t}.</h3>
-      <p>{r.d}</p>
-      <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
-      <button type="button" className="hx-textlink" onClick={() => scrollToId(r.href)}>{tx('Read more', 'Lees meer')} <Arrow /></button>
-    </div>
-  </div>
-);
-
-/* ---------- A · Card stack ---------- */
-function LadderStack() {
-  const R = RUNGS();
-  const ref = useRef(null);
-  const [act, setAct] = useState(0);
-  useGsap(ref, ({ gsap }) => {
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 900px)', () => {
-      const root = ref.current;
-      const cards = gsap.utils.toArray(root.querySelectorAll('.hx-ls-stack .hx-step-card'));
-      gsap.set(cards, { filter: 'brightness(1)' }); /* explicit start: 'none' would tween from brightness(0) */
-      gsap.set(cards.slice(1), { yPercent: 118, rotate: (i) => (i % 2 ? -5 : 5), scale: .94 });
-      const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 1 }, scrollTrigger: {
-        trigger: root.querySelector('.hx-ls-track'), start: 'top top', end: 'bottom bottom', scrub: .6,
-        onUpdate: (s) => { root.style.setProperty('--p', s.progress.toFixed(3)); const tt = s.progress * tl.duration(); const i = [1, 2, 3].filter((k) => tt >= (k - 1) * 1.4 + .75).length; setAct((a) => (a === i ? a : i)); } } });
-      /* each card lands in 1 unit, then holds 0.4 so the active card stays bright for a moment (Bing 2026-11-30) */
-      cards.slice(1).forEach((c, i) => {
-        tl.to(c, { yPercent: 0, rotate: 0, scale: 1 }, i * 1.4);
-        tl.to(cards.slice(0, i + 1), { scale: (j) => 1 - .05 * (i + 1 - j), yPercent: (j) => -4 * (i + 1 - j), filter: 'brightness(.7)' }, i * 1.4 + .25);
-      });
-      tl.to({}, { duration: .6 });
-    });
-  });
-  return (
-    <section id="ai-ify" className="hx-sheet hx-light hx-ladder hx-ls" ref={ref}>
-      <div className="hx-ls-track">
-        <div className="hx-ladder-sticky">
-          <div className="container-wide hx-ls-grid">
-            <div>
-              <LadderHead />
-              <div className="hx-ls-count" aria-hidden="true"><b key={act}>0{act + 1}</b><span>/ 04</span></div>
-              <div className="hx-ls-list">
-                {R.map((x, i) => (
-                  <div key={x.k} className={'hx-ls-item' + (i === act ? ' on' : '') + (i < act ? ' past' : '')}>
-                    <span className="hx-mono">{x.n}</span><b>{x.t}</b><small>{x.sub}</small><i />
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="hx-ls-stack">{R.map((r, i) => <StepCard key={r.k} r={r} className={i === act ? 'cur' : ''} />)}</div>
-          </div>
-        </div>
-      </div>
-      <LadderMobile R={R} />
-    </section>
-  );
-}
-
 /* ---------- B · Progress path ---------- */
-/* B2: big, soft coral animation behind the cards, one per step (crossfades on change) */
-const BG_TICKS = [[8, 30, 70], [20, 70, 46], [33, 22, 38], [46, 78, 60], [60, 28, 50], [72, 74, 40], [86, 34, 66], [92, 80, 44], [14, 52, 34], [80, 58, 30]];
-function PathBg({ k }) {
-  if (k === 'learn') return (
-    <div className="hx-pbg hx-pbg--learn" aria-hidden="true">
-      {BG_TICKS.map(([x, y, sz], i) => <span key={i} style={{ left: x + '%', top: y + '%', fontSize: sz + 'px', animationDelay: (i * .18) + 's' }}>✓</span>)}
-    </div>
-  );
-  if (k === 'scan') return (
-    <div className="hx-pbg hx-pbg--scan" aria-hidden="true">
-      <div className="hx-pbg-radar"><i className="hx-pbg-sweep" />{[[30, 40], [64, 30], [70, 66], [38, 72], [52, 52]].map(([x, y], i) => <b key={i} style={{ left: x + '%', top: y + '%', animationDelay: (i * .6) + 's' }} />)}</div>
-    </div>
-  );
-  if (k === 'build') return (
-    <div className="hx-pbg hx-pbg--build" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
-        {[[620, 380, 520], [700, 520, 760], [560, 300, 700], [780, 640, 420]].map(([y1, cy, y2], i) => (
-          <g key={i}>
-            <path className="hx-pbg-wire" d={`M-40 ${y1} C 400 ${cy}, 1040 ${cy}, 1480 ${y2}`} />
-            <path className="hx-pbg-wire hx-pbg-wire--hot" style={{ animationDelay: (-i * .8) + 's' }} d={`M-40 ${y1} C 400 ${cy}, 1040 ${cy}, 1480 ${y2}`} />
-          </g>
-        ))}
-      </svg>
-    </div>
-  );
-  return (
-    <div className="hx-pbg hx-pbg--run" aria-hidden="true">
-      <svg viewBox="0 0 1440 900" preserveAspectRatio="none">
-        <path className="hx-pbg-area" d="M0 860 L180 820 L360 830 L540 760 L720 770 L900 680 L1080 690 L1260 600 L1440 540 L1440 900 L0 900Z" />
-        <path className="hx-pbg-chart" d="M0 860 L180 820 L360 830 L540 760 L720 770 L900 680 L1080 690 L1260 600 L1440 540" />
-      </svg>
-    </div>
-  );
-}
-function LadderPath({ fx = '' }) {
+function LadderPath() {
   const R = RUNGS();
   const ref = useRef(null);
   const [act, setAct] = useState(0);
@@ -961,10 +787,9 @@ function LadderPath({ fx = '' }) {
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (fx ? ' hx-pp--' + fx : '') + (armed ? ' armed' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp' + (armed ? ' armed' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
-          {fx === 'b2' && <PathBg k={R[act].k} key={'bg' + act} />}
           <div className="container-wide hx-pp-inner">
             <LadderHead center />
             <div className="hx-pp-rail" aria-hidden="true">
@@ -975,7 +800,7 @@ function LadderPath({ fx = '' }) {
             <div className="hx-pp-cards">
               {R.map((r, i) => (
                 <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
-                  {fx === 'b1' && i === act && <div className="hx-pp-scene" key={'sc' + act}><RungScene k={r.k} /></div>}
+                  {i === act && <div className="hx-pp-scene" key={'sc' + act}><RungScene k={r.k} /></div>}
                   <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                   <h3>{r.t}.</h3>
                   <p>{r.d}</p>
@@ -992,53 +817,18 @@ function LadderPath({ fx = '' }) {
   );
 }
 
-/* ---------- C · Timeline ---------- */
-function LadderTimeline() {
-  const R = RUNGS();
-  const ref = useRef(null);
-  const [armed, setArmed] = useState(false);
-  useGsap(ref, ({ gsap, ScrollTrigger }) => {
-    setArmed(true);
-    const root = ref.current;
-    gsap.fromTo(root.querySelector('.hx-tl-line i'), { scaleY: 0 }, { scaleY: 1, ease: 'none',
-      scrollTrigger: { trigger: root.querySelector('.hx-tl-list'), start: 'top 62%', end: 'bottom 62%', scrub: .4,
-        onUpdate: (s) => root.style.setProperty('--p', s.progress.toFixed(3)) } });
-    root.querySelectorAll('.hx-tl-row').forEach((row) => {
-      ScrollTrigger.create({ trigger: row, start: 'top 72%', onEnter: () => row.classList.add('in'), onLeaveBack: () => row.classList.remove('in') });
-      ScrollTrigger.create({ trigger: row, start: 'top 62%', end: 'bottom 62%', toggleClass: 'cur' });
-    });
-  });
-  return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-tl' + (armed ? ' armed' : '')} ref={ref}>
-      <div className="container-wide">
-        <LadderHead center />
-        <div className="hx-tl-list">
-          <span className="hx-tl-line" aria-hidden="true"><i /><b /></span>
-          {R.map((r, i) => (
-            <div key={r.k} className={'hx-tl-row' + (i % 2 ? ' rev' : '')}>
-              <div className="hx-tl-side"><span className="hx-tl-num">{r.n}</span><b>{r.t}</b><small>{r.sub}</small></div>
-              <span className="hx-tl-dot" aria-hidden="true"><Icon k={r.k} /></span>
-              <StepCard r={r} />
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /* ==================================================================== */
 /*  The AI home (sections below the hero)                                */
 /* ==================================================================== */
 function SiteAIHome({ onCta, onMode }) {
   const ref = useRef(null);
-  const [ladder, setLadder, ladderPreview] = useLadderLook();
   /* every section heading: words rise out of a mask (shared with the Salesforce home) */
   useHeadingReveal(ref, '.hx-split');
   return (
     <div className="hx-root" ref={ref}>
       {/* Bing 2026-11-25: 'How we AI-ify' first (orange hero → light section), the AI gap second */}
-      {ladder === 'a' ? <LadderStack key="a" /> : ladder === 'b' ? <LadderPath key="b" /> : ladder === 'b1' ? <LadderPath key="b1" fx="b1" /> : ladder === 'b2' ? <LadderPath key="b2" fx="b2" /> : ladder === 'b3' ? <LadderPath key="b3" fx="b3" /> : ladder === 'c' ? <LadderTimeline key="c" /> : <AiLadder key="current" />}
+      {/* 'How we AI-ify': progress path with the live scene in the active card (B1, chosen by Bing 2026-11-30) */}
+      <LadderPath />
       <AiGap />
       <AiWorkshops onCta={onCta} />
       <AiMethod onCta={onCta} />
@@ -1049,7 +839,6 @@ function SiteAIHome({ onCta, onMode }) {
         <V3FaqChat head={{ eyebrow: tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN'), a: tx('Before you', 'Voordat je'), b: tx('book the call.', 'het gesprek plant.') }} items={AI_FAQ()} onCta={onCta} />
       </div>
       <TalkChatAsk onCta={onCta} ai />
-      {ladderPreview && <LadderBar look={ladder} setLook={setLadder} />}
       <CkStyles />
       <V3Styles />
       <TkStyles />
@@ -1072,24 +861,6 @@ const LADDER_CSS = `
 .hx-step-card p { margin: 0 0 14px; font-size: 16px; line-height: 1.55; color: rgba(252,247,235,.78); }
 .hx-step-card ul { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 7px; }
 .hx-step-card li { position: relative; padding-left: 22px; font-size: 14.5px; } .hx-step-card li::before { content: '→'; position: absolute; left: 0; color: var(--hx-coral); }
-
-/* ===== A · card stack ===== */
-.hx-ls-track { height: 300vh; position: relative; }
-.hx-ls-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; width: 100%; }
-.hx-ls .hx-head { margin-bottom: 20px; } .hx-ls .hx-h2 { font-size: clamp(36px, 4.2vw, 64px); } .hx-ls .hx-lede { font-size: 17px; }
-.hx-ls-count { display: flex; align-items: baseline; gap: 10px; margin: 8px 0 18px; }
-.hx-ls-count b { font-size: clamp(64px, 7vw, 104px); font-weight: 500; letter-spacing: -.06em; line-height: 1; color: var(--hx-coral); animation: hxCount .5s cubic-bezier(.34,1.56,.64,1); }
-.hx-ls-count span { font-size: 22px; color: var(--hx-muted); }
-@keyframes hxCount { from { transform: translateY(40%); opacity: 0; } }
-.hx-ls-list { display: grid; gap: 6px; }
-.hx-ls-item { position: relative; display: grid; grid-template-columns: 34px 100px 1fr; align-items: baseline; gap: 10px; padding: 12px 14px; border-radius: 14px; color: rgba(42,23,8,.4); overflow: hidden; transition: color .3s, background .3s; }
-.hx-ls-item b { font-size: 21px; font-weight: 500; letter-spacing: -.02em; } .hx-ls-item small { font-size: 14px; }
-.hx-ls-item i { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--hx-coral); transform: scaleX(0); transform-origin: left; transition: transform .5s cubic-bezier(.22,.61,.36,1); }
-.hx-ls-item.past { color: rgba(42,23,8,.7); } .hx-ls-item.past i { transform: scaleX(1); opacity: .35; }
-.hx-ls-item.on { color: var(--hx-ink); background: #fff; box-shadow: 0 16px 40px -28px rgba(42,23,8,.5); } .hx-ls-item.on i { transform: scaleX(1); } .hx-ls-item.on .hx-mono { color: var(--hx-coral); }
-.hx-ls-stack { position: relative; height: min(560px, 74vh); }
-.hx-ls-stack .hx-step-card { position: absolute; inset: 0; transform-origin: 50% 0; will-change: transform; }
-.hx-ls-stack .hx-step-card.cur { box-shadow: 0 50px 100px -40px rgba(14,8,4,.7), 0 0 0 1px rgba(255,95,54,.35); }
 
 /* ===== B · progress path ===== */
 .hx-pp-track { height: 260vh; position: relative; }
@@ -1114,85 +885,50 @@ const LADDER_CSS = `
 .hx-pp.armed .hx-pp-card.cur { background: var(--hx-night); color: #fcf7eb; transform: translateY(-12px); box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.4); }
 .hx-pp-card.cur p { color: rgba(252,247,235,.78); }
 
-/* ===== C · timeline ===== */
-.hx-tl-list { position: relative; display: grid; gap: clamp(40px, 7vh, 80px); padding: 20px 0 10px; }
-.hx-tl-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 3px; background: rgba(42,23,8,.1); }
-.hx-tl-line i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #ffb199, var(--hx-coral)); transform-origin: top; box-shadow: 0 0 14px rgba(255,95,54,.55); }
-.hx-tl-line b { position: absolute; left: 50%; top: calc(var(--p, 0) * 100%); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; border: 4px solid var(--hx-coral); box-shadow: 0 0 0 8px rgba(255,95,54,.16), 0 0 22px rgba(255,95,54,.8); }
-.hx-tl-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); align-items: center; }
-.hx-tl-row .hx-tl-side { grid-column: 1; text-align: right; padding-right: 8px; } .hx-tl-row .hx-step-card { grid-column: 3; grid-row: 1; }
-.hx-tl-row.rev .hx-tl-side { grid-column: 3; text-align: left; padding: 0 0 0 8px; } .hx-tl-row.rev .hx-step-card { grid-column: 1; }
-.hx-tl-row .hx-tl-dot { grid-column: 2; grid-row: 1; justify-self: center; position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; background: #fff; color: rgba(42,23,8,.35); border: 1px solid rgba(42,23,8,.1); transition: background .3s, color .3s, transform .4s; }
-.hx-tl-dot svg { width: 26px; height: 26px; }
-.hx-tl-row.in .hx-tl-dot { background: var(--hx-coral); color: #2a1300; border-color: transparent; animation: hxPop .6s cubic-bezier(.34,1.56,.64,1); }
-.hx-tl-row.cur .hx-tl-dot { box-shadow: 0 0 0 10px rgba(255,95,54,.18), 0 18px 40px -12px rgba(255,95,54,.8); transform: scale(1.12); }
-.hx-tl-num { display: block; font-size: clamp(72px, 9vw, 140px); font-weight: 500; letter-spacing: -.06em; line-height: .9; color: transparent; -webkit-text-stroke: 1.5px rgba(42,23,8,.25); transition: color .5s, -webkit-text-stroke-color .5s; }
-.hx-tl-side b { display: block; margin-top: 6px; font-size: clamp(30px, 3vw, 44px); font-weight: 500; letter-spacing: -.035em; color: var(--hx-ink); }
-.hx-tl-side small { font-size: 15px; color: var(--hx-muted); }
-.hx-tl-row.cur .hx-tl-num { color: var(--hx-coral); -webkit-text-stroke-color: var(--hx-coral); }
-.hx-tl.armed .hx-tl-row .hx-step-card, .hx-tl.armed .hx-tl-row .hx-tl-side { opacity: 0; transform: translateY(60px) scale(.92) rotate(var(--r, 2deg)); transition: opacity .6s ease, transform .8s cubic-bezier(.34,1.56,.64,1); }
-.hx-tl.armed .hx-tl-row.rev .hx-step-card { --r: -2deg; }
-.hx-tl.armed .hx-tl-row .hx-tl-side { transform: translateY(30px); transition-delay: .08s; }
-.hx-tl.armed .hx-tl-row.in .hx-step-card, .hx-tl.armed .hx-tl-row.in .hx-tl-side { opacity: 1; transform: none; }
-
 
 /* ===== B1 · live scene inside the active card ===== */
 .hx-pp-scene { position: relative; height: 150px; margin: -8px -8px 16px; border-radius: 18px; overflow: hidden; background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; animation: hxSceneOpen .6s cubic-bezier(.22,.61,.36,1) both; }
 @keyframes hxSceneOpen { from { height: 0; opacity: 0; margin-bottom: 0; } }
-.hx-pp-scene .hx-scene--learn { padding: 14px 20px; gap: 4px; } .hx-pp-scene .hx-chk { font-size: 12.5px; color: #fcf7eb; } .hx-pp-scene .hx-chk i { width: 18px; height: 18px; font-size: 10px; }
 .hx-pp-scene .hx-radar { width: 118px; height: 118px; } .hx-pp-scene .hx-scan-legend { right: 10px; bottom: 8px; font-size: 9.5px; }
 .hx-pp-scene .hx-scene--build svg { width: 92%; } .hx-pp-scene .hx-build-labels { font-size: 9px; bottom: 6px; }
 .hx-pp-scene .hx-run-kpis { left: 12px; top: 12px; font-size: 9.5px; } .hx-pp-scene .hx-run-kpis span { padding: 4px 7px; }
 
-/* ===== B2 · animated background per step ===== */
-.hx-pp--b2 .hx-ladder-sticky { overflow: hidden; }
-.hx-pp--b2 .hx-pp-inner { position: relative; z-index: 1; }
-.hx-pbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; animation: hxBgIn .8s ease both; }
-@keyframes hxBgIn { from { opacity: 0; } }
-.hx-pbg--learn span { position: absolute; color: var(--hx-coral); opacity: 0; font-weight: 500; line-height: 1; transform: scale(.4); animation: hxBgTick 3.6s cubic-bezier(.34,1.56,.64,1) infinite; }
-@keyframes hxBgTick { 0% { opacity: 0; transform: scale(.4) rotate(-10deg); } 15%, 70% { opacity: .16; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(1.1); } }
-.hx-pbg-radar { position: absolute; left: 50%; top: 64%; width: min(1100px, 120vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 70px, rgba(255,95,54,.10) 70px 72px); overflow: hidden; }
-.hx-pbg-sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,95,54,.22), transparent 20%); animation: hxRot 5s linear infinite; }
-.hx-pbg-radar b { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: var(--hx-coral); opacity: .25; animation: hxBlip 5s ease-in-out infinite; }
-.hx-pbg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hx-pbg-wire { fill: none; stroke: rgba(255,95,54,.12); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.hx-pbg-wire--hot { stroke: rgba(255,95,54,.45); stroke-width: 3; stroke-dasharray: 120 1700; animation: hxBgFlow 3.2s linear infinite; }
-@keyframes hxBgFlow { from { stroke-dashoffset: 1820; } to { stroke-dashoffset: 0; } }
-.hx-pbg-chart { fill: none; stroke: rgba(255,95,54,.45); stroke-width: 3; vector-effect: non-scaling-stroke; stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: hxDraw 2.4s cubic-bezier(.22,.61,.36,1) forwards; }
-.hx-pbg-area { fill: rgba(255,95,54,.08); opacity: 0; animation: hxFade 1s 1.2s forwards; }
-
-/* ===== B3 · pulse path: energy in the line, sparks, pulsing node, glowing card border ===== */
-.hx-pp--b3 .hx-pp-line { overflow: visible; }
-.hx-pp--b3 .hx-pp-line i { transform: none; width: calc(var(--p, 0) * 100%); right: auto; background: repeating-linear-gradient(90deg, var(--hx-coral) 0 22px, #ffb199 22px 44px); background-size: 88px 100%; animation: hxEnergy .7s linear infinite; }
-@keyframes hxEnergy { to { background-position: 88px 0; } }
-.hx-pp--b3 .hx-pp-head::before, .hx-pp--b3 .hx-pp-head::after { content: ''; position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffb199; box-shadow: 0 0 8px var(--hx-coral); animation: hxSpark 1s ease-out infinite; }
-.hx-pp--b3 .hx-pp-head::after { animation-delay: .5s; width: 4px; height: 4px; margin: -2px; }
-@keyframes hxSpark { 0% { transform: translate(0, 0); opacity: 1; } 100% { transform: translate(-46px, var(--sy, -10px)); opacity: 0; } }
-.hx-pp--b3 .hx-pp-head::after { --sy: 12px; }
-.hx-pp--b3 .hx-pp-node.cur::before { content: ''; position: absolute; inset: -9px; border-radius: 24px; padding: 2px; background: conic-gradient(from var(--hx-angle, 0deg), var(--hx-coral), transparent 40%, var(--hx-coral) 80%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hxSpin 2.2s linear infinite; }
-.hx-pp--b3 .hx-pp-node.cur::after { content: ''; position: absolute; inset: 0; border-radius: 18px; border: 2px solid var(--hx-coral); animation: hxSonar 1.8s ease-out infinite; }
-@keyframes hxSonar { from { transform: scale(1); opacity: .7; } to { transform: scale(2.1); opacity: 0; } }
-.hx-pp--b3.armed .hx-pp-card.cur { position: relative; }
-.hx-pp--b3.armed .hx-pp-card.cur::after { content: ''; position: absolute; inset: -1.5px; border-radius: inherit; padding: 1.5px; background: conic-gradient(from var(--hx-angle, 0deg), var(--hx-coral), var(--hx-blue), #ffb199, var(--hx-coral)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: hxSpin 4s linear infinite; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .hx-pbg, .hx-pbg *, .hx-pp--b3 *, .hx-pp--b3 *::before, .hx-pp--b3 *::after, .hx-pp-scene { animation: none !important; } }
-
-/* phones: A and B fall back to the stacked list; C becomes one column */
+/* phones and reduced motion: the stacked list */
 @media (max-width: 899px) {
-  .hx-ls-track, .hx-pp-track { height: auto; }
-  .hx-ls .hx-ladder-sticky, .hx-pp .hx-ladder-sticky { display: none; }
-  .hx-ls, .hx-pp { padding: clamp(80px, 12vw, 120px) 0; }
-  .hx-tl-line { left: 28px; }
-  .hx-tl-row, .hx-tl-row.rev { grid-template-columns: 56px minmax(0, 1fr); gap: 16px; align-items: start; }
-  .hx-tl-row .hx-tl-dot, .hx-tl-row.rev .hx-tl-dot { grid-column: 1; grid-row: 1 / span 2; justify-self: start; }
-  .hx-tl-row .hx-tl-side, .hx-tl-row.rev .hx-tl-side { grid-column: 2; grid-row: 1; text-align: left; padding: 0; }
-  .hx-tl-row .hx-step-card, .hx-tl-row.rev .hx-step-card { grid-column: 2; grid-row: 2; }
-  .hx-tl-num { font-size: 64px; }
+  .hx-pp-track { height: auto; }
+  .hx-pp .hx-ladder-sticky { display: none; }
+  .hx-pp { padding: clamp(80px, 12vw, 120px) 0; }
 }
-@media (min-width: 900px) { .hx-ls .hx-ladder-mobile, .hx-pp .hx-ladder-mobile { display: none; } }
+@media (min-width: 900px) { .hx-pp .hx-ladder-mobile { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .hx-ls-track, .hx-pp-track { height: auto; } .hx-ls .hx-ladder-sticky, .hx-pp .hx-ladder-sticky { display: none; }
-  .hx-ls .hx-ladder-mobile, .hx-pp .hx-ladder-mobile { display: grid; gap: 12px; } .hx-ls, .hx-pp { padding: 100px 0; }
+  .hx-pp-track { height: auto; } .hx-pp .hx-ladder-sticky { display: none; }
+  .hx-pp .hx-ladder-mobile { display: grid; gap: 12px; } .hx-pp { padding: 100px 0; }
+  .hx-pp-scene, .hx-learn * { animation: none !important; }
 }
+
+/* ===== Learn scene: prompt → answer → checked (6 s loop) ===== */
+.hx-learn { width: min(86%, 380px); display: grid; gap: 10px; }
+.hx-learn-prompt { position: relative; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 12px; background: rgba(252,247,235,.08); border: 1px solid rgba(252,247,235,.18); animation: hxLearnSend 6s infinite; }
+.hx-learn-you { color: rgba(252,247,235,.5); font-size: 9.5px; }
+.hx-learn-t { display: inline-block; max-width: 0; overflow: hidden; white-space: nowrap; font-size: 13px; color: #fcf7eb; animation: hxLearnType 6s steps(32, end) infinite; }
+.hx-learn-caret { width: 2px; height: 14px; background: var(--hx-coral); animation: hxBlinkC .8s steps(1) infinite; }
+.hx-learn-ai { display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start; }
+.hx-learn-spark { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--hx-coral); color: #2a1300; opacity: 0; animation: hxLearnSpark 6s infinite; }
+.hx-learn-spark svg { width: 15px; height: 15px; }
+.hx-learn-lines { display: grid; gap: 6px; padding-top: 3px; }
+.hx-learn-lines b { display: block; height: 6px; border-radius: 6px; background: linear-gradient(90deg, rgba(252,247,235,.75), rgba(252,247,235,.35)); transform-origin: left; transform: scaleX(0); animation: hxLearnLine 6s infinite; }
+.hx-learn-lines b:nth-child(1) { width: 92%; } .hx-learn-lines b:nth-child(2) { width: 78%; animation-name: hxLearnLine2; } .hx-learn-lines b:nth-child(3) { width: 64%; animation-name: hxLearnLine3; }
+.hx-learn-ok { justify-self: end; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; background: rgba(127,212,155,.16); color: #7fd49b; opacity: 0; transform: scale(.8); animation: hxLearnOk 6s infinite; }
+.hx-learn-ok i { font-style: normal; }
+@keyframes hxLearnType { 0%, 4% { max-width: 0; } 34%, 92% { max-width: 320px; } 100% { max-width: 0; } }
+@keyframes hxBlinkC { 50% { opacity: 0; } }
+@keyframes hxLearnSend { 0%, 36% { border-color: rgba(252,247,235,.18); } 39% { border-color: var(--hx-coral); box-shadow: 0 0 0 4px rgba(255,95,54,.2); } 46%, 100% { border-color: rgba(252,247,235,.18); box-shadow: none; } }
+@keyframes hxLearnSpark { 0%, 38% { opacity: 0; transform: scale(.6); } 44%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes hxLearnLine { 0%, 44% { transform: scaleX(0); } 54%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes hxLearnLine2 { 0%, 50% { transform: scaleX(0); } 60%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes hxLearnLine3 { 0%, 56% { transform: scaleX(0); } 66%, 92% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+@keyframes hxLearnOk { 0%, 68% { opacity: 0; transform: scale(.8); } 74%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.hx-pp-scene .hx-scene--learn { padding: 0; align-items: center; }
 `;
 
 const LOOK_CSS = `
