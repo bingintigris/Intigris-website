@@ -297,7 +297,7 @@ const NS_CHIPS = () => [
   [tx('who knows?', 'wie weet?'), tx('one way of working', 'één werkwijze'), 50, 78, -6],
 ];
 const Ord = ({ children, cls = '' }) => <span className={'gv-ord ' + cls}>{children}</span>;
-function GapVisual({ k, v }) {
+function GapVisual({ k }) {
   /* ---- 1 · no structure: loose chips → lines of an AI policy ---- */
   if (k === 0) return (
     <div className="gv-vis gv-ns" aria-hidden="true">
@@ -307,28 +307,18 @@ function GapVisual({ k, v }) {
       ))}
     </div>
   );
-  /* ---- 2 · a legal duty: loose papers → the AI literacy record, §4 stamp, 'measures in place'.
-     Three ways to show the record (Bing 2026-11-30: the big orange block went), ?anim=1|2|3:
-     R1 checklist document · R2 tidy stack · R3 three files ---- */
-  if (k === 1) {
-    const rows = [tx('programme', 'programma'), tx('attendance list', 'presentielijst'), tx('proof per employee', 'bewijs per medewerker')];
-    const sheets = [[10, 14, -12], [66, 10, 10], [18, 52, 8], [70, 50, -9]];
-    return (
-      <div className={'gv-vis gv-b1 gv-b1--r' + v} aria-hidden="true">
-        {v === 1 && <div className="gv-rec1"><span className="gv-rec-title">{tx('AI literacy record', 'AI-geletterdheidsdossier')}</span>
-          {rows.map((r, i) => <span key={r} className="gv-rec1-row" style={{ '--d': (i * .35) + 's' }}><i>✓</i>{r}</span>)}</div>}
-        {v === 3 && <div className="gv-rec3">{rows.map((r, i) => (
-          <span key={r} className="gv-rec3-file" style={{ '--d': (i * .3) + 's' }}><span className="ic"><i /><i /><b>✓</b></span><small>{r}</small></span>
-        ))}</div>}
-        {sheets.map(([x, y, r], i) => (
-          <span key={i} className={'gv-sheet' + (v === 2 ? ' gv-sheet--stack' : '')} style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg', '--k': i }}><i /><i /><i /><em className={v === 2 ? 'c' : ''}>?</em></span>
-        ))}
-        {v === 2 && <><span className="gv-clip" /><Ord cls="gv-rec2-tag">{tx('AI literacy record', 'AI-geletterdheidsdossier')}</Ord></>}
-        {v !== 3 && <span className="gv-stamp">§4 ✓<small>{tx('documented', 'vastgelegd')}</small></span>}
-        <Ord cls="gv-measures">✓ {tx('measures in place', 'maatregelen genomen')}</Ord>
-      </div>
-    );
-  }
+  /* ---- 2 · a legal duty: loose papers → AI literacy record block + §4 stamp + 'measures in place'
+     (V1, kept by Bing 2026-11-30 with rounder corners; R1/R2/R3 alternatives in git history 532b8a4) ---- */
+  if (k === 1) return (
+    <div className="gv-vis gv-b1" aria-hidden="true">
+      <div className="gv-folder"><span>{tx('AI literacy record', 'AI-geletterdheidsdossier')}</span></div>
+      {[[10, 14, -12], [66, 10, 10], [18, 52, 8], [70, 50, -9]].map(([x, y, r], i) => (
+        <span key={i} className="gv-sheet" style={{ '--x': x + '%', '--y': y + '%', '--r': r + 'deg' }}><i /><i /><i /><em>?</em></span>
+      ))}
+      <span className="gv-stamp">§4 ✓<small>{tx('documented', 'vastgelegd')}</small></span>
+      <Ord cls="gv-measures">✓ {tx('measures in place', 'maatregelen genomen')}</Ord>
+    </div>
+  );
   /* ---- 3 · tools, not processes: switching between apps → one flow with AI in every step
      (T3 + the AI badge from T1, chosen by Bing 2026-11-30; T1/T2 in git history 12337ed) ---- */
   return (
@@ -345,8 +335,6 @@ function GapVisual({ k, v }) {
 }
 function GapCards({ items }) {
   const [ref, inV] = useIn(.2);
-  const [v, setV] = useState(1);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('anim')); if (q >= 1 && q <= 3) setV(q); }, []);
   return (
     <div ref={ref} className={'gv-wrap gv-wrap--3' + (inV ? ' in' : '')}>
       {/* Bing 2026-11-30: say what the three cards are about */}
@@ -357,7 +345,7 @@ function GapCards({ items }) {
       <div className="gv3">
         {items.map((it, i) => (
           <div key={it.n} className="gv3-card hx-spot" style={{ '--i': i + 1 }} onPointerMove={spot}>
-            <GapVisual k={i} v={v} />
+            <GapVisual k={i} />
             <div className="gv3-text"><span className="hx-mono hx-num">{it.n}</span><h3>{it.t}</h3><p>{it.d}</p></div>
           </div>
         ))}
@@ -1009,7 +997,9 @@ const LADDER_CSS = `
   50%, 88% { left: 28%; top: var(--gy); transform: none; padding: 1px 4px; font-size: 11px; background: transparent; border-color: transparent; color: #fcf7eb; }
   100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); } }
 
-/* 2 · a legal duty: loose papers → AI literacy record (R1/R2/R3) + §4 stamp + 'measures in place' */
+/* 2 · a legal duty: loose papers → AI literacy record block (rounder corners, Bing 2026-11-30) + §4 stamp + 'measures in place' */
+.gv-folder { position: absolute; left: 32%; top: 10%; width: 36%; height: 60%; border-radius: 18px; background: linear-gradient(180deg, rgba(255,95,54,.28), rgba(255,95,54,.12)); border: 1px solid rgba(255,95,54,.55); opacity: 0; animation: gvOrd var(--T) ease infinite; display: grid; place-items: center; }
+.gv-folder span { font-family: var(--hx-mono); font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: #fcf7eb; text-align: center; padding: 0 10px; }
 .gv-sheet { position: absolute; left: var(--x); top: var(--y); width: 44px; height: 56px; padding: 8px 7px; display: grid; gap: 5px; align-content: start; border-radius: 4px; background: rgba(252,247,235,.1); border: 1px solid rgba(252,247,235,.25); animation: gvB1 var(--T) cubic-bezier(.22,.61,.36,1) infinite; }
 .gv-sheet i { height: 3px; border-radius: 3px; background: rgba(252,247,235,.4); } .gv-sheet i:nth-child(2) { width: 70%; }
 .gv-sheet em { position: absolute; right: -7px; top: -7px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 500; background: #ff7a55; color: #2a1300; }
@@ -1020,38 +1010,11 @@ const LADDER_CSS = `
   36% { left: var(--x); top: var(--y); transform: rotate(var(--r)); opacity: 1; }
   50%, 92% { left: 45%; top: 26%; transform: scale(.4); opacity: 0; }
   100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); opacity: 1; } }
-.gv-stamp { position: absolute; left: 62%; top: 34%; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid #7fd49b; color: #7fd49b; background: rgba(20,12,6,.7); font-weight: 500; font-size: 14px; line-height: 1.1; text-align: center; opacity: 0; animation: gvStamp var(--T) ease infinite; }
+.gv-stamp { position: absolute; left: 58%; top: 40%; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; align-content: center; border: 2px solid #7fd49b; color: #7fd49b; background: rgba(20,12,6,.7); font-weight: 500; font-size: 14px; line-height: 1.1; text-align: center; opacity: 0; animation: gvStamp var(--T) ease infinite; }
 .gv-stamp small { font-family: var(--hx-mono); font-size: 7.5px; letter-spacing: .06em; text-transform: uppercase; }
 @keyframes gvStamp { 0%, 54% { opacity: 0; transform: scale(1.8) rotate(-20deg); } 60% { opacity: 1; transform: scale(.92) rotate(-8deg); } 64%, 88% { opacity: 1; transform: scale(1) rotate(-8deg); } 96%, 100% { opacity: 0; } }
 .gv-measures { left: 50%; bottom: 12px; transform: translateX(-50%); white-space: nowrap; padding: 6px 12px; border-radius: 999px; background: rgba(63,174,98,.16); animation-name: gvMeasures; }
 @keyframes gvMeasures { 0%, 60% { opacity: 0; } 66%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
-.gv-rec-title { font: 500 9.5px var(--hx-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--hx-coral); }
-@keyframes gvRowIn { 0%, 46% { opacity: 0; transform: translateX(-6px); } 52%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
-/* R1 · slim checklist document */
-.gv-rec1 { position: absolute; left: 22%; top: 9%; width: 46%; height: 66%; padding: 12px 14px; display: grid; gap: 8px; align-content: start; border-radius: 8px; background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.24); opacity: 0; animation: gvOrd var(--T) ease infinite; }
-.gv-rec1-row { display: flex; align-items: center; gap: 7px; font: 400 10.5px var(--hx-mono); color: #fcf7eb; opacity: 0; animation: gvRowIn var(--T) ease infinite; animation-delay: var(--d); }
-.gv-rec1-row i { width: 15px; height: 15px; border-radius: 4px; display: grid; place-items: center; font-style: normal; font-size: 9px; background: rgba(63,174,98,.2); color: #7fd49b; }
-.gv-b1--r1 .gv-stamp { left: 62%; top: 38%; }
-/* R2 · tidy stack */
-.gv-sheet--stack { animation-name: gvB1stack; }
-@keyframes gvB1stack {
-  0% { left: var(--x); top: var(--y); transform: rotate(var(--r)); }
-  14% { transform: rotate(calc(var(--r) * -1)) translate(3px, -3px); }
-  28% { transform: rotate(var(--r)) translate(-3px, 3px); }
-  36% { left: var(--x); top: var(--y); transform: rotate(var(--r)); }
-  50%, 88% { left: calc(40% + var(--k) * 5px); top: calc(16% + var(--k) * 5px); transform: rotate(0); border-color: rgba(252,247,235,.4); }
-  100% { left: var(--x); top: var(--y); transform: rotate(var(--r)); } }
-.gv-clip { position: absolute; left: calc(40% + 30px); top: calc(16% - 6px); width: 10px; height: 22px; border: 2px solid var(--hx-coral); border-radius: 6px; opacity: 0; animation: gvOrd var(--T) ease infinite; }
-.gv-rec2-tag { left: 50%; top: 62%; transform: translateX(-50%); padding: 4px 10px; border-radius: 999px; background: rgba(255,95,54,.16); color: #ff8a6a; font-size: 9.5px; white-space: nowrap; }
-.gv-b1--r2 .gv-stamp { left: 64%; top: 18%; }
-.gv-b1--r2 .gv-measures { bottom: 10px; }
-/* R3 · three files */
-.gv-rec3 { position: absolute; left: 6%; right: 6%; top: 14%; display: flex; justify-content: space-around; }
-.gv-rec3-file { display: grid; justify-items: center; gap: 7px; opacity: 0; animation: gvRowIn var(--T) ease infinite; animation-delay: var(--d); }
-.gv-rec3-file .ic { position: relative; width: 42px; height: 52px; padding: 14px 8px 0; display: grid; gap: 5px; align-content: start; border-radius: 4px 12px 4px 4px; background: rgba(252,247,235,.08); border: 1px solid rgba(252,247,235,.3); }
-.gv-rec3-file .ic i { height: 3px; border-radius: 3px; background: rgba(252,247,235,.4); } .gv-rec3-file .ic i + i { width: 70%; }
-.gv-rec3-file .ic b { position: absolute; right: -7px; bottom: -7px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; background: #3fae62; color: #fff; }
-.gv-rec3-file small { font: 400 9.5px var(--hx-mono); color: rgba(252,247,235,.75); text-align: center; max-width: 90px; }
 /* 3 · tools, not processes: app switching → one flow, with an AI badge on every app */
 .gv-app-spark { position: absolute; right: -9px; top: -9px; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; background: var(--hx-coral); color: #2a1300; box-shadow: 0 0 14px rgba(255,95,54,.6); opacity: 0; transform: scale(.3); animation: gvAppSpark var(--T) cubic-bezier(.34,1.56,.64,1) infinite; animation-delay: var(--sd); }
 .gv-app-spark svg { width: 13px; height: 13px; }
