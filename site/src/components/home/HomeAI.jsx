@@ -962,13 +962,13 @@ const LADDER_CSS = `
 /* settled (after scrolling past Run): no pin, all four cards unfold one after another */
 .hx-pp.is-settled .hx-pp-track { height: auto; }
 .hx-pp.is-settled .hx-ladder-sticky { position: relative; top: auto; height: auto; min-height: 100vh; padding-top: clamp(40px, 6vh, 80px); padding-bottom: clamp(130px, 17vh, 190px); } /* Bing 2026-11-30: more space above the next section (~100px visible) */
-.hx-pp.is-settled .hx-pp-more { grid-template-rows: 1fr; opacity: 1; transition-delay: calc(var(--i, 0) * 90ms); }
+.hx-pp.is-settled .hx-pp-more { grid-template-rows: 1fr; opacity: 1; transition-delay: calc((3 - var(--i, 0)) * 120ms); /* right to left: Run → Learn (Bing 2026-11-30) */ }
 .hx-pp.is-settled .hx-pp-card { opacity: 1; transform: none; }
 .hx-pp.is-settled .hx-pp-cards { align-items: stretch; } /* equal heights in the overview */
 /* Bing 2026-11-30: in the overview all four cards turn dark (one after another) with their live scenes */
-.hx-pp.is-settled .hx-pp-card { background: var(--hx-night); color: #fcf7eb; border-color: transparent; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.25); transition-delay: calc(var(--i, 0) * 90ms); }
+.hx-pp.is-settled .hx-pp-card { background: var(--hx-night); color: #fcf7eb; border-color: transparent; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.25); transition-delay: calc((3 - var(--i, 0)) * 120ms); /* right to left: Run → Learn (Bing 2026-11-30) */ }
 .hx-pp.is-settled .hx-pp-card p { color: rgba(252,247,235,.78); }
-.hx-pp.is-settled .hx-pp-scene { background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; transition-delay: calc(var(--i, 0) * 90ms); }
+.hx-pp.is-settled .hx-pp-scene { background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; transition-delay: calc((3 - var(--i, 0)) * 120ms); /* right to left: Run → Learn (Bing 2026-11-30) */ }
 /* text folds open under the title; block anchored at the top so nothing re-centres */
 .hx-pp--drop .hx-ladder-sticky { align-items: flex-start; padding-top: clamp(64px, 9vh, 110px); }
 .hx-pp--drop .hx-pp-cards { align-items: start; }
