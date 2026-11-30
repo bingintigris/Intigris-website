@@ -872,14 +872,17 @@ function LadderStack() {
     mm.add('(min-width: 900px)', () => {
       const root = ref.current;
       const cards = gsap.utils.toArray(root.querySelectorAll('.hx-ls-stack .hx-step-card'));
+      gsap.set(cards, { filter: 'brightness(1)' }); /* explicit start: 'none' would tween from brightness(0) */
       gsap.set(cards.slice(1), { yPercent: 118, rotate: (i) => (i % 2 ? -5 : 5), scale: .94 });
       const tl = gsap.timeline({ defaults: { ease: 'power2.out', duration: 1 }, scrollTrigger: {
         trigger: root.querySelector('.hx-ls-track'), start: 'top top', end: 'bottom bottom', scrub: .6,
-        onUpdate: (s) => { root.style.setProperty('--p', s.progress.toFixed(3)); const i = Math.min(3, Math.round(s.progress * 3)); setAct((a) => (a === i ? a : i)); } } });
+        onUpdate: (s) => { root.style.setProperty('--p', s.progress.toFixed(3)); const tt = s.progress * tl.duration(); const i = [1, 2, 3].filter((k) => tt >= (k - 1) * 1.4 + .75).length; setAct((a) => (a === i ? a : i)); } } });
+      /* each card lands in 1 unit, then holds 0.4 so the active card stays bright for a moment (Bing 2026-11-30) */
       cards.slice(1).forEach((c, i) => {
-        tl.to(c, { yPercent: 0, rotate: 0, scale: 1 }, i);
-        tl.to(cards.slice(0, i + 1), { scale: (j) => 1 - .05 * (i + 1 - j), yPercent: (j) => -4 * (i + 1 - j), filter: 'brightness(.7)' }, i);
+        tl.to(c, { yPercent: 0, rotate: 0, scale: 1 }, i * 1.4);
+        tl.to(cards.slice(0, i + 1), { scale: (j) => 1 - .05 * (i + 1 - j), yPercent: (j) => -4 * (i + 1 - j), filter: 'brightness(.7)' }, i * 1.4 + .25);
       });
+      tl.to({}, { duration: .6 });
     });
   });
   return (
