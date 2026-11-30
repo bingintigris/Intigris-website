@@ -266,8 +266,8 @@ function AiHero({ mode, onMode, onCta }) {
             <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'on' : ''} onClick={() => onMode && onMode('ai')}>{tx('AI solutions', 'AI-oplossingen')}</button>
             <button type="button" role="tab" aria-selected={mode === 'salesforce'} className={mode === 'salesforce' ? 'on' : ''} onClick={() => onMode && onMode('salesforce')}>{tx('Salesforce solutions', 'Salesforce-oplossingen')}</button>
           </div>
-          <p className="hx-hero-lede">{tx('From “we do something with ChatGPT” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
-            'Van “we doen iets met ChatGPT” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
+          <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
+            'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
@@ -284,8 +284,8 @@ function AiHero({ mode, onMode, onCta }) {
 /* ==================================================================== */
 function AiGap() {
   const ref = useRef(null);
-  const statement = tx('Everyone uses AI. Few get real value from it. Most teams try ChatGPT or Copilot on their own, without a plan, without rules and without a link to how the work actually runs.',
-    'Iedereen gebruikt AI. Weinigen halen er echt waarde uit. De meeste teams proberen ChatGPT of Copilot op eigen houtje: zonder plan, zonder afspraken en los van hoe het werk echt loopt.');
+  const statement = tx('Everyone uses AI. Few get real value from it. Most teams try Claude or ChatGPT on their own, without a plan, without rules and without a link to how the work actually runs.',
+    'Iedereen gebruikt AI. Weinigen halen er echt waarde uit. De meeste teams proberen Claude of ChatGPT op eigen houtje: zonder plan, zonder afspraken en los van hoe het werk echt loopt.');
   const hot = new Set(tx('Few|get|real|value|from|it.', 'Weinigen|halen|er|echt|waarde|uit.').split('|'));
   const items = [
     { n: '01', t: tx('No structure', 'Geen structuur'), d: tx('Everyone uses their own tool, their own prompts and their own rules. The result depends on who is at the keyboard.', 'Iedereen gebruikt een eigen tool, eigen prompts en eigen regels. Het resultaat hangt af van wie er achter het toetsenbord zit.') },
