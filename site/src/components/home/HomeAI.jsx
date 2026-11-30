@@ -833,7 +833,7 @@ function LadderPath() {
                 <div key={r.k} className={'hx-pp-card' + (settled || i <= act ? ' on' : '') + (!settled && i === act ? ' cur' : '')} style={{ '--i': i }}>
                     {/* still frame + title on every card; the text below folds open only on the selected card
                         (E1 'drop-down', chosen by Bing 2026-11-30; E2 flip / E3 grow in place: git history f44204b) */}
-                    <div className="hx-pp-scene">{!settled && i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
+                    <div className="hx-pp-scene">{settled ? <RungScene key={'st' + i} k={r.k} /> : i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
                     <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                     <h3>{r.t}.</h3>
                     <div className="hx-pp-more"><div>
@@ -958,6 +958,10 @@ const LADDER_CSS = `
 .hx-pp.is-settled .hx-pp-more { grid-template-rows: 1fr; opacity: 1; transition-delay: calc(var(--i, 0) * 90ms); }
 .hx-pp.is-settled .hx-pp-card { opacity: 1; transform: none; }
 .hx-pp.is-settled .hx-pp-cards { align-items: stretch; } /* equal heights in the overview */
+/* Bing 2026-11-30: in the overview all four cards turn dark (one after another) with their live scenes */
+.hx-pp.is-settled .hx-pp-card { background: var(--hx-night); color: #fcf7eb; border-color: transparent; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.25); transition-delay: calc(var(--i, 0) * 90ms); }
+.hx-pp.is-settled .hx-pp-card p { color: rgba(252,247,235,.78); }
+.hx-pp.is-settled .hx-pp-scene { background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; transition-delay: calc(var(--i, 0) * 90ms); }
 /* text folds open under the title; block anchored at the top so nothing re-centres */
 .hx-pp--drop .hx-ladder-sticky { align-items: flex-start; padding-top: clamp(64px, 9vh, 110px); }
 .hx-pp--drop .hx-pp-cards { align-items: start; }
