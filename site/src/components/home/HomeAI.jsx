@@ -804,7 +804,8 @@ function LadderPath() {
             <div className="hx-pp-cards">
               {R.map((r, i) => (
                 <div key={r.k} className={'hx-pp-card' + (i <= act ? ' on' : '') + (i === act ? ' cur' : '')}>
-                  {i === act && <div className="hx-pp-scene" key={'sc' + act}><RungScene k={r.k} /></div>}
+                  {/* fixed-height scene area on every card (Bing 2026-11-30: no up/down movement between steps) */}
+                  <div className="hx-pp-scene">{i === act ? <RungScene key={'sc' + act} k={r.k} /> : <span className="hx-pp-scene-idle"><Icon k={r.k} /></span>}</div>
                   <span className="hx-mono hx-stage-n">{r.n} · {r.sub}</span>
                   <h3>{r.t}.</h3>
                   <p>{r.d}</p>
@@ -870,7 +871,7 @@ const LADDER_CSS = `
 .hx-pp-track { height: 260vh; position: relative; }
 .hx-pp-inner { width: 100%; }
 .hx-pp .hx-head { margin-bottom: clamp(20px, 3vh, 36px); } .hx-pp .hx-h2 { font-size: clamp(34px, 4vw, 60px); } .hx-pp .hx-lede { font-size: 17px; }
-.hx-pp-rail { position: relative; height: 64px; margin: 0 0 clamp(16px, 2.5vh, 28px); }
+.hx-pp-rail { position: relative; height: 64px; margin: 0 0 clamp(30px, 4.5vh, 52px); } /* a bit more air between the icon line and the cards */
 .hx-pp-line { position: absolute; left: 12.5%; right: 12.5%; top: 50%; height: 6px; margin-top: -3px; border-radius: 6px; background: rgba(42,23,8,.1); overflow: hidden; }
 .hx-pp-line i { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ffb199, var(--hx-coral)); transform-origin: left; transform: scaleX(var(--p, 0)); box-shadow: 0 0 18px rgba(255,95,54,.6); }
 .hx-pp-head { position: absolute; top: 50%; left: calc(12.5% + var(--p, 0) * 75%); width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: #fff; border: 4px solid var(--hx-coral); box-shadow: 0 0 0 8px rgba(255,95,54,.18), 0 0 24px rgba(255,95,54,.8); z-index: 2; }
@@ -879,19 +880,25 @@ const LADDER_CSS = `
 .hx-pp-node.on { background: var(--hx-coral); color: #2a1300; border-color: transparent; animation: hxPop .6s cubic-bezier(.34,1.56,.64,1); }
 .hx-pp-node.cur { box-shadow: 0 0 0 10px rgba(255,95,54,.18), 0 18px 40px -12px rgba(255,95,54,.8); transform: scale(1.12); }
 @keyframes hxPop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
-.hx-pp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: start; }
-.hx-pp-card { padding: 22px 22px 22px; border-radius: 24px; background: #fff; border: 1px solid rgba(42,23,8,.08); transition: opacity .5s, transform .6s cubic-bezier(.34,1.56,.64,1), background .4s, color .4s, box-shadow .4s; }
+.hx-pp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; } /* equal heights */
+.hx-pp-card { display: flex; flex-direction: column; } .hx-pp-card .hx-textlink { margin-top: auto; align-self: flex-start; }
+.hx-pp-card { padding: 22px 22px 22px; border-radius: 24px; background: #fff; border: 1px solid rgba(42,23,8,.08); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1), background .5s ease, color .5s ease, box-shadow .5s ease; }
 .hx-pp-card h3 { margin: 6px 0 8px; font-size: 30px; font-weight: 500; letter-spacing: -.035em; color: inherit; }
 .hx-pp-card p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; color: var(--hx-muted); }
 .hx-pp-card ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; } .hx-pp-card li { position: relative; padding-left: 20px; font-size: 13.5px; } .hx-pp-card li::before { content: '→'; position: absolute; left: 0; color: var(--hx-coral); }
-.hx-pp.armed .hx-pp-card { opacity: .28; transform: translateY(46px) scale(.94); }
+.hx-pp.armed .hx-pp-card { opacity: .35; transform: translateY(12px); }
 .hx-pp.armed .hx-pp-card.on { opacity: 1; transform: none; }
-.hx-pp.armed .hx-pp-card.cur { background: var(--hx-night); color: #fcf7eb; transform: translateY(-12px); box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.4); }
+.hx-pp.armed .hx-pp-card.cur { background: var(--hx-night); color: #fcf7eb; transform: none; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6), 0 0 0 1px rgba(255,95,54,.4); }
 .hx-pp-card.cur p { color: rgba(252,247,235,.78); }
 
 
 /* ===== B1 · live scene inside the active card ===== */
-.hx-pp-scene { position: relative; height: 150px; margin: -8px -8px 16px; border-radius: 18px; overflow: hidden; background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; animation: hxSceneOpen .6s cubic-bezier(.22,.61,.36,1) both; }
+.hx-pp-scene { position: relative; height: 150px; margin: -8px -8px 16px; border-radius: 18px; overflow: hidden; background: #f4eee2; transition: background .5s ease; }
+.hx-pp-card.cur .hx-pp-scene { background: radial-gradient(80% 120% at 70% 0%, rgba(255,95,54,.28), transparent 60%), #1a1008; }
+.hx-pp-scene > .hx-scene { animation: hxSceneIn .6s ease both; }
+@keyframes hxSceneIn { from { opacity: 0; } }
+.hx-pp-scene-idle { position: absolute; inset: 0; display: grid; place-items: center; color: rgba(42,23,8,.22); animation: hxSceneIn .5s ease both; }
+.hx-pp-scene-idle svg { width: 40px; height: 40px; }
 @keyframes hxSceneOpen { from { height: 0; opacity: 0; margin-bottom: 0; } }
 .hx-pp-scene .hx-radar { width: 118px; height: 118px; } .hx-pp-scene .hx-scan-legend { right: 10px; bottom: 8px; font-size: 9.5px; }
 .hx-pp-scene .hx-scene--build svg { width: 92%; } .hx-pp-scene .hx-build-labels { font-size: 9px; bottom: 6px; }
