@@ -234,16 +234,56 @@ const AgentGlyph = () => (
     <path d="M10 15.2h4" /><path d="M3 11v3M21 11v3" />
   </svg>
 );
+/* Hero CTAs + trust checks (Bing 2026-12-01, taken from the Agentris concept site hero).
+   Three layouts to compare: ?hero=1 (under the lede) | 2 (glass strip) | 3 (panel beside the console).
+   Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
+const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
+const HERO_CHECKS = () => [
+  { k: 'loc', t: tx('On site or online', 'Op locatie of online') },
+  { k: 'sys', t: tx('System-independent', 'Systeemonafhankelijk') },
+  { k: 'lang', t: tx('Dutch or English', 'Nederlands of Engels') },
+];
+const CheckIco = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const TrustIco = ({ k }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    {k === 'loc' && <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>}
+    {k === 'sys' && <><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></>}
+    {k === 'lang' && <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>}
+  </svg>
+);
+function HeroCtas({ cls = '' }) {
+  return (
+    <div className={'hx-hero-ctas ' + cls}>
+      <a className="hx-btn hx-btn--glow" href={lp(AI_LINKS.scan)}>{tx('Discover the AI-ify scan', 'Ontdek de AI-ify-scan')} <Arrow /></a>
+      <a className="hx-btn hx-btn--ghost" href={lp(AI_LINKS.workshops)}>{tx('View the workshops', 'Bekijk de workshops')}</a>
+    </div>
+  );
+}
+function HeroChecks({ icons = false, cls = '' }) {
+  return (
+    <ul className={'hx-checks ' + cls}>
+      {HERO_CHECKS().map((c) => <li key={c.k}><span className="hx-checks-ico">{icons ? <TrustIco k={c.k} /> : <CheckIco />}</span>{c.t}</li>)}
+    </ul>
+  );
+}
+function useHeroVariant() {
+  const [v, setV] = useState(1);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([1, 2, 3].includes(q)) setV(q); }, []);
+  return v;
+}
+
 function AiHero({ mode, onMode, onCta }) {
   const ref = useRef(null);
   const [arrive] = useState(() => justSwitched());
+  const hv = useHeroVariant();
   const words = tx('Team|Processes|Workflows|Business', 'Team|Processen|Workflows|Business') /* Bing 2026-11-25: 'AI-ify your team, processes, workflows…'; 'Back office' dropped (too wide) */.split('|');
   useGsap(ref, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.from('.hx-h1 .hx-line', { yPercent: 110, duration: 1, stagger: .12 })
       .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
       .from('.hx-console', { y: 40, opacity: 0, rotateX: 12, duration: 1.1 }, '-=.9')
-      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, '-=.9');
+      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, '-=.9')
+      .from('.hx-hero-ctas .hx-btn, .hx-checks li', { y: 18, opacity: 0, duration: .7, stagger: .07 }, '-=1');
     gsap.to('.hx-hero-inner', { yPercent: -12, opacity: .35, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: .5 } });
   });
   return (
@@ -268,11 +308,20 @@ function AiHero({ mode, onMode, onCta }) {
           </div>
           <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
             'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
+          {hv === 1 && <><HeroCtas /><HeroChecks cls="hx-checks--v1" /></>}
+          {hv === 2 && <HeroCtas />}
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
-          {/* stats cards and the two buttons removed (Bing 2026-11-25) */}
+          {/* stats cards and the two buttons removed (Bing 2026-11-25); v3 puts the new CTAs here (2026-12-01) */}
+          {hv === 3 && (
+            <div className="hx-hero-panel">
+              <HeroCtas cls="hx-hero-ctas--stack" />
+              <HeroChecks cls="hx-checks--v3" />
+            </div>
+          )}
         </div>
+        {hv === 2 && <div className="hx-trust-wrap"><HeroChecks icons cls="hx-checks--v2" /></div>}
       </div>
       <HxStyles />
     </section>
@@ -1194,6 +1243,37 @@ const LOOK_CSS = `
 .hx-hero[data-look="c"] .hx-mode { margin-top: clamp(28px, 4vh, 40px); }
 .hx-hero[data-look="c"] .hx-hero-lede { margin-top: 28px; }
 .hx-hero[data-look="c"] .hx-hero-ctas { margin-top: 22px; }
+/* hero CTAs + trust checks (2026-12-01, ?hero=1|2|3) */
+.hx-hero[data-look="c"] .hx-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hx-hero[data-look="c"] .hx-btn--ghost { color: var(--intigris-off-white); }
+.hx-hero[data-look="c"] .hx-btn--ghost:hover { background: rgba(252,247,235,.22); }
+.hx-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.hx-checks li { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 500; }
+.hx-checks-ico { display: inline-grid; place-items: center; flex: none; }
+.hx-checks-ico svg { width: 100%; height: 100%; }
+/* v1: small round checks under the buttons */
+.hx-checks--v1 { margin-top: 22px; color: rgba(252,247,235,.92); }
+.hx-checks--v1 .hx-checks-ico { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgba(252,247,235,.18); color: var(--intigris-off-white); }
+/* v2: frosted strip along the bottom of the hero */
+.hx-trust-wrap { grid-column: 1 / -1; position: relative; z-index: 2; margin-top: clamp(28px, 5vh, 56px); }
+.hx-checks--v2 { gap: 0; justify-content: space-between; padding: 16px clamp(16px, 3vw, 36px); border-radius: 18px; background: rgba(252,247,235,.12); border: 1px solid rgba(252,247,235,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--intigris-off-white); }
+.hx-checks--v2 li { flex: 1 1 0; justify-content: center; font-size: 15.5px; padding: 6px 12px; }
+.hx-checks--v2 li + li { border-left: 1px solid rgba(252,247,235,.25); }
+.hx-checks--v2 .hx-checks-ico { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--intigris-off-white); color: var(--intigris-coral-700); }
+/* v3: light panel under the console */
+.hx-hero-panel { position: relative; z-index: 2; margin-top: 16px; padding: 18px; border-radius: 20px; background: var(--intigris-off-white); box-shadow: 0 30px 60px -30px rgba(64,35,1,.55); }
+.hx-hero[data-look="c"] .hx-hero-ctas--stack { flex-direction: column; margin-top: 0; gap: 10px; }
+.hx-hero[data-look="c"] .hx-hero-ctas--stack .hx-btn { justify-content: center; width: 100%; }
+.hx-hero[data-look="c"] .hx-hero-panel .hx-btn--glow { background: var(--intigris-coral); color: #fff; }
+.hx-hero[data-look="c"] .hx-hero-panel .hx-btn--ghost { background: transparent; color: var(--intigris-dark-brown); border: 1.5px solid rgba(64,35,1,.2); }
+.hx-checks--v3 { flex-direction: column; gap: 9px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(64,35,1,.1); color: var(--intigris-dark-brown); }
+.hx-checks--v3 li { font-size: 14px; }
+.hx-checks--v3 .hx-checks-ico { width: 18px; height: 18px; color: #4c693a; }
+@media (max-width: 760px) {
+  .hx-checks--v2 { flex-direction: column; gap: 4px; }
+  .hx-checks--v2 li { justify-content: flex-start; }
+  .hx-checks--v2 li + li { border-left: 0; border-top: 1px solid rgba(252,247,235,.2); }
+}
 .hx-hero[data-look="c"] .hx-hero-side { align-self: center; }
 .hx-hero[data-look="c"] .hx-hero-inner { grid-template-columns: minmax(0, 1fr) min(340px, 28vw); }
 
