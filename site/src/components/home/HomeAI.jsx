@@ -238,7 +238,7 @@ const AgentGlyph = () => (
    switcher above the title, lede, the two buttons under the lede; the agent console on the right with the three
    checks stacked under it. Earlier variations V1-V7: git history 7a1c082 / 3ac4b5b / db05aaa / 86ff2ce.
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
-const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
+const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops', impl: '/ai-implementations' };
 const HERO_CHECKS = () => [
   { k: 'loc', t: tx('On site or online', 'Op locatie of online') },
   { k: 'sys', t: tx('System-independent', 'Systeemonafhankelijk') },
@@ -875,8 +875,9 @@ const AI_FAQ = () => [
 /*                       alternately left and right                       */
 /* ==================================================================== */
 const LadderHead = ({ center }) => (
-  <Head center={center} eyebrow={tx('HOW WE AI-IFY YOUR BUSINESS', 'ZO AI-IFYEN WE JE BEDRIJF')} a={tx('One partner for', 'Eén partner voor')} b={tx('the whole AI journey.', 'de hele AI-reis.')}
-    lede={tx('AI-ify is our approach to bringing AI into your business, one step at a time. Start where you are.', 'AI-ify is onze aanpak om AI stap voor stap in je bedrijf te brengen. Begin waar je staat.')} />
+  /* renamed 'The Agentris ladder' (Bing 2026-12-01, wording from the Agentris concept site: 'Stap in waar het voor u logisch is') */
+  <Head center={center} eyebrow={tx('THE AGENTRIS LADDER', 'DE AGENTRIS-LADDER')} a={tx('Step in where it', 'Stap in waar het')} b={tx('makes sense for you.', 'voor jou logisch is.')}
+    lede={tx('Four steps, from learning to running. Start with the one that fits where you are today.', 'Vier stappen, van leren tot beheren. Begin bij de stap die past bij waar je nu staat.')} />
 );
 /* the four steps as a plain stack (phones, and reduced motion for A/B) */
 const LadderMobile = ({ R }) => (
@@ -972,6 +973,125 @@ function LadderPath() {
 /* ==================================================================== */
 /*  The AI home (sections below the hero)                                */
 /* ==================================================================== */
+/* ==================================================================== */
+/*  Our services (Bing 2026-12-01): 'Onze diensten' from the Agentris concept site, in the AI-page style.  */
+/*  Sits between the hero and 'How we AI-ify'. Five layouts to choose from: ?svc=1..5 (temporary).         */
+/* ==================================================================== */
+const SERVICES = () => [
+  { k: 'ws', icon: 'learn', href: AI_LINKS.workshops, t: tx('Workshops', 'Workshops'),
+    d: tx('From AI fundamentals and AI literacy to a full day of process automation. On site or online.', 'Van AI-fundamenten en AI-geletterdheid tot een dag vol procesautomatisering. Op locatie of online.'),
+    li: [tx('Basic, Advanced or tailored', 'Basis, Advanced of maatwerk'), tx('Including an AI literacy record', 'Inclusief AI-geletterdheidsdossier'), tx('On site or online', 'Op locatie of online')],
+    more: tx('To the workshops', 'Naar de workshops') },
+  { k: 'scan', icon: 'scan', href: AI_LINKS.scan, t: tx('AI-ify scan & upgrade', 'AI-ify-scan & upgrade'),
+    d: tx('Our 8-step method to upgrade processes with AI: we map your work, score where agents make the difference and build the upgrade.', 'Onze 8-stappenmethode om processen te upgraden met AI: we brengen je werk in kaart, scoren waar agents het verschil maken en bouwen de upgrade.'),
+    li: [tx('Intake, as-is and opportunity score', 'Intake, as-is en kansenscore'), tx('A business case per use case', 'Een business case per use case'), tx('From scan to a working pilot', 'Van scan naar werkende pilot')],
+    more: tx('To the AI-ify scan', 'Naar de AI-ify-scan') },
+  { k: 'impl', icon: 'build', href: AI_LINKS.impl, t: tx('Implementation & optimisation', 'Implementaties & optimalisaties'),
+    d: tx('AI agents, workflow automation, connections to your systems and smarter (and cheaper) use of language models.', 'AI-agents, workflow-automatisering, koppelingen met je systemen en het slimmer (en goedkoper) inzetten van taalmodellen.'),
+    li: [tx('Agents & automation', 'Agents & automatisering'), tx('Integrations with your systems', 'Integraties met je systemen'), tx('Management & improvement', 'Beheer & doorontwikkeling'), tx('Fractional AI lead', 'Fractional AI-lead')],
+    more: tx('To implementations', 'Naar implementaties') },
+];
+const SvHead = ({ center = true }) => (
+  <Head center={center} eyebrow={tx('OUR SERVICES', 'ONZE DIENSTEN')} a={tx('One partner for', 'Eén partner voor')} b={tx('the whole AI journey.', 'de hele AI-reis.')}
+    lede={tx('Start where you are: with knowledge, with insight into your processes, or straight away with building.', 'Begin waar je staat: met kennis, met inzicht in je processen, of direct met bouwen.')} />
+);
+const SvList = ({ li }) => <ul className="sv-li">{li.map((l) => <li key={l}>{l}</li>)}</ul>;
+const SvMore = ({ children }) => <span className="sv-more">{children} <Arrow /></span>;
+/* the AI-ify method in 8 steps: scan (1-4) → upgrade (5-8), lighting up one by one (S3) */
+const SvSteps = () => (
+  <div className="sv-steps" aria-hidden="true">
+    {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <i key={n} style={{ '--n': n }}>{n}</i>)}
+    <span className="sv-steps-l hx-mono"><b>{tx('scan', 'scan')}</b><b>{tx('upgrade', 'upgrade')}</b></span>
+  </div>
+);
+
+function SvInteractive({ S }) {
+  const [a, setA] = useState(1);
+  const [hold, setHold] = useState(false);
+  const s = S[a];
+  return (
+    <div className={'sv4' + (hold ? ' is-hold' : '')} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
+      <div className="sv4-list" role="tablist">
+        {S.map((x, i) => (
+          <button key={x.k} type="button" role="tab" aria-selected={i === a} className={'sv4-tab' + (i === a ? ' on' : '')} onClick={() => setA(i)}>
+            <span className="hx-mono sv4-n">{'0' + (i + 1)}</span>
+            <span className="sv4-t">{x.t}</span>
+            <span className="sv4-bar"><i key={a + '-' + i} onAnimationEnd={() => i === a && setA((a + 1) % S.length)} /></span>
+          </button>
+        ))}
+      </div>
+      <a className="sv4-panel hx-spot" href={lp(s.href)} onPointerMove={spot} key={s.k}>
+        <span className="sv-ico sv-ico--glow"><Icon k={s.icon} /></span>
+        <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} /><SvMore>{s.more}</SvMore>
+      </a>
+    </div>
+  );
+}
+
+function AiServices() {
+  const [v, setV] = useState(1);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('svc')); if (q >= 1 && q <= 5) setV(q); }, []);
+  const [ref, inV] = useIn(0.15);
+  const S = SERVICES();
+  const dark = v === 3;
+  return (
+    <section id="ai-services" className={'hx-sheet hx-svc hx-svc--' + v + (dark ? ' hx-dark hx-svc--dark' : ' hx-light hx-svc--light') + (inV ? ' in' : '')} ref={ref}>
+      <div className="container-wide">
+        {v === 1 && <>
+          <SvHead />
+          <div className="sv1">
+            {S.map((s, i) => (
+              <a key={s.k} className="sv1-card sv-rise hx-spot" href={lp(s.href)} onPointerMove={spot} style={{ '--i': i }}>
+                <span className="sv-ico"><Icon k={s.icon} /></span>
+                <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} /><SvMore>{s.more}</SvMore>
+              </a>
+            ))}
+          </div>
+        </>}
+        {v === 2 && <>
+          <SvHead />
+          <div className="sv2">
+            {S.map((s, i) => (
+              <a key={s.k} className={'sv2-card sv-rise hx-spot' + (s.k === 'scan' ? ' is-feat' : '')} href={lp(s.href)} onPointerMove={spot} style={{ '--i': i }}>
+                {s.k === 'scan' && <span className="sv2-badge hx-mono">{tx('Core method', 'Kernmethode')}</span>}
+                <span className="sv-ico"><Icon k={s.icon} /></span>
+                <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} /><SvMore>{s.more}</SvMore>
+              </a>
+            ))}
+          </div>
+        </>}
+        {v === 3 && <>
+          <SvHead center={false} />
+          <div className="sv3">
+            {[S[1], S[0], S[2]].map((s, i) => (
+              <a key={s.k} className={'sv3-card sv-rise hx-spot' + (i === 0 ? ' is-big' : '')} href={lp(s.href)} onPointerMove={spot} style={{ '--i': i }}>
+                <span className="sv-ico sv-ico--glow"><Icon k={s.icon} /></span>
+                <h3>{s.t}</h3><p>{s.d}</p>
+                {i === 0 && <SvSteps />}
+                <SvList li={s.li} /><SvMore>{s.more}</SvMore>
+              </a>
+            ))}
+          </div>
+        </>}
+        {v === 4 && <div className="sv4-wrap"><SvHead center={false} /><SvInteractive S={S} /></div>}
+        {v === 5 && <>
+          <SvHead center={false} />
+          <div className="sv5">
+            {S.map((s, i) => (
+              <a key={s.k} className="sv5-row sv-rise" href={lp(s.href)} style={{ '--i': i }}>
+                <span className="sv5-n hx-mono">{'0' + (i + 1)}</span>
+                <h3>{s.t}</h3>
+                <div className="sv5-body"><p>{s.d}</p><ul className="sv5-chips">{s.li.map((l) => <li key={l}>{l}</li>)}</ul></div>
+                <span className="sv5-go" aria-label={s.more}><Arrow /></span>
+              </a>
+            ))}
+          </div>
+        </>}
+      </div>
+    </section>
+  );
+}
+
 function SiteAIHome({ onCta, onMode }) {
   const ref = useRef(null);
   /* every section heading: words rise out of a mask (shared with the Salesforce home) */
@@ -980,6 +1100,7 @@ function SiteAIHome({ onCta, onMode }) {
     <div className="hx-root" ref={ref}>
       {/* Bing 2026-11-25: 'How we AI-ify' first (orange hero → light section), the AI gap second */}
       {/* 'How we AI-ify': progress path with the live scene in the active card (B1, chosen by Bing 2026-11-30) */}
+      <AiServices />
       <LadderPath />
       <AiGap />
       {/* Steps 1-4 (Learn, the AI-ify method, Build, Run & improve) moved to the AI-ify scan page (Bing 2026-12-01) */}
@@ -1062,7 +1183,96 @@ function SiteAIifyScan({ onCta }) {
 }
 
 /* the styles ship with the hero (always rendered in the AI view) */
-function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS }} />; }
+function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS + SVC_CSS }} />; }
+const SVC_CSS = `
+/* ===== Our services (5 layouts, ?svc=1..5) ===== */
+.hx-root > .hx-svc--light:first-child { padding-top: clamp(96px, 11vw, 150px); }
+.hx-svc--light + .hx-ladder { margin-top: 0; border-radius: 0; box-shadow: none; background: var(--intigris-off-white); }
+.hx-root > .hx-svc--dark:first-child { background: var(--hx-night); margin-top: calc(-1 * clamp(24px, 4vw, 56px)); padding-top: calc(clamp(96px, 11vw, 150px) + clamp(24px, 4vw, 56px)); }
+.hx-hero[data-look="c"] { z-index: 2; }
+.hx-svc a { color: inherit; text-decoration: none; }
+.hx-svc .sv4-panel, .hx-svc .sv2-card.is-feat { color: #fcf7eb; }
+.sv-rise { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .8s cubic-bezier(.22,.61,.36,1), box-shadow .35s ease, background .35s ease, border-color .35s ease, color .35s ease; transition-delay: calc(var(--i, 0) * 110ms); }
+.hx-svc.in .sv-rise { opacity: 1; transform: none; }
+.sv-ico { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: rgba(255,95,54,.12); color: var(--hx-coral); flex: none; }
+.sv-ico svg { width: 24px; height: 24px; }
+.sv-ico--glow { background: rgba(255,95,54,.16); box-shadow: 0 0 0 1px rgba(255,95,54,.35), 0 0 30px -6px rgba(255,95,54,.6); }
+.hx-svc h3 { margin: 0; font-size: clamp(22px, 1.9vw, 27px); font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.hx-svc p { margin: 0; font-size: 15px; line-height: 1.55; }
+.sv-li { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; }
+.sv-li li { position: relative; padding-left: 20px; } .sv-li li::before { content: '→'; position: absolute; left: 0; color: var(--hx-coral); }
+.sv-more { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 500; color: var(--hx-coral); }
+.sv-more .hx-arrow { transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+a:hover .sv-more .hx-arrow { transform: translateX(5px); }
+/* S1 · cards */
+.sv1 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.sv1-card { display: flex; flex-direction: column; gap: 16px; padding: 30px; border-radius: 26px; background: #fff; border: 1px solid rgba(42,23,8,.08); box-shadow: 0 20px 50px -34px rgba(42,23,8,.35); }
+.sv1-card h3, .sv2-card h3, .sv5-row h3 { color: var(--hx-ink); }
+.sv1-card p { color: var(--hx-muted); }
+.hx-svc.in .sv1-card:hover { transform: translateY(-6px); box-shadow: 0 34px 70px -34px rgba(42,23,8,.45), 0 0 0 1px rgba(255,95,54,.35); }
+/* S2 · featured middle */
+.sv2 { display: grid; grid-template-columns: 1fr 1.12fr 1fr; gap: 18px; align-items: center; }
+.sv2-card { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 30px; border-radius: 26px; background: #fff; border: 1px solid rgba(42,23,8,.08); min-height: 430px; }
+.sv2-card p { color: var(--hx-muted); }
+.sv2-card.is-feat { background: var(--hx-night); color: #fcf7eb; min-height: 500px; padding: 38px 34px; box-shadow: 0 50px 90px -40px rgba(14,8,4,.7), 0 0 0 1px rgba(255,95,54,.45); }
+.sv2-card.is-feat p { color: rgba(252,247,235,.75); }
+.sv2-card.is-feat .sv-ico { background: rgba(255,95,54,.18); box-shadow: 0 0 28px -6px rgba(255,95,54,.7); }
+.sv2-badge { position: absolute; top: -13px; left: 34px; padding: 6px 12px; border-radius: 999px; background: var(--hx-coral); color: #2a1300; font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; }
+.hx-svc.in .sv2-card:hover { transform: translateY(-6px); }
+/* S3 · dark bento */
+.sv3 { display: grid; grid-template-columns: 1.3fr 1fr; grid-template-rows: auto auto; gap: 18px; }
+.sv3-card { display: flex; flex-direction: column; gap: 14px; padding: 30px; border-radius: 26px; background: var(--hx-card); border: 1px solid var(--hx-line); }
+.sv3-card.is-big { grid-row: span 2; padding: 38px; gap: 18px; background: radial-gradient(90% 70% at 85% 0%, rgba(255,95,54,.22), transparent 60%), rgba(252,247,235,.05); border-color: rgba(255,95,54,.35); }
+.sv3-card h3, .sv2-card.is-feat h3, .sv4-panel h3 { color: #fcf7eb; }
+.sv3-card.is-big h3 { font-size: clamp(28px, 2.6vw, 38px); }
+.sv3-card p { color: rgba(252,247,235,.72); }
+.hx-svc.in .sv3-card:hover { border-color: rgba(255,95,54,.5); transform: translateY(-4px); }
+.sv-steps { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; padding: 18px 0 30px; margin: 6px 0 4px; }
+.sv-steps i { display: grid; place-items: center; height: 44px; border-radius: 12px; font: 500 13px var(--hx-mono); font-style: normal; color: rgba(252,247,235,.45); background: rgba(252,247,235,.05); border: 1px solid rgba(252,247,235,.12); animation: svStep 6.4s ease infinite; animation-delay: calc(var(--n) * .45s); }
+.sv-steps i:nth-child(n+5) { border-style: dashed; }
+@keyframes svStep { 0%, 4% { background: rgba(252,247,235,.05); color: rgba(252,247,235,.45); border-color: rgba(252,247,235,.12); box-shadow: none; } 9%, 52% { background: rgba(255,95,54,.9); color: #2a1300; border-color: var(--hx-coral); box-shadow: 0 0 22px -4px rgba(255,95,54,.8); } 62%, 100% { background: rgba(255,95,54,.16); color: #ff8a6a; border-color: rgba(255,95,54,.4); box-shadow: none; } }
+.sv-steps-l { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(252,247,235,.5); }
+.sv-steps-l b { font-weight: 400; border-top: 1px solid rgba(252,247,235,.18); padding-top: 6px; }
+/* S4 · interactive list + panel */
+.sv4-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: clamp(32px, 5vw, 80px); align-items: start; }
+.sv4-wrap .hx-head { grid-column: 1 / -1; }
+.sv4 { display: contents; }
+.sv4-list { display: flex; flex-direction: column; }
+.sv4-tab { position: relative; display: grid; grid-template-columns: 44px 1fr; align-items: baseline; gap: 6px; padding: 26px 0 24px; text-align: left; background: none; border: 0; border-top: 1px solid rgba(42,23,8,.12); cursor: pointer; font: inherit; color: rgba(42,23,8,.42); transition: color .3s ease; }
+.sv4-tab:last-child { border-bottom: 1px solid rgba(42,23,8,.12); }
+.sv4-tab:hover, .sv4-tab.on { color: var(--hx-ink); }
+.sv4-n { font-size: 12px; color: var(--hx-coral); }
+.sv4-t { font-size: clamp(24px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.035em; line-height: 1.1; }
+.sv4-bar { position: absolute; left: 0; right: 0; top: -1px; height: 2px; overflow: hidden; }
+.sv4-bar i { display: block; height: 100%; width: 0; background: var(--hx-coral); }
+.sv4-tab.on .sv4-bar i { animation: svBar 6s linear forwards; }
+.sv4.is-hold .sv4-tab.on .sv4-bar i { animation-play-state: paused; }
+@keyframes svBar { to { width: 100%; } }
+.sv4-panel { position: relative; display: flex; flex-direction: column; gap: 18px; min-height: 440px; padding: clamp(30px, 3.4vw, 46px); border-radius: 28px; background: radial-gradient(80% 60% at 90% 0%, rgba(255,95,54,.25), transparent 60%), var(--hx-night); color: #fcf7eb; box-shadow: 0 50px 90px -40px rgba(14,8,4,.6); animation: svPanel .55s cubic-bezier(.22,.61,.36,1); }
+.sv4-panel h3 { font-size: clamp(28px, 2.6vw, 38px); }
+.sv4-panel p { color: rgba(252,247,235,.75); font-size: 16px; max-width: 34em; }
+@keyframes svPanel { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hx-svc--4 .sv4-list { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+.hx-svc--4.in .sv4-list { opacity: 1; transform: none; }
+/* S5 · editorial rows */
+.sv5 { border-top: 1px solid rgba(42,23,8,.14); }
+.sv5-row { display: grid; grid-template-columns: 70px minmax(0, .9fr) minmax(0, 1.3fr) 60px; gap: clamp(18px, 3vw, 44px); align-items: center; padding: 34px 22px; border-bottom: 1px solid rgba(42,23,8,.14); border-radius: 0; }
+.sv5-n { font-size: 13px; color: var(--hx-coral); }
+.sv5-row h3 { font-size: clamp(26px, 2.6vw, 38px); transition: transform .35s cubic-bezier(.22,.61,.36,1); }
+.sv5-body { display: grid; gap: 14px; } .sv5-body p { color: var(--hx-muted); }
+.sv5-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sv5-chips li { padding: 5px 11px; border-radius: 999px; font-size: 12.5px; background: rgba(42,23,8,.05); border: 1px solid rgba(42,23,8,.1); }
+.sv5-go { justify-self: end; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid rgba(42,23,8,.2); color: var(--hx-ink); transition: background .3s ease, border-color .3s ease, color .3s ease, transform .35s cubic-bezier(.22,.61,.36,1); }
+.hx-svc.in .sv5-row:hover { background: rgba(255,95,54,.07); border-radius: 22px; }
+.sv5-row:hover h3 { transform: translateX(8px); }
+.sv5-row:hover .sv5-go { background: var(--hx-coral); border-color: var(--hx-coral); color: #2a1300; transform: rotate(-45deg); }
+@media (max-width: 960px) {
+  .sv1, .sv2, .sv3 { grid-template-columns: 1fr; } .sv3-card.is-big { grid-row: auto; } .sv2-card, .sv2-card.is-feat { min-height: 0; }
+  .sv4-wrap { grid-template-columns: 1fr; row-gap: 24px; } .sv4-panel { min-height: 0; }
+  .sv5-row { grid-template-columns: 1fr 54px; } .sv5-n { grid-column: 1 / -1; } .sv5-body { grid-column: 1 / -1; grid-row: 3; } .sv5-go { grid-row: 2; grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .sv-rise, .hx-svc--4 .sv4-list { opacity: 1 !important; transform: none !important; } .sv-steps i, .sv4-panel { animation: none; } }
+`;
 
 export { SiteAIHome, AiHero, AI_FAQ, SiteAIifyScan };
 
