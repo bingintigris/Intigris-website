@@ -1243,7 +1243,7 @@ const SVC_CSS = `
 .x2-ico { position: absolute; top: 22px; right: 22px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: rgba(255,95,54,.14); color: var(--intigris-coral); transition: transform .6s cubic-bezier(.22,.61,.36,1); }
 .x2-p--coral .x2-ico { background: rgba(252,247,235,.2); color: #fcf7eb; } .x2-p--night .x2-ico { background: rgba(255,95,54,.2); }
 .x2-ico svg { width: 26px; height: 26px; }
-.x2-p.on .x2-ico { transform: rotate(-12deg) scale(1.1); }
+/* icon stays straight on the open panel (Bing 2026-12-01: no twist) */
 .x2-vt { position: absolute; left: 24px; bottom: 28px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: clamp(22px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; white-space: nowrap; max-height: calc(100% - 120px); overflow: hidden; text-overflow: ellipsis; transition: opacity .35s ease; }
 .x2-p.on .x2-vt { opacity: 0; }
 .x2-body { position: absolute; left: 32px; right: 32px; bottom: 32px; min-width: 340px; display: flex; flex-direction: column; gap: 16px; max-width: 520px; opacity: 0; transform: translateY(18px); transition: opacity .3s ease, transform .5s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
