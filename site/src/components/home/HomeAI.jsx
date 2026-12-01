@@ -1212,7 +1212,7 @@ function SvScroll({ v }) {
           const t = cl((P - i * SEG) / (SEG - IN));
           c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--m', m.toFixed(3));
           const rel = Math.min(1, Math.abs(i - ac));
-          if (v === 1) {
+          if (v === 1 || v === 4) {
             const w = 1 - rel; c.style.setProperty('--w', w.toFixed(3));
             c.style.flexGrow = (1 + 2.6 * w * (1 - m)).toFixed(3);
           } else if (v === 2) {
@@ -1261,6 +1261,19 @@ function SvScroll({ v }) {
             <SvHead />
             <div className={'svs-stage svs-stage--' + v}>
               {S.map((s, i) => (
+                v === 4 ? (
+                  /* V4 (Bing 2026-12-01): V1 behaviour, but the card is the current S1 card at the same sizes;
+                     the only addition is the scroll animation on top */
+                  <div key={s.k} className={'svs-card svs-card--s1 sv1-card' + (act === i ? ' cur' : '')} style={{ zIndex: i + 1 }}>
+                    <span className="svs-vt">{s.t}</span>
+                    <div className="svs-in">
+                      <SvsVis k={s.k} />
+                      <span className="sv-ico"><Icon k={s.icon} /></span>
+                      <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                      <a className="sv-more" href={lp(s.href)}>{s.more} <Arrow /></a>
+                    </div>
+                  </div>
+                ) :
                 <div key={s.k} className={'svs-card svs--' + (v === 3 ? (act === i ? 'night' : 'cream') : SVS_TONES[i]) + (act === i ? ' cur' : '')} style={{ zIndex: i + 1 }}>
                   {v === 1 && <span className="svs-vt">{s.t}</span>}
                   <div className="svs-in">
@@ -1283,7 +1296,7 @@ function SvScroll({ v }) {
 function AiServices() {
   const [v, setV] = useState(0);
   const [sv, setSv] = useState(0);
-  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 3) setSv(r); }, []);
+  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 4) setSv(r); }, []);
   if (sv) return <SvScroll v={sv} />;
   return <AiServicesCards v={v} />;
 }
@@ -1551,14 +1564,15 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .hx-svs.armed:not(.is-settled) { padding-top: clamp(40px, 6vw, 80px); }
 .svs-stage { position: relative; }
 .svs-stage--2, .svs-stage--3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-.svs-stage--1 { display: flex; gap: 14px; height: clamp(480px, 58vh, 540px); }
-.svs-stage--1 .svs-card { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.svs-stage--1, .svs-stage--4 { display: flex; gap: 14px; height: clamp(480px, 58vh, 540px); }
+.svs-stage--4 { gap: 18px; height: 528px; } /* fits the tallest card at the final equal width (513px measured) */
+.svs-stage--1 .svs-card, .svs-stage--4 .svs-card { flex: 1 1 0; min-width: 0; overflow: hidden; }
 .svs-card { border-radius: 28px; padding: 26px; will-change: transform; transition: background .5s ease, color .5s ease, box-shadow .5s ease; box-shadow: 0 30px 60px -36px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); }
 .svs--cream { background: #fff; color: var(--hx-ink); }
 .svs--coral { background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; }
 .svs--night { background: radial-gradient(90% 80% at 85% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); color: #fcf7eb; }
 .svs-in { display: flex; flex-direction: column; gap: 12px; height: 100%; }
-.svs-stage--1 .svs-in { width: max(100%, 330px); opacity: max(var(--w), var(--m)); transition: opacity .2s linear; }
+.svs-stage--1 .svs-in, .svs-stage--4 .svs-in { width: max(100%, 330px); opacity: max(var(--w), var(--m)); transition: opacity .2s linear; }
 .svs-vt { position: absolute; left: 22px; bottom: 26px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: clamp(22px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; opacity: calc(1 - max(var(--w), var(--m))); pointer-events: none; }
 .svs-n { font-size: 11.5px; letter-spacing: .14em; opacity: .7; }
 .svs-card h3 { margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; letter-spacing: -.03em; line-height: 1.08; color: inherit; }
@@ -1572,7 +1586,20 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .svs-dots i.on { width: 26px; background: var(--hx-coral); }
 .hx-svs.is-settled .svs-dots, .hx-svs:not(.armed) .svs-dots { display: none; }
 .hx-svs.is-settled .svs-card { transform: none !important; filter: none !important; opacity: 1 !important; }
-.hx-svs.is-settled .svs-stage--1 .svs-card { flex-grow: 1 !important; }
+.hx-svs.is-settled .svs-stage--1 .svs-card, .hx-svs.is-settled .svs-stage--4 .svs-card { flex-grow: 1 !important; }
+/* V4: S1 card exactly (white, icon tile, same type sizes as .sv1-card), with the scroll animation on top */
+.svs-card--s1 { padding: 30px; border-radius: 26px; color: var(--hx-ink); }
+.svs-card--s1 .svs-in { gap: 16px; }
+.svs-card--s1 .svs-vis { margin-bottom: 0; height: 100px; flex: none; }
+.svs-card--s1 h3 { font-size: clamp(22px, 1.9vw, 27px); letter-spacing: -.03em; line-height: 1.1; }
+.svs-card--s1 p { font-size: 15px; line-height: 1.55; opacity: 1; color: var(--hx-muted); }
+.svs-card--s1 .sv-li { font-size: 14px; gap: 7px; }
+.svs-card--s1 .sv-more { color: var(--hx-coral); }
+.svs-card--s1 .svs-people i { background: var(--intigris-coral); }
+.svs-card--s1 .svs-people { top: 14px; } .svs-card--s1 .svs-bar { top: 56px; } .svs-card--s1 .svs-mods { top: 70px; }
+.svs-card--s1 .svs-pills { top: 16px; } .svs-card--s1 .svs-flow { top: 22px; } .svs-card--s1 .svs-count { bottom: 6px; } .svs-card--s1 .svs-num { font-size: 22px; }
+.svs-card--s1.cur { box-shadow: 0 34px 70px -34px rgba(42,23,8,.45), 0 0 0 1px rgba(255,95,54,.35); }
+.svs-card--s1 .svs-vt { color: var(--hx-ink); }
 .svs-stage--3 .svs-card.cur { box-shadow: 0 50px 90px -40px rgba(14,8,4,.7), 0 0 0 1px rgba(255,95,54,.45); }
 /* scrubbed visuals (driven by --t, 0 → 1) */
 .svs-vis { position: relative; height: 118px; border-radius: 18px; margin-bottom: 6px; overflow: hidden; background: rgba(42,23,8,.045); box-shadow: inset 0 0 0 1px rgba(42,23,8,.07); }
@@ -1612,7 +1639,7 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .svs-count small { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 @media (max-width: 899px) {
   .svs-stage--2, .svs-stage--3 { grid-template-columns: 1fr; }
-  .svs-stage--1 { flex-direction: column; height: auto; } .svs-stage--1 .svs-in { width: 100%; opacity: 1; } .svs-vt { display: none; }
+  .svs-stage--1, .svs-stage--4 { flex-direction: column; height: auto; } .svs-stage--1 .svs-in, .svs-stage--4 .svs-in { width: 100%; opacity: 1; } .svs-vt { display: none; }
 }
 
 
