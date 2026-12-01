@@ -237,7 +237,8 @@ const AgentGlyph = () => (
 /* Hero CTAs + trust checks (Bing 2026-12-01, taken from the Agentris concept site hero).
    Round 1 (?hero=1|2|3) rejected: git history 7a1c082. Round 2 layout (Bing 2026-12-01):
    switcher above the title, lede below it, the three checks below the lede; the agent console higher
-   on the right with the two buttons under it. Three styles to compare: ?hero=4 | 5 | 6 (default 4).
+   on the right with the two buttons under it. Three styles to compare: ?hero=4 | 5 | 6. V7 (default, Bing 2026-12-01) = V4 with the switcher higher and
+   further above the title, the console top level with the switcher, and the V6 icons on one row.
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
 const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
 const HERO_CHECKS = () => [
@@ -269,8 +270,8 @@ function HeroChecks({ icons = false, cls = '' }) {
   );
 }
 function useHeroVariant() {
-  const [v, setV] = useState(4);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6].includes(q)) setV(q); }, []);
+  const [v, setV] = useState(7);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6, 7].includes(q)) setV(q); }, []);
   return v;
 }
 
@@ -310,7 +311,7 @@ function AiHero({ mode, onMode, onCta }) {
           </h1>
           <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
             'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
-          <HeroChecks icons={hv === 6} cls={'hx-checks--v' + hv} />
+          <HeroChecks icons={hv === 6 || hv === 7} cls={'hx-checks--v' + hv} />
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
@@ -1258,9 +1259,15 @@ const LOOK_CSS = `
 .hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow { background: var(--intigris-dark-brown); color: var(--intigris-off-white); box-shadow: 0 16px 34px -16px rgba(64,35,1,.8); }
 .hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow:hover { background: #2a1300; }
 .hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--ghost { background: var(--intigris-off-white); color: var(--intigris-dark-brown); border-color: transparent; }
+/* V7 = V4 + switcher higher with more room above the title (same values as the Salesforce hero in Hero.jsx),
+   console top level with the switcher, V6 icons on one row */
+.hx-hero[data-look="c"][data-hv="7"] { padding-top: clamp(130px, 19vh, 210px); }
+.hx-hero[data-look="c"][data-hv="7"] .hx-mode { margin-bottom: clamp(48px, 9vh, 100px); }
+.hx-hero[data-look="c"][data-hv="7"] .hx-hero-side { margin-top: 0; }
+.hx-checks--v7 { gap: 12px 28px; margin-top: 30px; }
 /* V6 attached: icon list; buttons as an action bar attached under the console */
 .hx-checks--v6 { flex-direction: column; gap: 12px; }
-.hx-checks--v6 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
+.hx-checks--v6 .hx-checks-ico, .hx-checks--v7 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
 .hx-hero[data-look="c"][data-hv="6"] .hx-hero-side { gap: 0; }
 .hx-hero[data-look="c"][data-hv="6"] .hx-console { border-radius: 22px 22px 0 0; }
 .hx-hero[data-look="c"] .hx-hero-ctas--v6 { margin-top: 0; padding: 14px; gap: 8px; border-radius: 0 0 22px 22px; background: var(--intigris-dark-brown); box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
