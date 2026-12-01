@@ -239,6 +239,8 @@ const AgentGlyph = () => (
    switcher above the title, lede below it, the three checks below the lede; the agent console higher
    on the right with the two buttons under it. Three styles to compare: ?hero=4 | 5 | 6. V7 (default, Bing 2026-12-01) = V4 with the switcher higher and
    further above the title, the console top level with the switcher, and the V6 icons on one row.
+   V8 (Bing 2026-12-01) = V7 with a bit less room above the title, the buttons under the lede and the
+   three checks stacked under the console (buttons and checks swap places).
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
 const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
 const HERO_CHECKS = () => [
@@ -271,7 +273,7 @@ function HeroChecks({ icons = false, cls = '' }) {
 }
 function useHeroVariant() {
   const [v, setV] = useState(7);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6, 7].includes(q)) setV(q); }, []);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6, 7, 8].includes(q)) setV(q); }, []);
   return v;
 }
 
@@ -311,12 +313,16 @@ function AiHero({ mode, onMode, onCta }) {
           </h1>
           <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
             'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
-          <HeroChecks icons={hv === 6 || hv === 7} cls={'hx-checks--v' + hv} />
+          {hv === 8
+            ? <HeroCtas doScan cls="hx-hero-ctas--v8" />
+            : <HeroChecks icons={hv === 6 || hv === 7} cls={'hx-checks--v' + hv} />}
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
           {/* stats cards and the two buttons removed (Bing 2026-11-25); new CTAs under the console (2026-12-01) */}
-          <HeroCtas doScan={hv !== 5} cls={'hx-hero-ctas--side hx-hero-ctas--v' + hv} />
+          {hv === 8
+            ? <HeroChecks icons cls="hx-checks--v8" />
+            : <HeroCtas doScan={hv !== 5} cls={'hx-hero-ctas--side hx-hero-ctas--v' + hv} />}
         </div>
       </div>
       <HxStyles />
@@ -1265,9 +1271,15 @@ const LOOK_CSS = `
 .hx-hero[data-look="c"][data-hv="7"] .hx-mode { margin-bottom: clamp(48px, 9vh, 100px); }
 .hx-hero[data-look="c"][data-hv="7"] .hx-hero-side { margin-top: 0; }
 .hx-checks--v7 { gap: 12px 28px; margin-top: 30px; }
+/* V8 = V7 with a bit less room above the title; buttons under the lede, checks stacked under the console */
+.hx-hero[data-look="c"][data-hv="8"] { padding-top: clamp(130px, 19vh, 210px); }
+.hx-hero[data-look="c"][data-hv="8"] .hx-mode { margin-bottom: clamp(38px, 6.5vh, 72px); }
+.hx-hero[data-look="c"][data-hv="8"] .hx-hero-side { margin-top: 0; }
+.hx-hero[data-look="c"] .hx-hero-ctas--v8 { margin-top: 30px; }
+.hx-checks--v8 { flex-direction: column; gap: 12px; margin-top: 8px; position: relative; z-index: 2; }
 /* V6 attached: icon list; buttons as an action bar attached under the console */
 .hx-checks--v6 { flex-direction: column; gap: 12px; }
-.hx-checks--v6 .hx-checks-ico, .hx-checks--v7 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
+.hx-checks--v6 .hx-checks-ico, .hx-checks--v7 .hx-checks-ico, .hx-checks--v8 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
 .hx-hero[data-look="c"][data-hv="6"] .hx-hero-side { gap: 0; }
 .hx-hero[data-look="c"][data-hv="6"] .hx-console { border-radius: 22px 22px 0 0; }
 .hx-hero[data-look="c"] .hx-hero-ctas--v6 { margin-top: 0; padding: 14px; gap: 8px; border-radius: 0 0 22px 22px; background: var(--intigris-dark-brown); box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
