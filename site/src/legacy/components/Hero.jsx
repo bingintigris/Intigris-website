@@ -167,14 +167,7 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
           <div className="hero-depth-text" style={{ alignSelf: 'start', marginTop: 'calc(clamp(150px, 30vh, 330px) - clamp(120px, 15vh, 180px))' }}>
             {/* same size as the AI hero headline (Bing 2026-11-25: slightly smaller); each line sits in a mask
                 so it can rise in / slide out when switching views, like the AI hero */}
-            <h1 className="display-stack" style={{ color: 'var(--intigris-off-white)', fontSize: 'clamp(44px, 7.4vw, 116px)' }}>
-              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>{tx('Smarten up', 'Maak je')}</span></span>
-              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>
-                {tx('your ', '')}
-                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
-              </span></span>
-            </h1>
-            <div style={{ marginTop: 'clamp(28px, 4vh, 40px)' }}>
+            <div style={{ marginBottom: 'clamp(22px, 3vh, 32px)' }}> {/* Bing 2026-12-01: switcher above the title, like the AI hero */}
               <div className="mode-toggle" data-mode={mode} role="tablist" aria-label={tx('Choose solutions view', 'Kies weergave')}>
                 <span className="mode-thumb" data-mode={mode} aria-hidden />
                 <button
@@ -193,6 +186,13 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
                 </button>
               </div>
             </div>
+            <h1 className="display-stack" style={{ color: 'var(--intigris-off-white)', fontSize: 'clamp(44px, 7.4vw, 116px)' }}>
+              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>{tx('Smarten up', 'Maak je')}</span></span>
+              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>
+                {tx('your ', '')}
+                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
+              </span></span>
+            </h1>
           </div>
 
           {/* Right, glassy credentials cell, bottom-aligned */}

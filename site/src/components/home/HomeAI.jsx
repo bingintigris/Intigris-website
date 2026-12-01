@@ -235,7 +235,9 @@ const AgentGlyph = () => (
   </svg>
 );
 /* Hero CTAs + trust checks (Bing 2026-12-01, taken from the Agentris concept site hero).
-   Three layouts to compare: ?hero=1 (under the lede) | 2 (glass strip) | 3 (panel beside the console).
+   Round 1 (?hero=1|2|3) rejected: git history 7a1c082. Round 2 layout (Bing 2026-12-01):
+   switcher above the title, lede below it, the three checks below the lede; the agent console higher
+   on the right with the two buttons under it. Three styles to compare: ?hero=4 | 5 | 6 (default 4).
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
 const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
 const HERO_CHECKS = () => [
@@ -251,11 +253,11 @@ const TrustIco = ({ k }) => (
     {k === 'lang' && <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>}
   </svg>
 );
-function HeroCtas({ cls = '' }) {
+function HeroCtas({ cls = '', doScan = false }) {
   return (
     <div className={'hx-hero-ctas ' + cls}>
-      <a className="hx-btn hx-btn--glow" href={lp(AI_LINKS.scan)}>{tx('Discover the AI-ify scan', 'Ontdek de AI-ify-scan')} <Arrow /></a>
-      <a className="hx-btn hx-btn--ghost" href={lp(AI_LINKS.workshops)}>{tx('View the workshops', 'Bekijk de workshops')}</a>
+      <a className="hx-btn hx-btn--glow" href={lp(AI_LINKS.scan)}>{doScan ? tx('Do the AI scan', 'Doe de AI-scan') : tx('Discover the AI scan', 'Ontdek de AI-scan')} <Arrow /></a>
+      <a className="hx-btn hx-btn--ghost" href={lp(AI_LINKS.workshops)}>{tx('Discover our workshops', 'Ontdek onze workshops')}</a>
     </div>
   );
 }
@@ -267,8 +269,8 @@ function HeroChecks({ icons = false, cls = '' }) {
   );
 }
 function useHeroVariant() {
-  const [v, setV] = useState(1);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([1, 2, 3].includes(q)) setV(q); }, []);
+  const [v, setV] = useState(4);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6].includes(q)) setV(q); }, []);
   return v;
 }
 
@@ -287,7 +289,7 @@ function AiHero({ mode, onMode, onCta }) {
     gsap.to('.hx-hero-inner', { yPercent: -12, opacity: .35, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: .5 } });
   });
   return (
-    <section className={'hx-hero' + (arrive ? ' is-arriving' : '')} data-look="c" ref={ref}>
+    <section className={'hx-hero' + (arrive ? ' is-arriving' : '')} data-look="c" data-hv={hv} ref={ref}>
       <NeuralCanvas />
       <div className="hx-grid-bg" aria-hidden="true" />
       {AGENT_SPOTS.map(([x, y, sc], i) => (
@@ -296,32 +298,25 @@ function AiHero({ mode, onMode, onCta }) {
       ))}
       <div className="container-wide hx-hero-inner">
         <div className="hx-hero-copy">
-          <h1 className="hx-h1">
-            <span className="hx-mask"><span className="hx-line">{tx('AI-ify', 'AI-ify je')}</span></span>
-            <span className="hx-mask"><span className="hx-line">{tx('your ', '')}<Scramble words={words} /></span></span>
-          </h1>
           {/* glossy selector, same look as on the Salesforce hero (Hero.jsx .mode-toggle) */}
           <div className="hx-mode" role="tablist" aria-label={tx('Choose solutions view', 'Kies weergave')} data-mode={mode}>
             <span className="hx-mode-thumb" aria-hidden="true" />
             <button type="button" role="tab" aria-selected={mode === 'ai'} className={mode === 'ai' ? 'on' : ''} onClick={() => onMode && onMode('ai')}>{tx('AI solutions', 'AI-oplossingen')}</button>
             <button type="button" role="tab" aria-selected={mode === 'salesforce'} className={mode === 'salesforce' ? 'on' : ''} onClick={() => onMode && onMode('salesforce')}>{tx('Salesforce solutions', 'Salesforce-oplossingen')}</button>
           </div>
+          <h1 className="hx-h1">
+            <span className="hx-mask"><span className="hx-line">{tx('AI-ify', 'AI-ify je')}</span></span>
+            <span className="hx-mask"><span className="hx-line">{tx('your ', '')}<Scramble words={words} /></span></span>
+          </h1>
           <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
             'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
-          {hv === 1 && <><HeroCtas /><HeroChecks cls="hx-checks--v1" /></>}
-          {hv === 2 && <HeroCtas />}
+          <HeroChecks icons={hv === 6} cls={'hx-checks--v' + hv} />
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
-          {/* stats cards and the two buttons removed (Bing 2026-11-25); v3 puts the new CTAs here (2026-12-01) */}
-          {hv === 3 && (
-            <div className="hx-hero-panel">
-              <HeroCtas cls="hx-hero-ctas--stack" />
-              <HeroChecks cls="hx-checks--v3" />
-            </div>
-          )}
+          {/* stats cards and the two buttons removed (Bing 2026-11-25); new CTAs under the console (2026-12-01) */}
+          <HeroCtas doScan={hv !== 5} cls={'hx-hero-ctas--side hx-hero-ctas--v' + hv} />
         </div>
-        {hv === 2 && <div className="hx-trust-wrap"><HeroChecks icons cls="hx-checks--v2" /></div>}
       </div>
       <HxStyles />
     </section>
@@ -1243,37 +1238,36 @@ const LOOK_CSS = `
 .hx-hero[data-look="c"] .hx-mode { margin-top: clamp(28px, 4vh, 40px); }
 .hx-hero[data-look="c"] .hx-hero-lede { margin-top: 28px; }
 .hx-hero[data-look="c"] .hx-hero-ctas { margin-top: 22px; }
-/* hero CTAs + trust checks (2026-12-01, ?hero=1|2|3) */
-.hx-hero[data-look="c"] .hx-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+/* hero round 2 (2026-12-01, ?hero=4|5|6): switcher above the title, checks under the lede, CTAs under the console */
+.hx-hero[data-look="c"] .hx-mode { margin-top: 0; margin-bottom: clamp(22px, 3vh, 32px); }
+.hx-hero[data-look="c"] .hx-hero-side { align-self: start; margin-top: clamp(56px, 8vh, 84px); }
 .hx-hero[data-look="c"] .hx-btn--ghost { color: var(--intigris-off-white); }
 .hx-hero[data-look="c"] .hx-btn--ghost:hover { background: rgba(252,247,235,.22); }
-.hx-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
-.hx-checks li { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 500; }
+.hx-hero[data-look="c"] .hx-hero-ctas--side { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; position: relative; z-index: 2; }
+.hx-hero[data-look="c"] .hx-hero-ctas--side .hx-btn { width: 100%; justify-content: center; }
+.hx-checks { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--intigris-off-white); }
+.hx-checks li { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; }
 .hx-checks-ico { display: inline-grid; place-items: center; flex: none; }
 .hx-checks-ico svg { width: 100%; height: 100%; }
-/* v1: small round checks under the buttons */
-.hx-checks--v1 { margin-top: 22px; color: rgba(252,247,235,.92); }
-.hx-checks--v1 .hx-checks-ico { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: rgba(252,247,235,.18); color: var(--intigris-off-white); }
-/* v2: frosted strip along the bottom of the hero */
-.hx-trust-wrap { grid-column: 1 / -1; position: relative; z-index: 2; margin-top: clamp(28px, 5vh, 56px); }
-.hx-checks--v2 { gap: 0; justify-content: space-between; padding: 16px clamp(16px, 3vw, 36px); border-radius: 18px; background: rgba(252,247,235,.12); border: 1px solid rgba(252,247,235,.28); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--intigris-off-white); }
-.hx-checks--v2 li { flex: 1 1 0; justify-content: center; font-size: 15.5px; padding: 6px 12px; }
-.hx-checks--v2 li + li { border-left: 1px solid rgba(252,247,235,.25); }
-.hx-checks--v2 .hx-checks-ico { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: var(--intigris-off-white); color: var(--intigris-coral-700); }
-/* v3: light panel under the console */
-.hx-hero-panel { position: relative; z-index: 2; margin-top: 16px; padding: 18px; border-radius: 20px; background: var(--intigris-off-white); box-shadow: 0 30px 60px -30px rgba(64,35,1,.55); }
-.hx-hero[data-look="c"] .hx-hero-ctas--stack { flex-direction: column; margin-top: 0; gap: 10px; }
-.hx-hero[data-look="c"] .hx-hero-ctas--stack .hx-btn { justify-content: center; width: 100%; }
-.hx-hero[data-look="c"] .hx-hero-panel .hx-btn--glow { background: var(--intigris-coral); color: #fff; }
-.hx-hero[data-look="c"] .hx-hero-panel .hx-btn--ghost { background: transparent; color: var(--intigris-dark-brown); border: 1.5px solid rgba(64,35,1,.2); }
-.hx-checks--v3 { flex-direction: column; gap: 9px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(64,35,1,.1); color: var(--intigris-dark-brown); }
-.hx-checks--v3 li { font-size: 14px; }
-.hx-checks--v3 .hx-checks-ico { width: 18px; height: 18px; color: #4c693a; }
-@media (max-width: 760px) {
-  .hx-checks--v2 { flex-direction: column; gap: 4px; }
-  .hx-checks--v2 li { justify-content: flex-start; }
-  .hx-checks--v2 li + li { border-left: 0; border-top: 1px solid rgba(252,247,235,.2); }
-}
+/* V4 clean: round ticks; off-white + glass buttons stacked */
+.hx-checks--v4 .hx-checks-ico { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--intigris-off-white); color: var(--intigris-coral-700); }
+/* V5 chips: glass pills; dark-brown primary + off-white secondary */
+.hx-checks--v5 { gap: 10px; }
+.hx-checks--v5 li { padding: 8px 15px 8px 10px; border-radius: 999px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 14px; }
+.hx-checks--v5 .hx-checks-ico { width: 16px; height: 16px; color: var(--intigris-off-white); }
+.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow { background: var(--intigris-dark-brown); color: var(--intigris-off-white); box-shadow: 0 16px 34px -16px rgba(64,35,1,.8); }
+.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow:hover { background: #2a1300; }
+.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--ghost { background: var(--intigris-off-white); color: var(--intigris-dark-brown); border-color: transparent; }
+/* V6 attached: icon list; buttons as an action bar attached under the console */
+.hx-checks--v6 { flex-direction: column; gap: 12px; }
+.hx-checks--v6 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
+.hx-hero[data-look="c"][data-hv="6"] .hx-hero-side { gap: 0; }
+.hx-hero[data-look="c"][data-hv="6"] .hx-console { border-radius: 22px 22px 0 0; }
+.hx-hero[data-look="c"] .hx-hero-ctas--v6 { margin-top: 0; padding: 14px; gap: 8px; border-radius: 0 0 22px 22px; background: var(--intigris-dark-brown); box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
+.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn { height: 46px; }
+.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn--glow { background: var(--intigris-coral); color: #fff; }
+.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn--ghost { background: transparent; border: 1px solid rgba(252,247,235,.3); }
+
 .hx-hero[data-look="c"] .hx-hero-side { align-self: center; }
 .hx-hero[data-look="c"] .hx-hero-inner { grid-template-columns: minmax(0, 1fr) min(340px, 28vw); }
 
