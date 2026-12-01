@@ -270,14 +270,24 @@ function HeroChecks() {
 function AiHero({ mode, onMode, onCta }) {
   const ref = useRef(null);
   const [arrive] = useState(() => justSwitched());
+  useEffect(() => { if (!arrive) return; const t = setTimeout(() => ref.current && ref.current.classList.remove('is-arriving'), 1500); return () => clearTimeout(t); }, []);
   const words = tx('Team|Processes|Workflows|Business', 'Team|Processen|Workflows|Business') /* Bing 2026-11-25: 'AI-ify your team, processes, workflows…'; 'Back office' dropped (too wide) */.split('|');
   useGsap(ref, ({ gsap }) => {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    /* Smooth intro (Bing 2026-12-01: the switch Salesforce → AI felt glitchy):
+       - .is-arriving hides these elements in CSS from the very first frame; the from-tweens below take over
+         (immediateRender), then the class goes, so nothing flashes visible → invisible → visible.
+       - .hx-intro switches off the buttons' hover transition while GSAP moves them (they juddered).
+       - console: plain slide-up (no 3D tilt), the three checks follow it one by one. */
+    const root = ref.current;
+    root.classList.add('hx-intro');
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' }, onComplete: () => root.classList.remove('hx-intro') });
     tl.from('.hx-h1 .hx-line', { yPercent: 110, duration: 1, stagger: .12 })
       .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
-      .from('.hx-console', { y: 40, opacity: 0, rotateX: 12, duration: 1.1 }, '-=.9')
-      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, '-=.9')
-      .from('.hx-hero-ctas .hx-btn, .hx-checks li', { y: 18, opacity: 0, duration: .7, stagger: .07 }, '-=1');
+      .from('.hx-hero-ctas .hx-btn', { y: 16, opacity: 0, duration: .7, stagger: .08 }, '-=.55')
+      .from('.hx-console', { y: 28, opacity: 0, duration: 1, force3D: true }, .35)
+      .from('.hx-checks li', { y: 14, opacity: 0, duration: .6, stagger: .09 }, .85)
+      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, .5);
+    root.classList.remove('is-arriving');
     gsap.to('.hx-hero-inner', { yPercent: -12, opacity: .35, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: .5 } });
   });
   return (
@@ -1278,6 +1288,12 @@ const LOOK_CSS = `
   transition: transform 420ms cubic-bezier(.22,.61,.36,1), background 420ms var(--ease-out), box-shadow 420ms var(--ease-out); }
 .hx-hero[data-look="c"] .hx-mode-thumb::after { content: ''; position: absolute; left: 8%; right: 8%; top: 2px; height: 45%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); }
 .hx-hero[data-look="c"] .hx-mode[data-mode="salesforce"] .hx-mode-thumb { transform: translateX(100%); background: linear-gradient(180deg, #4cc3f0 0%, #00A1E0 55%, #0088c0 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 18px -6px rgba(0,120,180,.65); }
+/* arriving (switched from Salesforce): hidden until the GSAP intro takes over, so there is no one-frame flash */
+.hx-hero.is-arriving .hx-h1 .hx-line { transform: translateY(110%); }
+.hx-hero.is-arriving .hx-hero-lede, .hx-hero.is-arriving .hx-hero-ctas .hx-btn, .hx-hero.is-arriving .hx-console, .hx-hero.is-arriving .hx-checks li, .hx-hero.is-arriving .hx-agent { opacity: 0; }
+.hx-hero.hx-intro .hx-btn, .hx-hero.hx-intro .hx-console, .hx-hero.hx-intro .hx-checks li { transition: none !important; }
+.hx-hero.hx-intro .hx-console { will-change: transform, opacity; }
+@media (prefers-reduced-motion: reduce) { .hx-hero.is-arriving .hx-h1 .hx-line { transform: none; } .hx-hero.is-arriving .hx-hero-lede, .hx-hero.is-arriving .hx-hero-ctas .hx-btn, .hx-hero.is-arriving .hx-console, .hx-hero.is-arriving .hx-checks li, .hx-hero.is-arriving .hx-agent { opacity: 1; } }
 /* leaving (selector clicked): headline slides up out of its mask, console + intro + agents fade (apps/index.jsx) */
 .hx-hero.is-leaving .hx-line { transform: translateY(-110%) !important; transition: transform 300ms cubic-bezier(.55,.06,.68,.19); }
 .hx-hero.is-leaving .hx-line + .hx-line, .hx-hero.is-leaving .hx-mask + .hx-mask .hx-line { transition-delay: 40ms; }
