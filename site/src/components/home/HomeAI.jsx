@@ -1201,7 +1201,7 @@ function SvScroll({ v }) {
     mm.add('(min-width: 900px)', () => {
       setArmed(true);
       const root = ref.current;
-      const cards = [...root.querySelectorAll('.svs-card')];
+      const cards = [...root.querySelectorAll('.svs-stage > *')];
       const num = root.querySelector('.svs-num');
       const SEG = .28, IN = .07, cl = (x) => Math.min(1, Math.max(0, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
       const update = (P) => {
@@ -1212,7 +1212,7 @@ function SvScroll({ v }) {
           const t = cl((P - i * SEG) / (SEG - IN));
           c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--m', m.toFixed(3));
           const rel = Math.min(1, Math.abs(i - ac));
-          if (v === 1 || v === 4) {
+          if (v === 1 || v === 4 || v === 5) {
             const w = 1 - rel; c.style.setProperty('--w', w.toFixed(3));
             c.style.flexGrow = (1 + 2.6 * w * (1 - m)).toFixed(3);
           } else if (v === 2) {
@@ -1259,8 +1259,22 @@ function SvScroll({ v }) {
         <div className="svs-sticky">
           <div className="container-wide">
             <SvHead />
-            <div className={'svs-stage svs-stage--' + v}>
+            <div className={'svs-stage svs-stage--' + v + (v === 5 ? ' x2' : '')}>
               {S.map((s, i) => (
+                v === 5 ? (
+                  /* V5 (Bing 2026-12-01, from his screenshot): the X2 expanding panels exactly as they look
+                     (white / coral / dark, vertical titles, icon tile, dark button), no animations inside;
+                     scrolling opens Workshops → AI-ify scan → Implementation, then all three equal and open */
+                  <div key={s.k} className={'x2-p x2-p--' + SV_TONES[i] + (!armed || settled || act === i || act === -1 ? ' on' : '')}>
+                    <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
+                    <span className="x2-ico"><Icon k={s.icon} /></span>
+                    <span className="x2-vt">{s.t}</span>
+                    <div className="x2-body">
+                      <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                      <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
+                    </div>
+                  </div>
+                ) :
                 v === 4 ? (
                   /* V4 (Bing 2026-12-01): V1 behaviour, but the card is the current S1 card at the same sizes;
                      the only addition is the scroll animation on top */
@@ -1296,7 +1310,7 @@ function SvScroll({ v }) {
 function AiServices() {
   const [v, setV] = useState(0);
   const [sv, setSv] = useState(0);
-  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 4) setSv(r); }, []);
+  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 5) setSv(r); }, []);
   if (sv) return <SvScroll v={sv} />;
   return <AiServicesCards v={v} />;
 }
@@ -1586,7 +1600,12 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .svs-dots i.on { width: 26px; background: var(--hx-coral); }
 .hx-svs.is-settled .svs-dots, .hx-svs:not(.armed) .svs-dots { display: none; }
 .hx-svs.is-settled .svs-card { transform: none !important; filter: none !important; opacity: 1 !important; }
-.hx-svs.is-settled .svs-stage--1 .svs-card, .hx-svs.is-settled .svs-stage--4 .svs-card { flex-grow: 1 !important; }
+.hx-svs.is-settled .svs-stage--1 .svs-card, .hx-svs.is-settled .svs-stage--4 .svs-card, .hx-svs.is-settled .svs-stage--5 > * { flex-grow: 1 !important; }
+/* V5: X2 panels driven by scroll (no CSS flex animation: the scroll sets the width), all open at the end */
+.svs-stage--5 > .x2-p { cursor: default; transition: box-shadow .4s ease; }
+.hx-svs .svs-sticky > .container-wide { width: 100%; } /* the pinned flex column would otherwise shrink the content to fit */
+.svs-stage--5 .x2-body { min-width: 340px; }
+.hx-svs--5 .svs-dots { margin-top: 26px; }
 /* V4: S1 card exactly (white, icon tile, same type sizes as .sv1-card), with the scroll animation on top */
 .svs-card--s1 { padding: 30px; border-radius: 26px; color: var(--hx-ink); }
 .svs-card--s1 .svs-in { gap: 16px; }
