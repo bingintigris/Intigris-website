@@ -164,10 +164,10 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
         }}>
           {/* Bing 2026-11-25: no eyebrow; headline anchored at the same height as the AI hero
               (clamp(150px, 30vh, 330px) from the top), so the selector sits on the same level in both views */}
-          <div className="hero-depth-text" style={{ alignSelf: 'start', marginTop: 'calc(clamp(130px, 19vh, 210px) - clamp(120px, 15vh, 180px))' /* 2026-12-01: matches AI hero V7 */ }}>
+          <div className="hero-depth-text" style={{ alignSelf: 'start', marginTop: 'calc(clamp(130px, 19vh, 210px) - clamp(120px, 15vh, 180px))' /* 2026-12-01: matches AI hero V8 */ }}>
             {/* same size as the AI hero headline (Bing 2026-11-25: slightly smaller); each line sits in a mask
                 so it can rise in / slide out when switching views, like the AI hero */}
-            <div style={{ marginBottom: 'clamp(48px, 9vh, 100px)' }}> {/* Bing 2026-12-01: switcher above the title, like the AI hero */}
+            <div style={{ marginBottom: 'clamp(38px, 6.5vh, 72px)' }}> {/* Bing 2026-12-01: switcher above the title, like the AI hero */}
               <div className="mode-toggle" data-mode={mode} role="tablist" aria-label={tx('Choose solutions view', 'Kies weergave')}>
                 <span className="mode-thumb" data-mode={mode} aria-hidden />
                 <button

@@ -272,7 +272,7 @@ function HeroChecks({ icons = false, cls = '' }) {
   );
 }
 function useHeroVariant() {
-  const [v, setV] = useState(7);
+  const [v, setV] = useState(8); /* V8 chosen by Bing 2026-12-01 */
   useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6, 7, 8].includes(q)) setV(q); }, []);
   return v;
 }
@@ -1274,7 +1274,7 @@ const LOOK_CSS = `
 /* V8 = V7 with a bit less room above the title; buttons under the lede, checks stacked under the console */
 .hx-hero[data-look="c"][data-hv="8"] { padding-top: clamp(130px, 19vh, 210px); }
 .hx-hero[data-look="c"][data-hv="8"] .hx-mode { margin-bottom: clamp(38px, 6.5vh, 72px); }
-.hx-hero[data-look="c"][data-hv="8"] .hx-hero-side { margin-top: 0; }
+.hx-hero[data-look="c"][data-hv="8"] .hx-hero-side { margin-top: clamp(28px, 5vh, 52px); } /* Bing 2026-12-01: console + checks a little lower */
 .hx-hero[data-look="c"] .hx-hero-ctas--v8 { margin-top: 30px; }
 .hx-checks--v8 { flex-direction: column; gap: 12px; margin-top: 8px; position: relative; z-index: 2; }
 /* V6 attached: icon list; buttons as an action bar attached under the console */
