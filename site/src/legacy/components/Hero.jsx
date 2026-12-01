@@ -259,7 +259,7 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
           padding: 13px clamp(18px, 3vw, 32px);
           border-radius: 999px;
           font-family: inherit; font-size: 15px; font-weight: 500;
-          letter-spacing: -0.005em; white-space: nowrap;
+          line-height: 1.45; letter-spacing: normal; white-space: nowrap; /* same as the AI hero selector (.hx-mode), so the pill keeps its size when switching */
           color: var(--intigris-off-white);
           text-shadow: 0 1px 2px rgba(64,35,1,0.18);
           transition: color 300ms var(--ease-out);
