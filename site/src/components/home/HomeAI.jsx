@@ -982,10 +982,7 @@ function SiteAIHome({ onCta, onMode }) {
       {/* 'How we AI-ify': progress path with the live scene in the active card (B1, chosen by Bing 2026-11-30) */}
       <LadderPath />
       <AiGap />
-      <AiWorkshops onCta={onCta} />
-      <AiMethod onCta={onCta} />
-      <AiBuild />
-      <AiRun onCta={onCta} onMode={onMode} />
+      {/* Steps 1-4 (Learn, the AI-ify method, Build, Run & improve) moved to the AI-ify scan page (Bing 2026-12-01) */}
       <AiWhy />
       <div className="hx-sheet hx-light hx-faqwrap">
         <V3FaqChat head={{ eyebrow: tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN'), a: tx('Before you', 'Voordat je'), b: tx('book the call.', 'het gesprek plant.') }} items={AI_FAQ()} onCta={onCta} />
@@ -998,10 +995,76 @@ function SiteAIHome({ onCta, onMode }) {
   );
 }
 
+/* ==================================================================== */
+/*  AI-ify scan page (/ai-ify-scan, Bing 2026-12-01): page hero + steps 1-4, moved here from the AI home. */
+/*  Linked from Services → 'AI-ify scan' and from the home hero button 'Do the AI scan'.               */
+/* ==================================================================== */
+function AiScanHero({ onCta }) {
+  const ref = useRef(null);
+  useGsap(ref, ({ gsap }) => {
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.from('.hx-h1 .hx-line', { yPercent: 110, duration: 1, stagger: .12 })
+      .from('.hx-scan-eyebrow', { y: 14, opacity: 0, duration: .6 }, .1)
+      .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
+      .from('.hx-hero-ctas .hx-btn', { y: 16, opacity: 0, duration: .7, stagger: .08 }, '-=.55')
+      .from('.hx-checks li', { y: 14, opacity: 0, duration: .6, stagger: .09 }, '-=.5')
+      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, .5);
+  });
+  const toMethod = (e) => { e.preventDefault(); const el = document.getElementById('ai-method'); if (!el) return; window.lenis ? window.lenis.scrollTo(el, { offset: -20 }) : el.scrollIntoView({ behavior: 'smooth' }); };
+  return (
+    <section className="hx-hero hx-hero--page" data-look="c" ref={ref}>
+      <NeuralCanvas />
+      <div className="hx-grid-bg" aria-hidden="true" />
+      {AGENT_SPOTS.slice(0, 5).map(([x, y, sc], i) => (
+        <span key={i} className={'hx-agent' + (i % 3 === 0 ? ' is-busy' : '')} aria-hidden="true"
+          style={{ left: x + '%', top: y + '%', '--s': sc, '--d': (-i * 1.3) + 's' }}><AgentGlyph /><i /></span>
+      ))}
+      <div className="container-wide hx-hero-inner">
+        <div className="hx-hero-copy">
+          <span className="hx-eyebrow hx-scan-eyebrow"><i />{tx('AI-IFY SCAN', 'AI-IFY-SCAN')}</span>
+          <h1 className="hx-h1">
+            <span className="hx-mask"><span className="hx-line">{tx('Know exactly where', 'Weet precies waar')}</span></span>
+            <span className="hx-mask"><span className="hx-line">{tx('AI saves you time.', 'AI je tijd bespaart.')}</span></span>
+          </h1>
+          <p className="hx-hero-lede">{tx('AI-ify is our method to upgrade your processes with AI, step by step. We map how the work runs today, score where an agent makes the difference, and build what pays off.',
+            'AI-ify is onze methode om je processen stap voor stap te upgraden met AI. We brengen in kaart hoe het werk nu loopt, scoren waar een agent het verschil maakt en bouwen wat loont.')}</p>
+          <div className="hx-hero-ctas">
+            <button type="button" className="hx-btn hx-btn--glow" onClick={onCta}>{tx('Plan a call', 'Plan een gesprek')} <Arrow /></button>
+            <a className="hx-btn hx-btn--ghost" href="#ai-method" onClick={toMethod}>{tx('See the method', 'Bekijk de methode')}</a>
+          </div>
+        </div>
+        <div className="hx-hero-side"><HeroChecks /></div>
+      </div>
+      <HxStyles />
+    </section>
+  );
+}
+function SiteAIifyScan({ onCta }) {
+  const ref = useRef(null);
+  useHeadingReveal(ref, '.hx-split');
+  /* 'See Salesforce solutions' in step 4: back to the home page, Salesforce view */
+  const toHome = () => { window.location.href = lp('/') + '?mode=salesforce'; };
+  return (
+    <>
+      <AiScanHero onCta={onCta} />
+      <div className="hx-root hx-root--scan" ref={ref}>
+        <AiWorkshops onCta={onCta} />
+        <AiMethod onCta={onCta} />
+        <AiBuild />
+        <AiRun onCta={onCta} onMode={toHome} />
+        <TalkChatAsk onCta={onCta} ai />
+        <CkStyles />
+        <V3Styles />
+        <TkStyles />
+      </div>
+    </>
+  );
+}
+
 /* the styles ship with the hero (always rendered in the AI view) */
 function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS }} />; }
 
-export { SiteAIHome, AiHero, AI_FAQ };
+export { SiteAIHome, AiHero, AI_FAQ, SiteAIifyScan };
 
 const LADDER_CSS = `
 
@@ -1288,6 +1351,12 @@ const LOOK_CSS = `
   transition: transform 420ms cubic-bezier(.22,.61,.36,1), background 420ms var(--ease-out), box-shadow 420ms var(--ease-out); }
 .hx-hero[data-look="c"] .hx-mode-thumb::after { content: ''; position: absolute; left: 8%; right: 8%; top: 2px; height: 45%; border-radius: 999px; background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,0)); }
 .hx-hero[data-look="c"] .hx-mode[data-mode="salesforce"] .hx-mode-thumb { transform: translateX(100%); background: linear-gradient(180deg, #4cc3f0 0%, #00A1E0 55%, #0088c0 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 6px 18px -6px rgba(0,120,180,.65); }
+/* AI-ify scan page hero: same coral look, shorter, no selector */
+.hx-hero--page[data-look="c"] { min-height: min(80vh, 760px); padding-bottom: clamp(90px, 12vh, 140px); }
+.hx-hero--page[data-look="c"] .hx-h1 { font-size: clamp(44px, 6.4vw, 104px); }
+.hx-hero--page[data-look="c"] .hx-scan-eyebrow { margin-bottom: 26px; }
+.hx-hero--page[data-look="c"] .hx-hero-side { align-self: end; margin-top: 0; }
+@media (max-width: 760px) { .hx-hero--page .hx-line { white-space: normal; } .hx-hero--page[data-look="c"] .hx-mask { width: auto; } }
 /* arriving (switched from Salesforce): hidden until the GSAP intro takes over, so there is no one-frame flash */
 .hx-hero.is-arriving .hx-h1 .hx-line { transform: translateY(110%); }
 .hx-hero.is-arriving .hx-hero-lede, .hx-hero.is-arriving .hx-hero-ctas .hx-btn, .hx-hero.is-arriving .hx-console, .hx-hero.is-arriving .hx-checks li, .hx-hero.is-arriving .hx-agent { opacity: 0; }

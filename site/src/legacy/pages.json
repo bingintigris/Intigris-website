@@ -135,6 +135,14 @@
     "head": "",
     "body": "<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>\n<style>\n    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }\n    @keyframes slideRight { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }\n  </style>"
   },
+  "AIifyScan": {
+    "route": "/ai-ify-scan",
+    "title": "AI-ify scan | Intigris",
+    "description": "AI-ify is the Intigris method to upgrade your processes with AI, step by step: learn, map and score, build agents and keep improving.",
+    "robots": "",
+    "head": "",
+    "body": ""
+  },
   "Privacy": {
     "route": "/privacy",
     "title": "Privacy notice | Intigris",
