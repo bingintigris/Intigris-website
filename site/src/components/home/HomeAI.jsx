@@ -998,21 +998,188 @@ const SvHead = () => (
 );
 const SvList = ({ li }) => <ul className="sv-li">{li.map((l) => <li key={l}>{l}</li>)}</ul>;
 const SvMore = ({ children }) => <span className="sv-more">{children} <Arrow /></span>;
+/* ---- Creative layouts X1-X5 (Bing 2026-12-01: 'the cards look boring, go crazy'). ?svc=1..5, temporary.
+   Inspiration: stacking cards on scroll (Awwwards MindMarket / Oaksun), expanding service panels
+   (Noxediem / Mantis), physical cards + big-type hover reveals (Eduard Bodak via Codrops). ---- */
+const SV_TONES = ['cream', 'coral', 'night'];
+
+/* X1 · stack: sticky panels slide over each other; the covered one shrinks and dims */
+function X1Stack({ S }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const cards = [...el.querySelectorAll('.x1-card')]; let raf = 0;
+    const upd = () => {
+      raf = 0;
+      cards.forEach((c, i) => {
+        const n = cards[i + 1];
+        if (!n) { c.style.setProperty('--p', 0); return; }
+        const r = c.getBoundingClientRect(), nr = n.getBoundingClientRect();
+        c.style.setProperty('--p', Math.min(1, Math.max(0, 1 - (nr.top - r.top) / r.height)).toFixed(3));
+      });
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    window.addEventListener('scroll', on, { passive: true }); upd();
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf); };
+  }, []);
+  return (
+    <div className="x1" ref={ref}>
+      {S.map((s, i) => (
+        <a key={s.k} className={'x1-card x1-card--' + SV_TONES[i]} href={lp(s.href)} style={{ '--i': i }}>
+          <div className="x1-copy">
+            <span className="x1-n hx-mono">{'0' + (i + 1)} / 03</span>
+            <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+            <span className="x1-btn">{s.more} <Arrow /></span>
+          </div>
+          <div className="x1-art" aria-hidden="true">
+            <span className="x1-ring" /><span className="x1-ring x1-ring--2" />
+            <span className="x1-ico"><Icon k={s.icon} /></span>
+            <span className="x1-big">{'0' + (i + 1)}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  );
+}
+
+/* X2 · expanding panels: hover / tap opens one panel wide */
+function X2Panels({ S }) {
+  const [a, setA] = useState(1);
+  return (
+    <div className="x2">
+      {S.map((s, i) => (
+        <div key={s.k} className={'x2-p x2-p--' + SV_TONES[i] + (i === a ? ' on' : '')} onPointerEnter={() => setA(i)} onClick={() => setA(i)}>
+          <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
+          <span className="x2-ico"><Icon k={s.icon} /></span>
+          <span className="x2-vt">{s.t}</span>
+          <div className="x2-body">
+            <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+            <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* X3 · card fan: lift + 3D tilt on hover, click flips to the details */
+function X3Fan({ S }) {
+  const [flip, setFlip] = useState(-1);
+  const tilt = (e) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 16).toFixed(2) + 'deg');
+    e.currentTarget.style.setProperty('--rx', (((e.clientY - r.top) / r.height - .5) * -12).toFixed(2) + 'deg');
+  };
+  const reset = (e) => { e.currentTarget.style.setProperty('--rx', '0deg'); e.currentTarget.style.setProperty('--ry', '0deg'); };
+  return (
+    <div className="x3">
+      {S.map((s, i) => (
+        <div key={s.k} className={'x3-slot x3-slot--' + i + (flip === i ? ' is-flip' : '')} onPointerMove={tilt} onPointerLeave={reset}>
+          <div className="x3-card" onClick={(e) => { if (e.target.closest('a')) return; setFlip(flip === i ? -1 : i); }}>
+            <div className={'x3-face x3-front x3--' + SV_TONES[i]}>
+              <span className="x3-n hx-mono">{'0' + (i + 1)}</span>
+              <span className="x3-ico"><Icon k={s.icon} /></span>
+              <h3>{s.t}</h3><p>{s.d}</p>
+              <span className="x3-hint hx-mono">{tx('click to flip', 'klik om te draaien')} ↻</span>
+            </div>
+            <div className={'x3-face x3-back x3--' + SV_TONES[i]}>
+              <span className="x3-n hx-mono">{tx('what you get', 'wat je krijgt')}</span>
+              <h3>{s.t}</h3><SvList li={s.li} />
+              <a className="x3-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* X4 · giant outlined type; a preview card follows the cursor */
+function X4Type({ S }) {
+  const [h, setH] = useState(-1);
+  const wrap = useRef(null), card = useRef(null), pos = useRef({ x: 0, y: 0, tx: 0, ty: 0 }), raf = useRef(0);
+  const loop = () => {
+    const q = pos.current; q.x += (q.tx - q.x) * .16; q.y += (q.ty - q.y) * .16;
+    if (card.current) card.current.style.transform = `translate(${q.x}px, ${q.y}px) rotate(${(q.tx - q.x) * .04}deg)`;
+    raf.current = requestAnimationFrame(loop);
+  };
+  useEffect(() => { raf.current = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf.current); }, []);
+  const move = (e) => { const r = wrap.current.getBoundingClientRect(); pos.current.tx = e.clientX - r.left + 28; pos.current.ty = e.clientY - r.top - 120; };
+  const s = S[Math.max(h, 0)];
+  return (
+    <div className={'x4' + (h >= 0 ? ' is-h' : '')} ref={wrap} onPointerMove={move} onPointerLeave={() => setH(-1)}>
+      {S.map((x, i) => (
+        <a key={x.k} className={'x4-row' + (h === i ? ' on' : '')} href={lp(x.href)} onPointerEnter={() => setH(i)}>
+          <span className="x4-n hx-mono">{'0' + (i + 1)}</span>
+          <span className="x4-t" data-t={x.t}>{x.t}</span>
+          <span className="x4-go"><Arrow /></span>
+          <span className="x4-mob"><span>{x.d}</span></span>
+        </a>
+      ))}
+      <div className="x4-card" ref={card} aria-hidden="true">
+        <div className="x4-card-in" key={s.k}>
+          <span className="x4-ico"><Icon k={s.icon} /></span>
+          <p>{s.d}</p><SvList li={s.li} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* X5 · pinboard: bold posters you can drag around (they keep their spot) */
+function X5Board({ S }) {
+  const [top, setTop] = useState([0, 1, 2]);
+  const drag = useRef(null);
+  const down = (i) => (e) => {
+    if (e.target.closest('a')) return;
+    const el = e.currentTarget; el.setPointerCapture(e.pointerId);
+    const ox = parseFloat(el.style.getPropertyValue('--dx')) || 0, oy = parseFloat(el.style.getPropertyValue('--dy')) || 0;
+    drag.current = { el, sx: e.clientX, sy: e.clientY, ox, oy };
+    el.classList.add('is-drag'); setTop((t) => [...t.filter((x) => x !== i), i]);
+  };
+  const move = (e) => { const d = drag.current; if (!d) return; d.el.style.setProperty('--dx', d.ox + e.clientX - d.sx + 'px'); d.el.style.setProperty('--dy', d.oy + e.clientY - d.sy + 'px'); };
+  const up = () => { const d = drag.current; if (!d) return; d.el.classList.remove('is-drag'); drag.current = null; };
+  return (
+    <div className="x5">
+      <span className="x5-hint hx-mono">↔ {tx('drag the posters', 'sleep de posters')}</span>
+      {S.map((s, i) => (
+        <div key={s.k} className={'x5-poster x5--' + SV_TONES[i] + ' x5-poster--' + i} style={{ zIndex: top.indexOf(i) + 1 }}
+          onPointerDown={down(i)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <span className="x5-tape" />
+          <span className="x5-n hx-mono">{'N°0' + (i + 1)}</span>
+          <h3>{s.t}</h3>
+          <span className="x5-ico"><Icon k={s.icon} /></span>
+          <p>{s.d}</p>
+          <ul className="x5-tags">{s.li.map((l) => <li key={l}>{l}</li>)}</ul>
+          <a className="x5-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function AiServices() {
+  const [v, setV] = useState(0);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('svc')); if (q >= 1 && q <= 5) setV(q); }, []);
   const [ref, inV] = useIn(0.15);
   const S = SERVICES();
   return (
-    <section id="ai-services" className={'hx-sheet hx-light hx-svc' + (inV ? ' in' : '')} ref={ref}>
+    <section id="ai-services" className={'hx-sheet hx-light hx-svc' + (v ? ' hx-svc--x' + v : '') + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
         <SvHead />
-        <div className="sv1">
+        {v === 1 && <X1Stack S={S} />}
+        {v === 2 && <X2Panels S={S} />}
+        {v === 3 && <X3Fan S={S} />}
+        {v === 4 && <X4Type S={S} />}
+        {v === 5 && <X5Board S={S} />}
+        {v === 0 && <div className="sv1">
           {S.map((s, i) => (
             <a key={s.k} className="sv1-card sv-rise hx-spot" href={lp(s.href)} onPointerMove={spot} style={{ '--i': i }}>
               <span className="sv-ico"><Icon k={s.icon} /></span>
               <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} /><SvMore>{s.more}</SvMore>
             </a>
           ))}
-        </div>
+        </div>}
       </div>
     </section>
   );
@@ -1135,6 +1302,120 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .sv1-card p { color: var(--hx-muted); }
 .hx-svc.in .sv1-card:hover { transform: translateY(-6px); box-shadow: 0 34px 70px -34px rgba(42,23,8,.45), 0 0 0 1px rgba(255,95,54,.35); }
 @media (max-width: 960px) { .sv1 { grid-template-columns: 1fr; } }
+/* ===== Our services · creative layouts X1-X5 (?svc=1..5) ===== */
+.hx-svc--x1 .hx-head, .hx-svc--x2 .hx-head, .hx-svc--x3 .hx-head, .hx-svc--x4 .hx-head, .hx-svc--x5 .hx-head { margin-bottom: clamp(36px, 5vw, 64px); }
+.hx-svc [class^="x"] h3 { margin: 0; letter-spacing: -.035em; font-weight: 500; line-height: 1.02; color: inherit; }
+/* tones */
+.x1-card--cream, .x2-p--cream, .x3--cream, .x5--cream { background: #fff; color: var(--hx-ink); }
+.x1-card--coral, .x2-p--coral, .x3--coral, .x5--coral { background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; }
+.x1-card--night, .x2-p--night, .x3--night, .x5--night { background: radial-gradient(90% 80% at 85% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); color: #fcf7eb; }
+.x1-card--coral .sv-li li::before, .x2-p--coral .sv-li li::before, .x3--coral .sv-li li::before { color: #fcf7eb; }
+/* X1 · stack */
+.x1 { position: relative; display: grid; gap: 4vh; padding-bottom: 4vh; }
+.x1-card { position: sticky; top: calc(96px + var(--i) * 26px); min-height: min(68vh, 600px); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 4vw, 60px); padding: clamp(30px, 4vw, 60px); border-radius: 34px; box-shadow: 0 -20px 60px -30px rgba(42,23,8,.35), 0 0 0 1px rgba(42,23,8,.06); transform-origin: 50% 0; transform: scale(calc(1 - var(--p, 0) * .06)); filter: brightness(calc(1 - var(--p, 0) * .28)); will-change: transform; }
+.x1-copy { display: flex; flex-direction: column; gap: 18px; align-self: center; }
+.x1-n { font-size: 12px; letter-spacing: .14em; opacity: .7; }
+.x1-card h3 { font-size: clamp(36px, 4.6vw, 72px); }
+.x1-card p { margin: 0; font-size: 17px; line-height: 1.55; max-width: 30em; opacity: .82; }
+.x1-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; padding: 14px 22px; border-radius: 999px; font-weight: 500; font-size: 15px; background: var(--hx-ink); color: #fcf7eb; transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+.x1-card--coral .x1-btn, .x1-card--night .x1-btn { background: #fcf7eb; color: var(--hx-ink); }
+.x1-card:hover .x1-btn { transform: translateX(6px); }
+.x1-art { position: relative; display: grid; place-items: center; min-height: 280px; }
+.x1-big { position: absolute; right: -2%; bottom: -8%; font-size: clamp(160px, 22vw, 340px); font-weight: 500; letter-spacing: -.08em; line-height: .8; opacity: .08; }
+.x1-ring { position: absolute; width: min(330px, 80%); aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .3; animation: x1Spin 26s linear infinite; }
+.x1-ring--2 { width: min(220px, 56%); border-style: solid; opacity: .16; animation-direction: reverse; animation-duration: 18s; }
+.x1-ico { position: relative; display: grid; place-items: center; width: 116px; height: 116px; border-radius: 34px; background: var(--intigris-coral); color: #fcf7eb; box-shadow: 0 30px 60px -20px rgba(255,95,54,.7); animation: x1Float 5s ease-in-out infinite; }
+.x1-card--coral .x1-ico { background: #fcf7eb; color: var(--intigris-coral); box-shadow: 0 30px 60px -20px rgba(64,35,1,.5); }
+.x1-ico svg { width: 52px; height: 52px; }
+@keyframes x1Spin { to { transform: rotate(360deg); } }
+@keyframes x1Float { 0%, 100% { transform: translateY(-8px) rotate(-4deg); } 50% { transform: translateY(8px) rotate(4deg); } }
+/* X2 · expanding panels */
+.x2 { display: flex; gap: 12px; height: clamp(460px, 62vh, 580px); }
+.x2-p { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 30px; padding: 28px; cursor: pointer; border: 1px solid rgba(42,23,8,.08); transition: flex-grow .75s cubic-bezier(.22,.61,.36,1), box-shadow .4s ease; }
+.x2-p.on { flex-grow: 3.4; cursor: default; box-shadow: 0 40px 80px -40px rgba(42,23,8,.5); }
+.x2-n { position: absolute; top: 28px; left: 28px; font-size: 12px; letter-spacing: .14em; opacity: .7; }
+.x2-ico { position: absolute; top: 22px; right: 22px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: rgba(255,95,54,.14); color: var(--intigris-coral); transition: transform .6s cubic-bezier(.22,.61,.36,1); }
+.x2-p--coral .x2-ico { background: rgba(252,247,235,.2); color: #fcf7eb; } .x2-p--night .x2-ico { background: rgba(255,95,54,.2); }
+.x2-ico svg { width: 26px; height: 26px; }
+.x2-p.on .x2-ico { transform: rotate(-12deg) scale(1.1); }
+.x2-vt { position: absolute; left: 24px; bottom: 28px; writing-mode: vertical-rl; transform: rotate(180deg); font-size: clamp(22px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; white-space: nowrap; max-height: calc(100% - 120px); overflow: hidden; text-overflow: ellipsis; transition: opacity .35s ease; }
+.x2-p.on .x2-vt { opacity: 0; }
+.x2-body { position: absolute; left: 32px; right: 32px; bottom: 32px; display: flex; flex-direction: column; gap: 16px; max-width: 520px; opacity: 0; transform: translateY(18px); transition: opacity .3s ease, transform .5s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
+.x2-p.on .x2-body { opacity: 1; transform: none; transition-delay: .32s; pointer-events: auto; }
+.x2-body h3 { font-size: clamp(30px, 3.2vw, 50px); }
+.x2-body p { margin: 0; font-size: 16px; line-height: 1.55; opacity: .85; }
+.x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; }
+.x2-p--coral .x2-btn, .x2-p--night .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
+/* X3 · card fan */
+.x3 { position: relative; height: clamp(500px, 64vh, 580px); display: flex; justify-content: center; align-items: center; perspective: 1400px; }
+.x3-slot { position: absolute; width: min(360px, 30vw); height: 470px; --rx: 0deg; --ry: 0deg; transition: transform .7s cubic-bezier(.22,.61,.36,1), z-index 0s .2s; }
+.x3-slot--0 { transform: translateX(-78%) translateY(26px) rotate(-11deg); z-index: 1; }
+.x3-slot--1 { transform: translateY(-6px) rotate(1deg); z-index: 2; }
+.x3-slot--2 { transform: translateX(78%) translateY(26px) rotate(10deg); z-index: 1; }
+.x3:hover .x3-slot--0 { transform: translateX(-104%) translateY(30px) rotate(-14deg); }
+.x3:hover .x3-slot--2 { transform: translateX(104%) translateY(30px) rotate(13deg); }
+.x3-slot:hover, .x3-slot.is-flip { z-index: 5; transition: transform .6s cubic-bezier(.22,.61,.36,1), z-index 0s; }
+.x3 .x3-slot--0:hover, .x3 .x3-slot--0.is-flip { transform: translateX(-100%) translateY(-24px) rotate(-3deg); }
+.x3 .x3-slot--1:hover, .x3 .x3-slot--1.is-flip { transform: translateY(-34px) rotate(0deg); }
+.x3 .x3-slot--2:hover, .x3 .x3-slot--2.is-flip { transform: translateX(100%) translateY(-24px) rotate(3deg); }
+.x3-card { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .8s cubic-bezier(.22,.61,.36,1); cursor: pointer; }
+.x3-slot:hover .x3-card { transition: transform .15s linear; }
+.is-flip .x3-card { transform: rotateY(180deg); transition: transform .8s cubic-bezier(.22,.61,.36,1); }
+.x3-face { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; padding: 30px; border-radius: 28px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 40px 70px -34px rgba(42,23,8,.55), 0 0 0 1px rgba(42,23,8,.07); }
+.x3-back { transform: rotateY(180deg); }
+.x3-n { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+.x3-ico { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; margin: 18px 0 6px; background: rgba(255,95,54,.14); color: var(--intigris-coral); }
+.x3--coral .x3-ico { background: rgba(252,247,235,.2); color: #fcf7eb; }
+.x3-ico svg { width: 32px; height: 32px; }
+.x3-face h3 { font-size: clamp(26px, 2.3vw, 34px); }
+.x3-face p { margin: 0; font-size: 15px; line-height: 1.55; opacity: .82; }
+.x3-hint { margin-top: auto; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
+.x3-back .sv-li { margin-top: 8px; font-size: 15px; gap: 10px; }
+.x3-btn { margin-top: auto; align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 14.5px; }
+.x3--coral .x3-btn, .x3--night .x3-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
+/* X4 · giant type + cursor card */
+.x4 { position: relative; border-top: 1px solid rgba(42,23,8,.14); }
+.x4-row { position: relative; display: grid; grid-template-columns: 70px 1fr 70px; align-items: center; gap: 20px; padding: clamp(18px, 2.4vw, 30px) 8px; border-bottom: 1px solid rgba(42,23,8,.14); overflow: hidden; }
+.x4-n { font-size: 13px; color: var(--hx-coral); }
+.x4-t { position: relative; font-size: clamp(40px, 4.9vw, 78px); font-weight: 500; letter-spacing: -.05em; line-height: 1; color: transparent; -webkit-text-stroke: 1.5px rgba(42,23,8,.55); transition: transform .6s cubic-bezier(.22,.61,.36,1), -webkit-text-stroke-color .4s ease; }
+.x4-t::after { content: attr(data-t); position: absolute; inset: 0; color: var(--intigris-coral); -webkit-text-stroke: 0; clip-path: inset(0 100% 0 0); transition: clip-path .7s cubic-bezier(.22,.61,.36,1); }
+.x4-row.on .x4-t { transform: translateX(18px); -webkit-text-stroke-color: transparent; }
+.x4-row.on .x4-t::after { clip-path: inset(0 0 0 0); }
+.x4.is-h .x4-row:not(.on) .x4-t { -webkit-text-stroke-color: rgba(42,23,8,.2); }
+.x4-go { justify-self: end; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; border: 1.5px solid rgba(42,23,8,.2); font-size: 20px; transition: background .3s ease, border-color .3s ease, transform .4s cubic-bezier(.22,.61,.36,1); }
+.x4-row.on .x4-go { background: var(--hx-ink); border-color: var(--hx-ink); color: #fcf7eb; transform: rotate(-45deg); }
+.x4-mob { display: none; }
+.x4-card { position: absolute; left: 0; top: 0; z-index: 3; width: 330px; padding: 24px; border-radius: 24px; background: var(--hx-night); color: #fcf7eb; box-shadow: 0 40px 80px -30px rgba(14,8,4,.6); pointer-events: none; opacity: 0; scale: .85; transition: opacity .25s ease, scale .35s cubic-bezier(.34,1.56,.64,1); }
+.x4.is-h .x4-card { opacity: 1; scale: 1; }
+.x4-card-in { display: grid; gap: 12px; animation: x4In .4s cubic-bezier(.22,.61,.36,1); }
+.x4-card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgba(252,247,235,.82); }
+.x4-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--intigris-coral); color: #fcf7eb; }
+.x4-ico svg { width: 24px; height: 24px; }
+@keyframes x4In { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+/* X5 · pinboard */
+.x5 { position: relative; height: clamp(560px, 72vh, 660px); border-radius: 34px; background-color: #f1e8d8; background-image: radial-gradient(rgba(42,23,8,.18) 1.2px, transparent 1.3px); background-size: 22px 22px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(42,23,8,.08); }
+.x5-hint { position: absolute; left: 24px; top: 20px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: rgba(42,23,8,.5); }
+.x5-poster { position: absolute; top: 12%; width: min(330px, 27vw); display: flex; flex-direction: column; gap: 12px; padding: 30px 28px 26px; border-radius: 10px; cursor: grab; touch-action: none; user-select: none; box-shadow: 0 30px 50px -26px rgba(42,23,8,.55), 0 2px 0 rgba(42,23,8,.08); transform: translate(var(--dx, 0px), var(--dy, 0px)) rotate(var(--r)); transition: box-shadow .3s ease, scale .3s ease; }
+.x5-poster--0 { left: 6%; --r: -6deg; } .x5-poster--1 { left: 36%; top: 18%; --r: 3deg; } .x5-poster--2 { left: 65%; top: 9%; --r: -2.5deg; }
+.x5-poster:hover { scale: 1.02; } .x5-poster.is-drag { cursor: grabbing; scale: 1.05; box-shadow: 0 50px 70px -30px rgba(42,23,8,.6); }
+.x5-tape { position: absolute; top: -12px; left: 50%; width: 92px; height: 26px; transform: translateX(-50%) rotate(-3deg); background: rgba(252,247,235,.65); box-shadow: 0 1px 3px rgba(42,23,8,.15); backdrop-filter: blur(2px); }
+.x5-n { font-size: 12px; letter-spacing: .1em; opacity: .7; }
+.x5-poster h3 { font-size: clamp(22px, 1.75vw, 30px); padding-right: 34px; line-height: .95; letter-spacing: -.045em; text-transform: uppercase; }
+.x5-ico { position: absolute; right: 20px; top: 22px; opacity: .9; } .x5-ico svg { width: 30px; height: 30px; }
+.x5--cream .x5-ico { color: var(--intigris-coral); }
+.x5-poster p { margin: 0; font-size: 14px; line-height: 1.5; opacity: .85; }
+.x5-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.x5-tags li { padding: 4px 10px; border-radius: 999px; font-size: 12px; border: 1px solid currentColor; opacity: .8; }
+.x5-btn { margin-top: 6px; align-self: flex-start; display: inline-flex; gap: 8px; align-items: center; font-weight: 500; font-size: 14.5px; border-bottom: 1.5px solid currentColor; padding-bottom: 2px; }
+@media (max-width: 960px) {
+  .x1-card { grid-template-columns: 1fr; } .x1-art { display: none; }
+  .x2 { flex-direction: column; height: auto; } .x2-p { min-height: 90px; } .x2-p.on { min-height: 440px; } .x2-vt { writing-mode: horizontal-tb; transform: none; left: 28px; bottom: auto; top: 48px; font-size: 24px; }
+  .x3 { height: auto; flex-direction: column; gap: 18px; } .x3-slot { position: relative; width: 100%; height: 420px; transform: none !important; }
+  .x4-t { white-space: normal; } .x4-card { display: none; } .x4-mob { display: block; grid-column: 2 / -1; font-size: 14.5px; color: var(--hx-muted); }
+  .x5 { height: auto; display: grid; gap: 30px; padding: 60px 20px; } .x5-poster { position: relative; left: auto !important; top: auto !important; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .x1-ring, .x1-ico { animation: none; } }
+
 @media (prefers-reduced-motion: reduce) { .sv-rise { opacity: 1 !important; transform: none !important; } }
 `;
 
