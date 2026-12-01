@@ -234,13 +234,9 @@ const AgentGlyph = () => (
     <path d="M10 15.2h4" /><path d="M3 11v3M21 11v3" />
   </svg>
 );
-/* Hero CTAs + trust checks (Bing 2026-12-01, taken from the Agentris concept site hero).
-   Round 1 (?hero=1|2|3) rejected: git history 7a1c082. Round 2 layout (Bing 2026-12-01):
-   switcher above the title, lede below it, the three checks below the lede; the agent console higher
-   on the right with the two buttons under it. Three styles to compare: ?hero=4 | 5 | 6. V7 (default, Bing 2026-12-01) = V4 with the switcher higher and
-   further above the title, the console top level with the switcher, and the V6 icons on one row.
-   V8 (Bing 2026-12-01) = V7 with a bit less room above the title, the buttons under the lede and the
-   three checks stacked under the console (buttons and checks swap places).
+/* Hero CTAs + trust checks (Bing 2026-12-01, taken from the Agentris concept site hero). Chosen layout V8:
+   switcher above the title, lede, the two buttons under the lede; the agent console on the right with the three
+   checks stacked under it. Earlier variations V1-V7: git history 7a1c082 / 3ac4b5b / db05aaa / 86ff2ce.
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
 const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops' };
 const HERO_CHECKS = () => [
@@ -248,7 +244,6 @@ const HERO_CHECKS = () => [
   { k: 'sys', t: tx('System-independent', 'Systeemonafhankelijk') },
   { k: 'lang', t: tx('Dutch or English', 'Nederlands of Engels') },
 ];
-const CheckIco = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l2.8 2.8 6.2-6.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const TrustIco = ({ k }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
     {k === 'loc' && <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>}
@@ -256,31 +251,25 @@ const TrustIco = ({ k }) => (
     {k === 'lang' && <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></>}
   </svg>
 );
-function HeroCtas({ cls = '', doScan = false }) {
+function HeroCtas() {
   return (
-    <div className={'hx-hero-ctas ' + cls}>
-      <a className="hx-btn hx-btn--glow" href={lp(AI_LINKS.scan)}>{doScan ? tx('Do the AI scan', 'Doe de AI-scan') : tx('Discover the AI scan', 'Ontdek de AI-scan')} <Arrow /></a>
+    <div className="hx-hero-ctas">
+      <a className="hx-btn hx-btn--glow" href={lp(AI_LINKS.scan)}>{tx('Do the AI scan', 'Doe de AI-scan')} <Arrow /></a>
       <a className="hx-btn hx-btn--ghost" href={lp(AI_LINKS.workshops)}>{tx('Discover our workshops', 'Ontdek onze workshops')}</a>
     </div>
   );
 }
-function HeroChecks({ icons = false, cls = '' }) {
+function HeroChecks() {
   return (
-    <ul className={'hx-checks ' + cls}>
-      {HERO_CHECKS().map((c) => <li key={c.k}><span className="hx-checks-ico">{icons ? <TrustIco k={c.k} /> : <CheckIco />}</span>{c.t}</li>)}
+    <ul className="hx-checks">
+      {HERO_CHECKS().map((c) => <li key={c.k}><span className="hx-checks-ico"><TrustIco k={c.k} /></span>{c.t}</li>)}
     </ul>
   );
-}
-function useHeroVariant() {
-  const [v, setV] = useState(8); /* V8 chosen by Bing 2026-12-01 */
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('hero')); if ([4, 5, 6, 7, 8].includes(q)) setV(q); }, []);
-  return v;
 }
 
 function AiHero({ mode, onMode, onCta }) {
   const ref = useRef(null);
   const [arrive] = useState(() => justSwitched());
-  const hv = useHeroVariant();
   const words = tx('Team|Processes|Workflows|Business', 'Team|Processen|Workflows|Business') /* Bing 2026-11-25: 'AI-ify your team, processes, workflows…'; 'Back office' dropped (too wide) */.split('|');
   useGsap(ref, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -292,7 +281,7 @@ function AiHero({ mode, onMode, onCta }) {
     gsap.to('.hx-hero-inner', { yPercent: -12, opacity: .35, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top top', end: 'bottom top', scrub: .5 } });
   });
   return (
-    <section className={'hx-hero' + (arrive ? ' is-arriving' : '')} data-look="c" data-hv={hv} ref={ref}>
+    <section className={'hx-hero' + (arrive ? ' is-arriving' : '')} data-look="c" ref={ref}>
       <NeuralCanvas />
       <div className="hx-grid-bg" aria-hidden="true" />
       {AGENT_SPOTS.map(([x, y, sc], i) => (
@@ -313,16 +302,12 @@ function AiHero({ mode, onMode, onCta }) {
           </h1>
           <p className="hx-hero-lede">{tx('From “we do something with Claude” to processes where AI agents save time every day. With a proven method, and a team that actually builds it.',
             'Van “we doen iets met Claude” naar processen waarin AI-agents elke dag tijd besparen. Met een bewezen methode, en een team dat het ook echt bouwt.')}</p>
-          {hv === 8
-            ? <HeroCtas doScan cls="hx-hero-ctas--v8" />
-            : <HeroChecks icons={hv === 6 || hv === 7} cls={'hx-checks--v' + hv} />}
+          <HeroCtas />
         </div>
         <div className="hx-hero-side">
           <AgentConsole />
           {/* stats cards and the two buttons removed (Bing 2026-11-25); new CTAs under the console (2026-12-01) */}
-          {hv === 8
-            ? <HeroChecks icons cls="hx-checks--v8" />
-            : <HeroCtas doScan={hv !== 5} cls={'hx-hero-ctas--side hx-hero-ctas--v' + hv} />}
+          <HeroChecks />
         </div>
       </div>
       <HxStyles />
@@ -1237,57 +1222,25 @@ const LOOK_CSS = `
 
 /* Same anchor as the Salesforce hero (Bing 2026-11-25: the selector must sit at the same height on both):
    headline starts at --hero-y0 from the top, same size as .display-stack, selector right below it. */
-.hx-hero[data-look="c"] { align-items: flex-start; padding-top: clamp(150px, 30vh, 330px); }
+.hx-hero[data-look="c"] { align-items: flex-start; }
 .hx-hero[data-look="c"] .hx-hero-inner { align-items: start; }
 .hx-hero[data-look="c"] .hx-hero-copy { gap: 0; }
 .hx-hero[data-look="c"] .hx-h1 { font-size: clamp(44px, 7.4vw, 116px); line-height: .98; letter-spacing: -0.028em; }
 .hx-hero[data-look="c"] .hx-mask { margin-bottom: -.08em; width: max-content; }
-.hx-hero[data-look="c"] .hx-mode { margin-top: clamp(28px, 4vh, 40px); }
 .hx-hero[data-look="c"] .hx-hero-lede { margin-top: 28px; }
-.hx-hero[data-look="c"] .hx-hero-ctas { margin-top: 22px; }
-/* hero round 2 (2026-12-01, ?hero=4|5|6): switcher above the title, checks under the lede, CTAs under the console */
-.hx-hero[data-look="c"] .hx-mode { margin-top: 0; margin-bottom: clamp(22px, 3vh, 32px); }
-.hx-hero[data-look="c"] .hx-hero-side { align-self: start; margin-top: clamp(56px, 8vh, 84px); }
+/* hero CTAs + checks, layout V8 (Bing 2026-12-01): switcher above the title, buttons under the lede,
+   checks stacked under the console; switcher height/spacing match the Salesforce hero in Hero.jsx */
+.hx-hero[data-look="c"] { padding-top: clamp(130px, 19vh, 210px); }
+.hx-hero[data-look="c"] .hx-mode { margin-top: 0; margin-bottom: clamp(38px, 6.5vh, 72px); }
+.hx-hero[data-look="c"] .hx-hero-side { align-self: start; margin-top: clamp(28px, 5vh, 52px); }
+.hx-hero[data-look="c"] .hx-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .hx-hero[data-look="c"] .hx-btn--ghost { color: var(--intigris-off-white); }
 .hx-hero[data-look="c"] .hx-btn--ghost:hover { background: rgba(252,247,235,.22); }
-.hx-hero[data-look="c"] .hx-hero-ctas--side { display: flex; flex-direction: column; gap: 10px; margin-top: 2px; position: relative; z-index: 2; }
-.hx-hero[data-look="c"] .hx-hero-ctas--side .hx-btn { width: 100%; justify-content: center; }
-.hx-checks { list-style: none; margin: 26px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; color: var(--intigris-off-white); }
+.hx-checks { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; position: relative; z-index: 2; color: var(--intigris-off-white); }
 .hx-checks li { display: inline-flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; }
-.hx-checks-ico { display: inline-grid; place-items: center; flex: none; }
+.hx-checks-ico { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
 .hx-checks-ico svg { width: 100%; height: 100%; }
-/* V4 clean: round ticks; off-white + glass buttons stacked */
-.hx-checks--v4 .hx-checks-ico { width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: var(--intigris-off-white); color: var(--intigris-coral-700); }
-/* V5 chips: glass pills; dark-brown primary + off-white secondary */
-.hx-checks--v5 { gap: 10px; }
-.hx-checks--v5 li { padding: 8px 15px 8px 10px; border-radius: 999px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-size: 14px; }
-.hx-checks--v5 .hx-checks-ico { width: 16px; height: 16px; color: var(--intigris-off-white); }
-.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow { background: var(--intigris-dark-brown); color: var(--intigris-off-white); box-shadow: 0 16px 34px -16px rgba(64,35,1,.8); }
-.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--glow:hover { background: #2a1300; }
-.hx-hero[data-look="c"] .hx-hero-ctas--v5 .hx-btn--ghost { background: var(--intigris-off-white); color: var(--intigris-dark-brown); border-color: transparent; }
-/* V7 = V4 + switcher higher with more room above the title (same values as the Salesforce hero in Hero.jsx),
-   console top level with the switcher, V6 icons on one row */
-.hx-hero[data-look="c"][data-hv="7"] { padding-top: clamp(130px, 19vh, 210px); }
-.hx-hero[data-look="c"][data-hv="7"] .hx-mode { margin-bottom: clamp(48px, 9vh, 100px); }
-.hx-hero[data-look="c"][data-hv="7"] .hx-hero-side { margin-top: 0; }
-.hx-checks--v7 { gap: 12px 28px; margin-top: 30px; }
-/* V8 = V7 with a bit less room above the title; buttons under the lede, checks stacked under the console */
-.hx-hero[data-look="c"][data-hv="8"] { padding-top: clamp(130px, 19vh, 210px); }
-.hx-hero[data-look="c"][data-hv="8"] .hx-mode { margin-bottom: clamp(38px, 6.5vh, 72px); }
-.hx-hero[data-look="c"][data-hv="8"] .hx-hero-side { margin-top: clamp(28px, 5vh, 52px); } /* Bing 2026-12-01: console + checks a little lower */
-.hx-hero[data-look="c"] .hx-hero-ctas--v8 { margin-top: 30px; }
-.hx-checks--v8 { flex-direction: column; gap: 12px; margin-top: 8px; position: relative; z-index: 2; }
-/* V6 attached: icon list; buttons as an action bar attached under the console */
-.hx-checks--v6 { flex-direction: column; gap: 12px; }
-.hx-checks--v6 .hx-checks-ico, .hx-checks--v7 .hx-checks-ico, .hx-checks--v8 .hx-checks-ico { width: 32px; height: 32px; padding: 7px; border-radius: 10px; background: rgba(252,247,235,.16); border: 1px solid rgba(252,247,235,.3); color: var(--intigris-off-white); }
-.hx-hero[data-look="c"][data-hv="6"] .hx-hero-side { gap: 0; }
-.hx-hero[data-look="c"][data-hv="6"] .hx-console { border-radius: 22px 22px 0 0; }
-.hx-hero[data-look="c"] .hx-hero-ctas--v6 { margin-top: 0; padding: 14px; gap: 8px; border-radius: 0 0 22px 22px; background: var(--intigris-dark-brown); box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
-.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn { height: 46px; }
-.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn--glow { background: var(--intigris-coral); color: #fff; }
-.hx-hero[data-look="c"] .hx-hero-ctas--v6 .hx-btn--ghost { background: transparent; border: 1px solid rgba(252,247,235,.3); }
 
-.hx-hero[data-look="c"] .hx-hero-side { align-self: center; }
 .hx-hero[data-look="c"] .hx-hero-inner { grid-template-columns: minmax(0, 1fr) min(340px, 28vw); }
 
 /* paper console + stats */
@@ -1334,6 +1287,14 @@ const LOOK_CSS = `
 @keyframes hxThumbIn { from { transform: translateX(100%); background: #00A1E0; } to { transform: translateX(0); } }
 @media (max-width: 899px) { .hx-agent { display: none; } }
 @media (prefers-reduced-motion: reduce) { .hx-agent, .hx-hero[data-look="c"] .hx-mode-thumb.arrive { animation: none !important; } }
+/* phones/tablets (fix 2026-12-01): LOOK_CSS comes after HX_CSS, so its desktop grid beat the one-column rule there */
+@media (max-width: 1100px) {
+  .hx-hero[data-look="c"] .hx-hero-inner { grid-template-columns: 1fr; }
+  .hx-hero[data-look="c"] .hx-hero-side { margin-top: 8px; width: 100%; max-width: 560px; }
+}
+@media (max-width: 560px) {
+  .hx-hero[data-look="c"] .hx-hero-ctas .hx-btn { flex: 1 1 100%; justify-content: center; }
+}
 `;
 
 const HX_CSS = `
