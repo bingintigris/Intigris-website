@@ -1194,8 +1194,9 @@ function SiteAIHome({ onCta, onMode }) {
       {/* Bing 2026-11-25: 'How we AI-ify' first (orange hero → light section), the AI gap second */}
       {/* 'How we AI-ify': progress path with the live scene in the active card (B1, chosen by Bing 2026-11-30) */}
       <AiServices />
-      <LadderPath />
+      {/* Bing 2026-12-01: the AI gap between 'Our services' and the Agentris ladder */}
       <AiGap />
+      <LadderPath />
       {/* Steps 1-4 (Learn, the AI-ify method, Build, Run & improve) moved to the AI-ify scan page (Bing 2026-12-01) */}
       <AiWhy />
       <div className="hx-sheet hx-light hx-faqwrap">
