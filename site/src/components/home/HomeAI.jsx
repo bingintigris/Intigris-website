@@ -340,7 +340,7 @@ function GapCards({ items }) {
       {/* Bing 2026-11-30: say what the three cards are about */}
       <div className="gv-head" style={{ '--i': 0 }}>
         <span className="hx-mono">{tx('WHERE IT GOES WRONG', 'WAAR HET MISGAAT')}</span>
-        <h3>{tx('Three common problems, and how we solve them.', 'Drie veelvoorkomende problemen, en hoe we ze oplossen.')}</h3>
+        <h3>{tx('Three Common Problems', 'Drie veelvoorkomende problemen')}</h3>
       </div>
       <div className="gv3">
         {items.map((it, i) => (
@@ -360,9 +360,9 @@ function AiGap() {
     'Iedereen gebruikt AI. Weinigen halen er echt waarde uit. De meeste teams proberen Claude of ChatGPT op eigen houtje: zonder plan, zonder afspraken en los van hoe het werk echt loopt.');
   const hot = new Set(tx('Few|get|real|value|from|it.', 'Weinigen|halen|er|echt|waarde|uit.').split('|'));
   const items = [
-    { n: '01', v: 0, t: tx('No structure', 'Geen structuur'), d: tx('Everyone uses their own tool, their own prompts and their own rules. The result depends on who is at the keyboard.', 'Iedereen gebruikt een eigen tool, eigen prompts en eigen regels. Het resultaat hangt af van wie er achter het toetsenbord zit.') },
-    { n: '02', v: 2, t: tx('Tools, not processes', 'Tools, geen processen'), d: tx('A chatbot next to your systems saves minutes. AI built into the way your work flows is where the real time comes back.', 'Een chatbot naast je systemen bespaart minuten. AI die in je werkprocessen zit, is waar de echte tijd terugkomt.') },
-    { n: '03', v: 1, t: tx('A legal duty', 'Een wettelijke plicht'), d: tx('Under the EU AI Act (Art. 4), organisations take measures to support their staff’s AI literacy. That includes business use of ChatGPT. Supervision started on 2 August 2026.', 'Onder de EU AI Act (art. 4) nemen organisaties maatregelen om de AI-geletterdheid van hun medewerkers te ondersteunen. Dat geldt ook voor zakelijk gebruik van ChatGPT. Het toezicht loopt sinds 2 augustus 2026.') },
+    { n: '01', v: 0, t: tx('You Have No Structure', 'Je hebt geen structuur'), d: tx('Everyone uses their own tool, their own prompts and their own rules. The result depends on who is at the keyboard.', 'Iedereen gebruikt een eigen tool, eigen prompts en eigen regels. Het resultaat hangt af van wie er achter het toetsenbord zit.') },
+    { n: '02', v: 2, t: tx('You Use Tools, Not Processes', 'Je gebruikt tools, geen processen'), d: tx('A chatbot next to your systems saves minutes. AI built into the way your work flows is where the real time comes back.', 'Een chatbot naast je systemen bespaart minuten. AI die in je werkprocessen zit, is waar de echte tijd terugkomt.') },
+    { n: '03', v: 1, t: tx('Unaware of Legal Duty', 'Onbewust van je wettelijke plicht'), d: tx('Under the EU AI Act (Art. 4), organisations take measures to support their staff’s AI literacy. That includes business use of ChatGPT. Supervision started on 2 August 2026.', 'Onder de EU AI Act (art. 4) nemen organisaties maatregelen om de AI-geletterdheid van hun medewerkers te ondersteunen. Dat geldt ook voor zakelijk gebruik van ChatGPT. Het toezicht loopt sinds 2 augustus 2026.') },
   ];
   useGsap(ref, ({ gsap }) => {
     gsap.fromTo('.hx-gap-text .w', { opacity: .14 }, { opacity: 1, stagger: .1, ease: 'none', scrollTrigger: { trigger: '.hx-gap-text', start: 'top 78%', end: 'bottom 45%', scrub: true } });
