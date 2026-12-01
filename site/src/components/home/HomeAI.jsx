@@ -374,7 +374,6 @@ function AiGap() {
         <span className="hx-eyebrow"><i />{tx('THE AI GAP', 'DE AI-KLOOF')}</span>
         <p className="hx-gap-text">{statement.split(' ').map((w, i) => <span key={i} className={'w' + (hot.has(w) ? ' hot' : '')}>{w} </span>)}</p>
         <GapCards items={items} />
-        <p className="hx-gap-out">{tx('We take you from “we do something with AI” to processes where AI saves time every single day.', 'Wij brengen je van “we doen iets met AI” naar processen waarin AI elke dag tijd bespaart.')}</p>
       </div>
     </section>
   );
@@ -1370,7 +1369,6 @@ const HX_CSS = `
 .hx-num { color: var(--hx-coral); }
 .hx-gap-card h3, .hx-why-item h3 { margin: 18px 0 10px; font-size: 24px; font-weight: 500; letter-spacing: -.025em; color: #fcf7eb; }
 .hx-gap-card p, .hx-why-item p { margin: 0; font-size: 15.5px; line-height: 1.6; color: rgba(252,247,235,.66); }
-.hx-gap-out { margin: clamp(40px, 5vw, 64px) 0 0; font-size: clamp(20px, 1.8vw, 26px); letter-spacing: -.015em; color: rgba(252,247,235,.88); max-width: 34em; }
 
 /* ===================== 2 · LADDER ===================== */
 .hx-ladder { padding: 0; }
