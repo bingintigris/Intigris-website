@@ -386,7 +386,7 @@ function AiGap() {
 const RUNGS = () => [
   { k: 'learn', n: '01', t: tx('Learn', 'Leren'), sub: tx('Workshops', 'Workshops'), href: 'ai-workshops',
     d: tx('Your team understands what AI can and can’t do, works with it safely and meets the AI literacy duty.', 'Je team snapt wat AI wel en niet kan, werkt er veilig mee en voldoet aan de AI-geletterdheidsplicht.'),
-    li: [tx('Basic, Advanced or a custom programme', 'Basis, Advanced of een traject op maat'), tx('On site or online, Dutch or English', 'Op locatie of online, Nederlands of Engels'), tx('AI literacy record for your files', 'AI-geletterdheidsdossier voor je eigen administratie')] },
+    li: [tx('Basic, Advanced, or Custom Program', 'Basis, Advanced of maatwerk'), tx('On site or online, Dutch or English', 'Op locatie of online, Nederlands of Engels'), tx('AI literacy record for your files', 'AI-geletterdheidsdossier voor je eigen administratie')] },
   { k: 'scan', n: '02', t: tx('Scan', 'Scannen'), sub: tx('The AI-ify scan', 'De AI-ify-scan'), href: 'ai-method',
     d: tx('We measure where the time goes and which steps an agent can take over, with a business case per use case.', 'We meten waar de tijd zit en welke stappen een agent kan overnemen, met een business case per use case.'),
     li: [tx('Interviews and time measurement', 'Interviews en tijdsmeting'), tx('Opportunity map, scored per step', 'Kansenkaart, gescoord per stap'), tx('Top 3 use cases and a 90-day roadmap', 'Top-3 use cases en een roadmap voor 90 dagen')] },
