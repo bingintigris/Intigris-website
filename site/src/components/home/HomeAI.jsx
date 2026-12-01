@@ -1158,9 +1158,136 @@ function X5Board({ S }) {
   );
 }
 
+/* ---- Scroll story (Bing 2026-12-01): Workshops → AI-ify scan → Implementation, each with an animation
+   on top that plays while you scroll; then the three ease into equal cards side by side (like 'Onze diensten'
+   on the Agentris concept site) and the section settles for good (same settle-once logic as the ladder).
+   Three ways to move between cards: ?svs=1 expanding panels · 2 stack · 3 spotlight carousel (temporary). ---- */
+const SVS_TONES = ['cream', 'coral', 'night'];
+function SvsVis({ k }) {
+  if (k === 'ws') return (
+    <div className="svs-vis svs-vis--ws" aria-hidden="true">
+      <div className="svs-people">{[0, 1, 2, 3, 4, 5].map((i) => <i key={i} style={{ '--k': i }}><b /></i>)}</div>
+      <div className="svs-bar"><b /></div>
+      <div className="svs-mods hx-mono">{[tx('basics', 'basis'), tx('prompting', 'prompten'), tx('automation', 'automatisering')].map((m, i) => <span key={m} style={{ '--k': i }}>{m}</span>)}</div>
+      <span className="svs-stamp hx-mono">✓ {tx('AI literate', 'AI-geletterd')}</span>
+    </div>
+  );
+  if (k === 'scan') return (
+    <div className="svs-vis svs-vis--scan" aria-hidden="true">
+      <div className="svs-pills">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ '--k': i }}><b />{i + 1}</i>)}</div>
+      <span className="svs-sweep" />
+      <div className="svs-pl hx-mono"><b>{tx('scan', 'scan')}</b><b>{tx('upgrade', 'upgrade')}</b></div>
+    </div>
+  );
+  return (
+    <div className="svs-vis svs-vis--impl" aria-hidden="true">
+      <div className="svs-flow">
+        <span className="svs-wire"><b /></span>
+        {[tx('input', 'input'), 'agent', 'CRM', tx('done', 'klaar')].map((l, i) => <span key={l} className="svs-node" style={{ '--at': i / 3, left: (i / 3) * 100 + '%' }}><i />{l}</span>)}
+      </div>
+      <div className="svs-count"><b className="svs-num">120</b><small className="hx-mono">{tx('hours saved / month · illustrative', 'uur bespaard / maand · illustratief')}</small></div>
+    </div>
+  );
+}
+
+function SvScroll({ v }) {
+  const S = SERVICES();
+  const ref = useRef(null);
+  const [armed, setArmed] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [act, setAct] = useState(0);
+  useGsap(ref, ({ gsap, ScrollTrigger }) => {
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 900px)', () => {
+      setArmed(true);
+      const root = ref.current;
+      const cards = [...root.querySelectorAll('.svs-card')];
+      const num = root.querySelector('.svs-num');
+      const SEG = .28, IN = .07, cl = (x) => Math.min(1, Math.max(0, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+      const update = (P) => {
+        const m = sm((P - .84) / .11);
+        const ac = sm((P - (SEG - IN)) / IN) + sm((P - (2 * SEG - IN)) / IN); /* 0 → 2, eases between cards */
+        const pitch = cards[1].offsetLeft - cards[0].offsetLeft, vh = window.innerHeight;
+        cards.forEach((c, i) => {
+          const t = cl((P - i * SEG) / (SEG - IN));
+          c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--m', m.toFixed(3));
+          const rel = Math.min(1, Math.abs(i - ac));
+          if (v === 1) {
+            const w = 1 - rel; c.style.setProperty('--w', w.toFixed(3));
+            c.style.flexGrow = (1 + 2.6 * w * (1 - m)).toFixed(3);
+          } else if (v === 2) {
+            const e = (j) => (j === 0 ? 1 : sm((P - (j * SEG - IN)) / IN));
+            let d = 0; for (let j = i + 1; j < cards.length; j++) d += e(j);
+            const k = 1 - m;
+            c.style.transform = `translate3d(${(1 - i) * pitch * k}px, ${(1 - e(i)) * vh * 1.1 - d * 18 * k}px, 0) scale(${1 - d * .05 * k})`;
+            c.style.filter = `brightness(${1 - d * .22 * k})`;
+          } else {
+            const k = 1 - m;
+            c.style.transform = `translate3d(${(1 - ac) * pitch * k}px, 0, 0) scale(${1 + (.04 - .18 * rel) * k})`;
+            c.style.opacity = (1 - .5 * rel * k).toFixed(3);
+          }
+          if (i === 2 && num) num.textContent = Math.round(t * 120);
+        });
+        const a = m > .5 ? -1 : Math.round(ac);
+        setAct((x) => (x === a ? x : a));
+      };
+      let done = false, st;
+      const settle = () => {
+        if (done) return; done = true;
+        const bottomBefore = root.getBoundingClientRect().bottom;
+        st && st.kill(); update(1);
+        flushSync(() => setSettled(true));
+        scrollShift(window.scrollY + (root.getBoundingClientRect().bottom - bottomBefore));
+        let lastH = root.offsetHeight; const t0 = performance.now();
+        const follow = () => {
+          const dh = root.offsetHeight - lastH;
+          if (dh) { scrollShift(window.scrollY + dh); lastH += dh; }
+          if (performance.now() - t0 < 1200) requestAnimationFrame(follow); else ScrollTrigger.refresh();
+        };
+        requestAnimationFrame(follow);
+      };
+      update(0);
+      st = ScrollTrigger.create({ trigger: root.querySelector('.svs-track'), start: 'top top', end: 'bottom bottom',
+        onUpdate: (s) => update(s.progress), onLeave: () => requestAnimationFrame(settle) });
+      requestAnimationFrame(() => { if (st && st.progress >= 1) settle(); });
+      return () => { setArmed(false); cards.forEach((c) => { c.style.cssText = c.style.cssText.replace(/(transform|filter|opacity|flex-grow)[^;]*;?/g, ''); }); };
+    });
+  });
+  return (
+    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs hx-svs--' + v + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
+      <div className="svs-track">
+        <div className="svs-sticky">
+          <div className="container-wide">
+            <SvHead />
+            <div className={'svs-stage svs-stage--' + v}>
+              {S.map((s, i) => (
+                <div key={s.k} className={'svs-card svs--' + (v === 3 ? (act === i ? 'night' : 'cream') : SVS_TONES[i]) + (act === i ? ' cur' : '')} style={{ zIndex: i + 1 }}>
+                  {v === 1 && <span className="svs-vt">{s.t}</span>}
+                  <div className="svs-in">
+                    <SvsVis k={s.k} />
+                    <span className="svs-n hx-mono">{'0' + (i + 1)} / 03</span>
+                    <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                    <a className="svs-more" href={lp(s.href)}>{s.more} <Arrow /></a>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="svs-dots" aria-hidden="true">{S.map((s, i) => <i key={s.k} className={act === i || (act === -1) ? 'on' : ''} />)}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function AiServices() {
   const [v, setV] = useState(0);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('svc')); if (q >= 1 && q <= 5) setV(q); }, []);
+  const [sv, setSv] = useState(0);
+  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 3) setSv(r); }, []);
+  if (sv) return <SvScroll v={sv} />;
+  return <AiServicesCards v={v} />;
+}
+function AiServicesCards({ v }) {
   const [ref, inV] = useIn(0.15);
   const S = SERVICES();
   return (
@@ -1416,6 +1543,78 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
   .x5 { height: auto; display: grid; gap: 30px; padding: 60px 20px; } .x5-poster { position: relative; left: auto !important; top: auto !important; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .x1-ring, .x1-ico { animation: none; } }
+/* ===== Our services · scroll story (?svs=1..3) ===== */
+.svs-card { --t: 1; --m: 1; --w: 1; position: relative; }
+.hx-svs .hx-head { margin-bottom: clamp(22px, 3.4vh, 44px); }
+.hx-svs.armed:not(.is-settled) .svs-track { height: 430vh; }
+.hx-svs.armed:not(.is-settled) .svs-sticky { position: sticky; top: 0; height: 100vh; overflow: clip; display: flex; flex-direction: column; justify-content: center; padding-top: 70px; }
+.hx-svs.armed:not(.is-settled) { padding-top: clamp(40px, 6vw, 80px); }
+.svs-stage { position: relative; }
+.svs-stage--2, .svs-stage--3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.svs-stage--1 { display: flex; gap: 14px; height: clamp(480px, 58vh, 540px); }
+.svs-stage--1 .svs-card { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.svs-card { border-radius: 28px; padding: 26px; will-change: transform; transition: background .5s ease, color .5s ease, box-shadow .5s ease; box-shadow: 0 30px 60px -36px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); }
+.svs--cream { background: #fff; color: var(--hx-ink); }
+.svs--coral { background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; }
+.svs--night { background: radial-gradient(90% 80% at 85% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); color: #fcf7eb; }
+.svs-in { display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.svs-stage--1 .svs-in { width: max(100%, 330px); opacity: max(var(--w), var(--m)); transition: opacity .2s linear; }
+.svs-vt { position: absolute; left: 22px; bottom: 26px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: clamp(22px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; opacity: calc(1 - max(var(--w), var(--m))); pointer-events: none; }
+.svs-n { font-size: 11.5px; letter-spacing: .14em; opacity: .7; }
+.svs-card h3 { margin: 0; font-size: clamp(22px, 1.9vw, 28px); font-weight: 500; letter-spacing: -.03em; line-height: 1.08; color: inherit; }
+.svs-card p { margin: 0; font-size: 14.5px; line-height: 1.5; opacity: .82; }
+.svs-card .sv-li { font-size: 13.5px; gap: 6px; }
+.svs--coral .sv-li li::before { color: #fcf7eb; }
+.svs-more { margin-top: auto; display: inline-flex; gap: 8px; align-items: center; font-weight: 500; font-size: 14.5px; color: var(--hx-coral) !important; }
+.svs--coral .svs-more { color: #fcf7eb !important; }
+.svs-dots { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
+.svs-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(42,23,8,.18); transition: width .4s ease, background .4s ease; }
+.svs-dots i.on { width: 26px; background: var(--hx-coral); }
+.hx-svs.is-settled .svs-dots, .hx-svs:not(.armed) .svs-dots { display: none; }
+.hx-svs.is-settled .svs-card { transform: none !important; filter: none !important; opacity: 1 !important; }
+.hx-svs.is-settled .svs-stage--1 .svs-card { flex-grow: 1 !important; }
+.svs-stage--3 .svs-card.cur { box-shadow: 0 50px 90px -40px rgba(14,8,4,.7), 0 0 0 1px rgba(255,95,54,.45); }
+/* scrubbed visuals (driven by --t, 0 → 1) */
+.svs-vis { position: relative; height: 118px; border-radius: 18px; margin-bottom: 6px; overflow: hidden; background: rgba(42,23,8,.045); box-shadow: inset 0 0 0 1px rgba(42,23,8,.07); }
+.svs--coral .svs-vis { background: rgba(255,255,255,.14); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.svs--night .svs-vis { background: rgba(252,247,235,.05); box-shadow: inset 0 0 0 1px rgba(252,247,235,.1); }
+.svs-people { position: absolute; left: 18px; right: 18px; top: 18px; display: flex; justify-content: space-between; }
+.svs-people i { --on: clamp(0, (var(--t) * 7 - var(--k) - .4) * 2, 1); position: relative; width: 30px; height: 30px; border-radius: 50%; background: currentColor; opacity: calc(.18 + var(--on) * .82); transform: translateY(calc((1 - var(--on)) * 6px)) scale(calc(.85 + var(--on) * .15)); }
+.svs--cream .svs-people i { background: var(--intigris-coral); }
+.svs-people i b { position: absolute; left: 50%; top: 22%; width: 34%; height: 34%; margin-left: -17%; border-radius: 50%; background: rgba(255,255,255,.75); }
+.svs-bar { position: absolute; left: 18px; right: 18px; top: 64px; height: 6px; border-radius: 9px; background: rgba(42,23,8,.1); overflow: hidden; }
+.svs--coral .svs-bar, .svs--night .svs-bar { background: rgba(255,255,255,.18); }
+.svs-bar b { display: block; height: 100%; width: calc(var(--t) * 100%); background: var(--intigris-coral); border-radius: inherit; }
+.svs--coral .svs-bar b { background: #fcf7eb; }
+.svs-mods { position: absolute; left: 18px; right: 18px; top: 80px; display: flex; justify-content: space-between; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+.svs-mods span { opacity: calc(.3 + clamp(0, (var(--t) * 3 - var(--k)) * 1.6, 1) * .7); }
+.svs-stamp { position: absolute; right: 14px; top: 12px; padding: 5px 10px; border-radius: 999px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; background: #3fae62; color: #fff; opacity: clamp(0, (var(--t) - .86) * 9, 1); transform: rotate(-6deg) scale(calc(.6 + clamp(0, (var(--t) - .86) * 9, 1) * .4)); }
+.svs-pills { position: absolute; left: 16px; right: 16px; top: 22px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+.svs-pills i { --on: clamp(0, (var(--t) * 8.6 - var(--k) - .3) * 1.5, 1); isolation: isolate; color: color-mix(in srgb, #fff calc(var(--on) * 100%), var(--hx-ink)); position: relative; display: grid; place-items: center; height: 40px; border-radius: 10px; font: 500 12px var(--hx-mono); font-style: normal; overflow: hidden; box-shadow: inset 0 0 0 1px currentColor; opacity: calc(.35 + var(--on) * .65); }
+.svs-pills i:nth-child(n+5) { box-shadow: inset 0 0 0 1px currentColor; border: 1px dashed transparent; }
+.svs-pills i b { position: absolute; inset: 0; background: var(--intigris-coral); transform-origin: left; transform: scaleX(var(--on)); z-index: -1; }
+.svs--coral .svs-pills i b { background: #fcf7eb; }
+.svs--coral .svs-pills i { color: color-mix(in srgb, var(--intigris-coral) calc(var(--on) * 100%), #fcf7eb); }
+.svs--night .svs-pills i { color: color-mix(in srgb, #2a1300 calc(var(--on) * 100%), #fcf7eb); }
+.svs-sweep { position: absolute; top: 14px; bottom: 30px; left: calc(16px + var(--t) * (100% - 32px)); width: 2px; background: currentColor; box-shadow: 0 0 14px 2px rgba(255,255,255,.6); opacity: calc(1 - clamp(0, (var(--t) - .95) * 20, 1)); }
+.svs-pl { position: absolute; left: 16px; right: 16px; bottom: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; }
+.svs-pl b { font-weight: 400; border-top: 1px solid currentColor; padding-top: 4px; }
+.svs-flow { position: absolute; left: 30px; right: 30px; top: 30px; height: 30px; }
+.svs-wire { position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: rgba(252,247,235,.16); }
+.svs--cream .svs-wire { background: rgba(42,23,8,.12); }
+.svs-wire b { display: block; height: 100%; width: calc(var(--t) * 100%); background: var(--intigris-coral); box-shadow: 0 0 10px rgba(255,95,54,.8); }
+.svs-node { --on: clamp(0, (var(--t) - var(--at)) * 12 + 1, 1); position: absolute; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 6px; font: 400 10px var(--hx-mono); letter-spacing: .06em; text-transform: uppercase; }
+.svs-node i { width: 16px; height: 16px; border-radius: 50%; background: var(--hx-night); box-shadow: 0 0 0 2px rgba(252,247,235,.3); transform: scale(calc(.8 + var(--on) * .3)); }
+.svs--night .svs-node i { background: color-mix(in srgb, var(--intigris-coral) calc(var(--on) * 100%), #2a1a10); box-shadow: 0 0 0 2px rgba(255,95,54,calc(var(--on) * .4)), 0 0 calc(var(--on) * 14px) rgba(255,95,54,.7); }
+.svs-node { margin-top: 10px; } .svs-node i { order: -1; }
+.svs-count { position: absolute; left: 18px; bottom: 10px; display: flex; align-items: baseline; gap: 8px; }
+.svs-num { font-size: 26px; font-weight: 500; letter-spacing: -.03em; color: var(--intigris-coral); font-variant-numeric: tabular-nums; }
+.svs-count small { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+@media (max-width: 899px) {
+  .svs-stage--2, .svs-stage--3 { grid-template-columns: 1fr; }
+  .svs-stage--1 { flex-direction: column; height: auto; } .svs-stage--1 .svs-in { width: 100%; opacity: 1; } .svs-vt { display: none; }
+}
+
 
 @media (prefers-reduced-motion: reduce) { .sv-rise { opacity: 1 !important; transform: none !important; } }
 `;
