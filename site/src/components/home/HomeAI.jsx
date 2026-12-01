@@ -1212,7 +1212,7 @@ function SvScroll({ v }) {
           const t = cl((P - i * SEG) / (SEG - IN));
           c.style.setProperty('--t', t.toFixed(3)); c.style.setProperty('--m', m.toFixed(3));
           const rel = Math.min(1, Math.abs(i - ac));
-          if (v === 1 || v === 4 || v === 5) {
+          if (v === 1 || v === 4 || v >= 5) {
             const w = 1 - rel; c.style.setProperty('--w', w.toFixed(3));
             c.style.flexGrow = (1 + 2.6 * w * (1 - m)).toFixed(3);
           } else if (v === 2) {
@@ -1259,8 +1259,22 @@ function SvScroll({ v }) {
         <div className="svs-sticky">
           <div className="container-wide">
             <SvHead />
-            <div className={'svs-stage svs-stage--' + v + (v === 5 ? ' x2' : '')}>
+            <div className={'svs-stage svs-stage--' + v + (v >= 5 ? ' x2' : '')}>
               {S.map((s, i) => (
+                v === 6 ? (
+                  /* V6 (Bing 2026-12-01, his screenshots 1 + 2): V5 exactly, plus the scroll animation strip
+                     in the empty top area of the open panel (plays with the scroll) */
+                  <div key={s.k} className={'x2-p x2-p--' + SV_TONES[i] + ' svs--' + SV_TONES[i] + (!armed || settled || act === i || act === -1 ? ' on' : '')}>
+                    <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
+                    <span className="x2-ico"><Icon k={s.icon} /></span>
+                    <span className="x2-vt">{s.t}</span>
+                    <div className="svs6-vis"><SvsVis k={s.k} /></div>
+                    <div className="x2-body">
+                      <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                      <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
+                    </div>
+                  </div>
+                ) :
                 v === 5 ? (
                   /* V5 (Bing 2026-12-01, from his screenshot): the X2 expanding panels exactly as they look
                      (white / coral / dark, vertical titles, icon tile, dark button), no animations inside;
@@ -1310,7 +1324,7 @@ function SvScroll({ v }) {
 function AiServices() {
   const [v, setV] = useState(0);
   const [sv, setSv] = useState(0);
-  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 5) setSv(r); }, []);
+  useEffect(() => { const u = new URLSearchParams(window.location.search); const q = Number(u.get('svc')); if (q >= 1 && q <= 5) setV(q); const r = Number(u.get('svs')); if (r >= 1 && r <= 6) setSv(r); }, []);
   if (sv) return <SvScroll v={sv} />;
   return <AiServicesCards v={v} />;
 }
@@ -1600,7 +1614,15 @@ a:hover .sv-more .hx-arrow { transform: translateX(5px); }
 .svs-dots i.on { width: 26px; background: var(--hx-coral); }
 .hx-svs.is-settled .svs-dots, .hx-svs:not(.armed) .svs-dots { display: none; }
 .hx-svs.is-settled .svs-card { transform: none !important; filter: none !important; opacity: 1 !important; }
-.hx-svs.is-settled .svs-stage--1 .svs-card, .hx-svs.is-settled .svs-stage--4 .svs-card, .hx-svs.is-settled .svs-stage--5 > * { flex-grow: 1 !important; }
+.hx-svs.is-settled .svs-stage--1 .svs-card, .hx-svs.is-settled .svs-stage--4 .svs-card, .hx-svs.is-settled .svs-stage--5 > *, .hx-svs.is-settled .svs-stage--6 > * { flex-grow: 1 !important; }
+/* V6: V5 + the scroll animation strip in the top area of the open panel */
+.svs-stage--6 > .x2-p { cursor: default; transition: box-shadow .4s ease; }
+.svs-stage--6.x2 { height: 630px; } /* room for the strip above the text when all three are open */
+.svs-stage--6 .x2-body { min-width: 340px; }
+.svs6-vis { position: absolute; left: 28px; right: 28px; top: 84px; min-width: 340px; opacity: 0; transform: translateY(10px); transition: opacity .3s ease, transform .5s cubic-bezier(.22,.61,.36,1); pointer-events: none; }
+.x2-p.on .svs6-vis { opacity: 1; transform: none; transition-delay: .32s; }
+.svs6-vis .svs-vis { margin: 0; height: 104px; }
+.svs6-vis .svs-people { top: 14px; } .svs6-vis .svs-bar { top: 58px; } .svs6-vis .svs-mods { top: 72px; } .svs6-vis .svs-pills { top: 16px; } .svs6-vis .svs-flow { top: 22px; } .svs6-vis .svs-count { bottom: 6px; } .svs6-vis .svs-num { font-size: 22px; }
 /* V5: X2 panels driven by scroll (no CSS flex animation: the scroll sets the width), all open at the end */
 .svs-stage--5 > .x2-p { cursor: default; transition: box-shadow .4s ease; }
 .hx-svs .svs-sticky > .container-wide { width: 100%; } /* the pinned flex column would otherwise shrink the content to fit */
