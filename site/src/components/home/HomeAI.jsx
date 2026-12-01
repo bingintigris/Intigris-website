@@ -1054,7 +1054,7 @@ function AiServices() {
           c.style.flexGrow = (1 + 2.6 * w * (1 - m)).toFixed(3);
           if (i === 2 && num) num.textContent = Math.round(t * 120);
         });
-        const a = m > .5 ? -1 : Math.round(ac);
+        const a = m > .9 ? -1 : Math.round(ac); /* -1 = overview: all three open, compact card layout */
         setAct((x) => (x === a ? x : a));
       };
       let done = false, st;
@@ -1081,7 +1081,7 @@ function AiServices() {
     });
   });
   return (
-    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
+    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '') + (!armed || settled || act === -1 ? ' is-ov' : '')} ref={ref}>
       <div className="svs-track">
         <div className="svs-sticky">
           <div className="container-wide">
@@ -1094,7 +1094,7 @@ function AiServices() {
                   <span className="x2-vt">{s.t}</span>
                   <div className="svs6-vis"><SvsVis k={s.k} /></div>
                   <div className="x2-body">
-                    <h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                    <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
                     <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
                   </div>
                 </div>
@@ -1218,7 +1218,21 @@ const SVC_CSS = `
 .svs-stage { position: relative; }
 .svs-stage > * { --t: 1; }
 .x2 { display: flex; gap: 12px; height: clamp(460px, 62vh, 580px); }
-.svs-stage.x2 { height: 630px; } /* room for the strip above the text when all three are open */
+.svs-stage.x2 { height: 630px; transition: height .6s cubic-bezier(.22,.61,.36,1); } /* room for the strip above the text while scrolling */
+/* overview (end of the scroll, settled, phones): compact cards like Bing's screenshot 2026-12-01 21.17 -
+   strip on top, "01 / 03", medium title, text, bullets, plain link at the bottom; no number / icon tile / dark button */
+.svs6-n { display: none; font-size: 11.5px; letter-spacing: .14em; opacity: .7; }
+.hx-svs.is-ov .svs-stage.x2 { height: 560px; }
+.hx-svs.is-ov .x2-p { display: flex; flex-direction: column; padding: 26px; }
+.hx-svs.is-ov .x2-n, .hx-svs.is-ov .x2-ico, .hx-svs.is-ov .x2-vt { display: none; }
+.hx-svs.is-ov .svs6-vis { position: static; min-width: 0; margin-bottom: 22px; opacity: 1; transform: none; animation: svsOv .6s cubic-bezier(.22,.61,.36,1) both; }
+.hx-svs.is-ov .x2-body { position: static; min-width: 0; max-width: none; flex: 1; gap: 12px; opacity: 1; transform: none; pointer-events: auto; animation: svsOv .6s .08s cubic-bezier(.22,.61,.36,1) both; }
+.hx-svs.is-ov .svs6-n { display: block; }
+.hx-svs.is-ov .x2-body h3 { font-size: clamp(22px, 1.9vw, 28px); letter-spacing: -.03em; line-height: 1.08; }
+.hx-svs.is-ov .x2-body p { font-size: 15px; line-height: 1.5; opacity: .82; }
+.hx-svs.is-ov .x2-p .x2-btn { margin-top: auto; padding: 0; border-radius: 0; background: none; color: var(--hx-coral) !important; font-size: 15px; }
+.hx-svs.is-ov .x2-p--coral .x2-btn { color: #fcf7eb !important; }
+@keyframes svsOv { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .x2-p { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 30px; padding: 28px; border: 1px solid rgba(42,23,8,.08); transition: box-shadow .4s ease; }
 .x2-p.on { box-shadow: 0 40px 80px -40px rgba(42,23,8,.5); }
 .hx-svs.is-settled .svs-stage > * { flex-grow: 1 !important; }
@@ -1289,6 +1303,7 @@ const SVC_CSS = `
   .x2-vt { display: none; }
   .x2-body, .svs6-vis { min-width: 0; }
   .x2-body h3 { font-size: clamp(28px, 8vw, 40px); }
+  .hx-svs.is-ov .svs-stage.x2 { height: auto; } .hx-svs.is-ov .x2-p { min-height: 0; flex: none; }
 }
 `;
 
