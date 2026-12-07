@@ -19,7 +19,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { scrollShift } from '../../lib/scrollShift.js';
 import { tx, lp } from '../../lib/i18n.js';
-import { V3FaqChat, V3Styles } from '../../legacy/components/CloudKitV3.jsx';
+import { V3Styles } from '../../legacy/components/CloudKitV3.jsx';
 import { CkStyles } from '../../legacy/components/CloudKit.jsx';
 import { TalkChatAsk, TkStyles } from './TalkVariants.jsx';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
@@ -1139,8 +1139,9 @@ function AiServices() {
 }
 
 /* ==================================================================== */
-/*  Questions we get, as a click-to-open FAQ (Bing 2026-12-07). Four designs: ?faq=1..4 (temporary);    */
-/*  without ?faq the current chat-style FAQ stays.                                                       */
+/*  Questions we get: click-to-open FAQ, design F1 'classic' (chosen by Bing 2026-12-07). One question   */
+/*  open at a time; ends with a 'Still have a question?' prompt with Frank ('Let's talk' was removed).    */
+/*  F2 split / F3 dark numbered / F4 tiles and the old chat-style FAQ: git history 171e96e.              */
 /* ==================================================================== */
 function FqItem({ it, i, open, onToggle, num, tag }) {
   return (
@@ -1154,9 +1155,9 @@ function FqItem({ it, i, open, onToggle, num, tag }) {
     </div>
   );
 }
-function FqCta({ onCta, layout = 'bar' }) {
+function FqCta({ onCta }) {
   return (
-    <div className={'fq-cta fq-cta--' + layout}>
+    <div className="fq-cta">
       <img className="fq-cta-img" src="/assets/team/frank-timmer.jpg" alt="" width="56" height="56" loading="lazy" />
       <div className="fq-cta-txt">
         <b>{tx('Still have a question?', 'Nog een vraag?')}</b>
@@ -1166,52 +1167,21 @@ function FqCta({ onCta, layout = 'bar' }) {
     </div>
   );
 }
-const FqHead = ({ center }) => <Head center={center} eyebrow={tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN')} a={tx('Before you', 'Voordat je')} b={tx('book the call.', 'het gesprek plant.')} />;
-function FaqDesign({ v, onCta }) {
+function AiFaq({ onCta }) {
   const items = AI_FAQ();
   const [open, setOpen] = useState(0);
   const [ref, inV] = useIn(.15);
   const toggle = (i) => () => setOpen((o) => (o === i ? -1 : i));
-  const list = (opts = {}) => items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} {...opts} />);
-  const dark = v === 3;
   return (
-    <section id="ai-faq" className={'hx-sheet fq fq--' + v + (dark ? ' hx-dark' : ' hx-light') + (inV ? ' in' : '')} ref={ref}>
+    <section id="ai-faq" className={'hx-sheet hx-light fq' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
-        {v === 1 && <div className="fq1"><FqHead center /><div className="fq-list">{list()}</div><FqCta onCta={onCta} /></div>}
-        {v === 2 && (
-          <div className="fq2">
-            <div className="fq2-l"><FqHead /><FqCta onCta={onCta} layout="card" /></div>
-            <div className="fq-list fq-cards">{list()}</div>
-          </div>
-        )}
-        {v === 3 && (<>
-          <FqHead />
-          <div className="fq-list fq3 hx-spot" onPointerMove={spot}>{list({ num: true })}</div>
-          <FqCta onCta={onCta} layout="glass" />
-        </>)}
-        {v === 4 && (<>
-          <FqHead />
-          <div className="fq4">
-            {[0, 1].map((c) => (
-              <div key={c} className="fq-list fq-cards">
-                {items.map((it, i) => (i % 2 === c ? <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} tag /> : null))}
-                {c === 1 && <div className="fq4-ask"><FqCta onCta={onCta} layout="tile" /></div>}
-              </div>
-            ))}
-          </div>
-        </>)}
+        <div className="fq1">
+          <Head center eyebrow={tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN')} a={tx('Before you', 'Voordat je')} b={tx('book the call.', 'het gesprek plant.')} />
+          <div className="fq-list">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} />)}</div>
+          <FqCta onCta={onCta} />
+        </div>
       </div>
     </section>
-  );
-}
-function AiFaq({ onCta }) {
-  const [v, setV] = useState(0);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('faq')); if (q >= 1 && q <= 4) setV(q); }, []);
-  if (v) return <FaqDesign v={v} onCta={onCta} />;
-  return (
-    <div className="hx-sheet hx-light hx-faqwrap">
-      <V3FaqChat head={{ eyebrow: tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN'), a: tx('Before you', 'Voordat je'), b: tx('book the call.', 'het gesprek plant.') }} items={AI_FAQ()} onCta={onCta} />
-    </div>
   );
 }
 
@@ -1307,7 +1277,7 @@ function SiteAIifyScan({ onCta }) {
 /* the styles ship with the hero (always rendered in the AI view) */
 function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS + SVC_CSS + WHY_CSS + FAQ_CSS }} />; }
 const FAQ_CSS = `
-/* ===== FAQ: click-to-open, four designs (?faq=1..4) ===== */
+/* ===== FAQ: click-to-open, F1 classic (Bing 2026-12-07) ===== */
 .fq .hx-h2 { font-size: clamp(34px, 4vw, 60px); }
 .fq-list { display: grid; }
 .fq-item { position: relative; border-bottom: 1px solid rgba(42,23,8,.12); }
@@ -1328,56 +1298,23 @@ const FAQ_CSS = `
 .fq-tag { font-size: 10.5px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--intigris-coral); }
 /* call prompt with Frank */
 .fq-cta { display: flex; align-items: center; gap: 16px; }
+
 .fq-cta-img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px #fff, 0 6px 16px -6px rgba(42,23,8,.4); }
 .fq-cta-txt { flex: 1; display: grid; gap: 2px; }
 .fq-cta-txt b { font-size: 17px; font-weight: 500; letter-spacing: -.015em; }
 .fq-cta-txt span { font-size: 14px; color: var(--hx-muted); }
 .fq-cta-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 500; font-size: 15px; background: var(--hx-ink); color: #fcf7eb; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; }
 .fq-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); } .fq-cta-btn:hover .hx-arrow { transform: translateX(5px); }
-.fq-cta--bar { margin-top: 36px; padding: 18px 20px 18px 18px; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); }
-/* F1 · classic */
+.fq-cta { margin-top: 36px; padding: 18px 20px 18px 18px; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); }
+/* list */
 .fq1 { max-width: 880px; margin: 0 auto; }
 .fq1 .fq-list { border-top: 1px solid rgba(42,23,8,.12); }
-/* F2 · split, sticky left */
-.fq2 { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
-.fq2-l { position: sticky; top: 110px; }
-.fq-cta--card { flex-direction: column; align-items: flex-start; gap: 14px; padding: 26px; border-radius: 24px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); max-width: 360px; }
-.fq-cards { gap: 10px; }
-.fq-cards .fq-item { border: 0; border-radius: 20px; background: #fff; box-shadow: 0 14px 40px -32px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); transition: box-shadow .3s ease; }
-.fq-cards .fq-q { padding: 20px 22px; }
-.fq-cards .fq-a p { padding: 0 70px 22px 22px; }
-.fq-cards .fq-item.open { box-shadow: 0 24px 50px -30px rgba(42,23,8,.5), inset 3px 0 0 var(--intigris-coral); }
-.fq-cards .fq-item:hover { box-shadow: 0 20px 46px -30px rgba(42,23,8,.5), 0 0 0 1px rgba(255,95,54,.3); }
-.fq-cards .fq-item.open:hover { box-shadow: 0 24px 50px -30px rgba(42,23,8,.5), inset 3px 0 0 var(--intigris-coral); }
-/* F3 · dark, numbered */
-.fq3 { border-top: 1px solid rgba(252,247,235,.12); border-radius: 0; }
-.fq3.hx-spot::before { background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.12), transparent 60%); }
-.fq3 .fq-item { border-bottom-color: rgba(252,247,235,.12); }
-.fq3 .fq-q { padding: 28px 4px; gap: 26px; }
-.fq-n { flex: none; width: 34px; font-size: 12px; color: var(--intigris-coral); }
-.fq3 .fq-qt { font-size: clamp(20px, 2.2vw, 30px); letter-spacing: -.03em; color: #fcf7eb; }
-.fq3 .fq-q:hover .fq-qt, .fq3 .fq-item.open .fq-qt { color: #ff8a6a; }
-.fq3 .fq-ico { background: rgba(252,247,235,.08); }
-.fq3 .fq-a p { margin-left: 64px; padding: 2px 60px 30px 20px; border-left: 2px solid var(--intigris-coral); color: rgba(252,247,235,.72); font-size: 17px; }
-.fq-cta--glass { margin-top: 36px; padding: 18px 20px 18px 18px; border-radius: 22px; background: rgba(252,247,235,.05); border: 1px solid rgba(252,247,235,.12); }
-.fq-cta--glass .fq-cta-img { box-shadow: 0 0 0 3px rgba(252,247,235,.15); }
-.fq-cta--glass .fq-cta-txt span { color: rgba(252,247,235,.62); }
-.fq-cta--glass .fq-cta-btn { background: #fcf7eb; color: var(--hx-ink); }
-/* F4 · tiles in two columns */
-.fq4 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
-.fq4 .fq-cards .fq-q { align-items: flex-start; padding: 22px 22px 20px; }
-.fq4 .fq-qt { gap: 8px; }
-.fq4-ask .fq-cta--tile { flex-wrap: wrap; padding: 24px; border-radius: 20px; background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; }
-.fq-cta--tile .fq-cta-img { box-shadow: 0 0 0 3px rgba(255,255,255,.5); }
-.fq-cta--tile .fq-cta-txt span { color: rgba(252,247,235,.85); }
-.fq-cta--tile .fq-cta-btn { background: #fcf7eb; color: var(--hx-ink); }
 /* entrance */
-.fq .fq-item { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; transition-delay: calc(var(--i) * 70ms); }
+.fq .fq-item { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 70ms); }
 .fq.in .fq-item { opacity: 1; transform: none; }
 @media (max-width: 900px) {
-  .fq2, .fq4 { grid-template-columns: 1fr; } .fq2-l { position: static; }
-  .fq-cta--bar, .fq-cta--glass { flex-wrap: wrap; }
-  .fq-a p, .fq-cards .fq-a p { padding-right: 20px; } .fq3 .fq-a p { margin-left: 0; }
+  .fq-cta { flex-wrap: wrap; }
+  .fq-a p { padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fq .fq-item { opacity: 1; transform: none; } .fq-a, .fq-a p, .fq-ico { transition: none; } }
 `;
