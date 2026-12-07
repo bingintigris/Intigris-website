@@ -1364,6 +1364,10 @@ const FAQ_CSS = `
 /* final overview: buttons line up along the bottom of the four cards */
 .hx-pp.is-settled .hx-pp-more { flex: 1; } .hx-pp.is-settled .hx-pp-more > div { height: 100%; }
 .hx-pp.is-settled .hx-pp-btn { margin-top: auto; }
+/* the links only appear once the four cards stand still as the overview, not while scrolling through them (Bing 2026-12-07) */
+.hx-pp.armed:not(.is-settled) .hx-pp-btn { display: none; }
+.hx-pp.armed.is-settled .hx-pp-btn { animation: hxLinkIn .6s cubic-bezier(.22,.61,.36,1) both; animation-delay: calc(.35s + (3 - var(--i, 0)) * 120ms); }
+@keyframes hxLinkIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .hx-mstep .hx-pp-btn { margin-top: 6px; }
 /* phones: white cards with dark text on the coral (the section's light text colour must not leak in) */
 .hx-pp--coral .hx-mstep { color: var(--hx-ink); border-color: transparent; box-shadow: 0 24px 50px -30px rgba(64,35,1,.5); }`;
