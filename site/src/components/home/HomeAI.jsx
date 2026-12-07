@@ -1151,7 +1151,8 @@ function AiServices() {
 
 /* ==================================================================== */
 /*  Questions we get: click-to-open FAQ, design F1 'classic' (chosen by Bing 2026-12-07). One question   */
-/*  open at a time; ends with a 'Still have a question?' prompt with Frank ('Let's talk' was removed).    */
+/*  open at a time. The 'Still have a question?' bar with Frank was removed (Bing 2026-12-07); the coral */
+/*  call-to-action card above the questions is the call to action.                                      */
 /*  F2 split / F3 dark numbered / F4 tiles and the old chat-style FAQ: git history 171e96e.              */
 /* ==================================================================== */
 function FqItem({ it, i, open, onToggle, num, tag }) {
@@ -1163,18 +1164,6 @@ function FqItem({ it, i, open, onToggle, num, tag }) {
         <span className="fq-ico" aria-hidden="true" />
       </button>
       <div className="fq-a" id={'fq-a-' + i} role="region" aria-labelledby={'fq-q-' + i}><div><p>{it.a}</p></div></div>
-    </div>
-  );
-}
-function FqCta({ onCta }) {
-  return (
-    <div className="fq-cta">
-      <img className="fq-cta-img" src="/assets/team/frank-timmer.jpg" alt="" width="56" height="56" loading="lazy" />
-      <div className="fq-cta-txt">
-        <b>{tx('Still have a question?', 'Nog een vraag?')}</b>
-        <span>{tx('Frank Timmer, Sales Manager. Usually replies within a day.', 'Frank Timmer, Sales Manager. Reageert meestal binnen een dag.')}</span>
-      </div>
-      <button type="button" className="fq-cta-btn" onClick={onCta}>{tx('Plan a call', 'Plan een gesprek')} <Arrow /></button>
     </div>
   );
 }
@@ -1218,7 +1207,6 @@ function AiFaq({ onCta }) {
           {/* Bing 2026-12-07: label 'FAQ', heading 'Questions we get.' (was 'Before you book the call.') */}
           <Head center eyebrow="FAQ" a={tx('Questions', 'Vragen die')} b={tx('we get.', 'we krijgen.')} />
           <div className="fq-list">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} />)}</div>
-          <FqCta onCta={onCta} />
         </div>
       </div>
     </section>
@@ -1336,16 +1324,7 @@ const FAQ_CSS = `
 .fq-a p { margin: 0; padding: 0 60px 26px 4px; max-width: 760px; font-size: 16px; line-height: 1.65; color: var(--hx-muted); opacity: 0; transform: translateY(-6px); transition: opacity .3s ease, transform .4s ease; }
 .fq-item.open .fq-a p { opacity: 1; transform: none; transition-delay: .12s; }
 .fq-tag { font-size: 10.5px; font-weight: 400; letter-spacing: .12em; text-transform: uppercase; color: var(--intigris-coral); }
-/* call prompt with Frank */
-.fq-cta { display: flex; align-items: center; gap: 16px; }
 
-.fq-cta-img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px #fff, 0 6px 16px -6px rgba(42,23,8,.4); }
-.fq-cta-txt { flex: 1; display: grid; gap: 2px; }
-.fq-cta-txt b { font-size: 17px; font-weight: 500; letter-spacing: -.015em; }
-.fq-cta-txt span { font-size: 14px; color: var(--hx-muted); }
-.fq-cta-btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 500; font-size: 15px; background: var(--hx-ink); color: #fcf7eb; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; }
-.fq-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); } .fq-cta-btn:hover .hx-arrow { transform: translateX(5px); }
-.fq-cta { margin-top: 36px; padding: 18px 20px 18px 18px; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); }
 /* list */
 .fq1 { max-width: 880px; margin: 0 auto; }
 .fq1 .fq-list { border-top: 1px solid rgba(42,23,8,.12); }
@@ -1353,7 +1332,6 @@ const FAQ_CSS = `
 .fq .fq-item { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 70ms); }
 .fq.in .fq-item { opacity: 1; transform: none; }
 @media (max-width: 900px) {
-  .fq-cta { flex-wrap: wrap; }
   .fq-a p { padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fq .fq-item { opacity: 1; transform: none; } .fq-a, .fq-a p, .fq-ico { transition: none; } }
