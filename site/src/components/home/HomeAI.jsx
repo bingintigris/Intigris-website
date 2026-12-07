@@ -1088,7 +1088,7 @@ function AiServices() {
             <SvHead />
             <div className="svs-stage x2">
               {S.map((s, i) => (
-                <div key={s.k} className={'x2-p x2-p--' + SV_TONES[i] + ' svs--' + SV_TONES[i] + (!armed || settled || act === i || act === -1 ? ' on' : '')}>
+                <div key={s.k} className={'x2-p hx-spot x2-p--' + SV_TONES[i] + ' svs--' + SV_TONES[i] + (!armed || settled || act === i || act === -1 ? ' on' : '')} onPointerMove={spot}>
                   <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
                   <span className="x2-ico"><Icon k={s.icon} /></span>
                   <span className="x2-vt">{s.t}</span>
@@ -1254,11 +1254,15 @@ const SVC_CSS = `
 /* bullets: a small glossy round icon with a tick (Bing 2026-12-07), instead of the arrow */
 .sv-li li { position: relative; padding-left: 28px; line-height: 20px; }
 .sv-li li::before { content: ''; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #ffb393 0%, #ff6a40 42%, #e0451c 100%);
-  box-shadow: inset 0 1px 1px rgba(255,255,255,.75), inset 0 -2px 3px rgba(110,28,0,.3), 0 2px 6px -1px rgba(255,95,54,.55); }
+  /* one solid colour, glassy: light rim + thin shine on the top edge, no gradient (Bing 2026-12-07) */
+  background: var(--intigris-coral);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1.5px 0 rgba(255,255,255,.55), 0 2px 6px -1px rgba(255,95,54,.45); }
 .sv-li li::after { content: ''; position: absolute; left: 0; top: 1px; width: 18px; height: 18px; background: no-repeat center / 10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 /* on the coral card: cream dot with a coral tick */
-.x2-p--coral .sv-li li::before { background: radial-gradient(circle at 35% 28%, #ffffff 0%, #fcf7eb 45%, #f1dcc4 100%); box-shadow: inset 0 1px 1px #fff, inset 0 -2px 3px rgba(110,40,10,.18), 0 2px 6px -1px rgba(80,20,0,.35); }
+.x2-p--coral .sv-li li::before { background: #fcf7eb; box-shadow: inset 0 0 0 1px rgba(255,255,255,.7), inset 0 1.5px 0 #fff, 0 2px 6px -1px rgba(80,20,0,.3); }
+/* hover: a soft glow follows the mouse (same effect as the AI gap cards); light glow on the coral panel */
+.x2-p--night.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.22), transparent 60%); }
+.x2-p--coral.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.24), transparent 60%); }
 .x2-p--coral .sv-li li::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23ff5f36' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; }
 .x2-p--coral .x2-btn, .x2-p--night .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
