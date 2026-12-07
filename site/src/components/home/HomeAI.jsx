@@ -1356,8 +1356,10 @@ const FAQ_CSS = `
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1.5px 0 rgba(255,255,255,.55), 0 2px 6px -1px rgba(255,95,54,.45); }
 .hx-pp-card li::after, .hx-mstep li::after { content: ''; position: absolute; left: 0; top: 0; width: 18px; height: 18px; background: no-repeat center / 10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .hx-pp-card ul { gap: 8px; } .hx-mstep ul { gap: 10px; }
-.hx-pp-btn { align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 14.5px; text-decoration: none; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background .3s ease; }
-.hx-pp-btn:hover { transform: translateY(-2px); background: #000; box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); }
+/* a plain text link like under the Our services cards: the underline draws in on hover, the arrow nudges (Bing 2026-12-07) */
+.hx-pp-btn { align-self: flex-start; margin-top: 6px; display: inline-flex; align-items: center; gap: 10px; padding-bottom: 3px; color: var(--hx-coral) !important; font-weight: 500; font-size: 15px; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px; transition: background-size .4s cubic-bezier(.22,.61,.36,1); }
+.hx-pp-btn:hover { background-size: 100% 1.5px; }
 .hx-pp-btn:hover .hx-arrow { transform: translateX(5px); }
 /* final overview: buttons line up along the bottom of the four cards */
 .hx-pp.is-settled .hx-pp-more { flex: 1; } .hx-pp.is-settled .hx-pp-more > div { height: 100%; }
