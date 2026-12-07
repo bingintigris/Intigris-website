@@ -1203,18 +1203,18 @@ function AiCta({ onCta }) {
   );
 }
 
-function AiFaq({ onCta }) {
-  const items = AI_FAQ();
+function AiFaq({ onCta, items: list, id = 'ai-faq', a, b }) {
+  const items = list || AI_FAQ(); /* the AI-ify scan page passes its own questions (2026-12-07) */
   const [open, setOpen] = useState(-1); /* all closed until someone clicks a question (Bing 2026-12-07) */
   const [ref, inV] = useIn(.15);
   const toggle = (i) => () => setOpen((o) => (o === i ? -1 : i));
   return (
-    <section id="ai-faq" className={'hx-sheet hx-light fq fq--card' + (inV ? ' in' : '')} ref={ref}>
+    <section id={id} className={'hx-sheet hx-light fq fq--card' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
         <div className="ct-wrap"><AiCta onCta={onCta} /></div>
         <div className="fq1">
           {/* Bing 2026-12-07: label 'FAQ', heading 'Questions we get.' (was 'Before you book the call.') */}
-          <Head center eyebrow="FAQ" a={tx('Questions', 'Vragen die')} b={tx('we get.', 'we krijgen.')} />
+          <Head center eyebrow="FAQ" a={a || tx('Questions', 'Vragen die')} b={b || tx('we get.', 'we krijgen.')} />
           <div className="fq-list fq-card">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} glow />)}</div>
         </div>
       </div>
@@ -1615,6 +1615,8 @@ const SVC_CSS = `
 `;
 
 export { SiteAIHome, AiHero, AI_FAQ, SiteAIifyScan };
+/* shared building blocks for the AI-ify scan page (components/scan/AIifyScanPage.jsx, 2026-12-07) */
+export { Head, useGsap, useIn, spot, Arrow, Icon, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph, HxStyles, AiFaq, SvList, SvsVis, AI_LINKS, STEPS };
 
 const LADDER_CSS = `
 

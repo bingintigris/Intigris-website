@@ -1,6 +1,5 @@
-/* AI-ify scan page (/ai-ify-scan, Bing 2026-12-01): the AI-ify method page.
-   Steps 1-4 (Learn, the AI-ify method, Build, Run & improve) moved here from the AI home page.
-   Sections live in components/home/HomeAI.jsx (SiteAIifyScan). */
+/* AI-ify scan page (/ai-ify-scan, Bing 2026-12-07): the Agentris ai-ify page rebuilt in the AI home design.
+   Sections live in components/scan/AIifyScanPage.jsx. The previous page is /ai-ify-scan-inspo (AIifyScanInspo.jsx). */
 import React from 'react';
 import { lp, switchLang, getLang } from '../../lib/i18n.js';
 import { doc, win } from '../../lib/env.js';
@@ -9,7 +8,7 @@ import { SiteNewsletter } from '../components/Newsletter.jsx';
 import { SiteFooter } from '../components/Footer.jsx';
 import { SiteCookieConsent } from '../components/CookieConsent.jsx';
 import { SiteContactSheet } from '../components/ContactSheet.jsx';
-import { SiteAIifyScan } from '../../components/home/HomeAI.jsx';
+import { SiteAIifyScanPage } from '../../components/scan/AIifyScanPage.jsx';
 
 const { useState } = React;
 
@@ -27,7 +26,7 @@ function App() {
     <>
       <SiteHeader overlay={true} megaTheme="cream" lang={lang} onLang={changeLang} onNav={nav} />
       <main key={'scan-' + lang}>
-        <SiteAIifyScan onCta={() => setContactOpen(true)} />
+        <SiteAIifyScanPage onCta={() => setContactOpen(true)} />
       </main>
       <SiteNewsletter key={'nl-' + lang} />
       <SiteFooter key={'f-' + lang} />
