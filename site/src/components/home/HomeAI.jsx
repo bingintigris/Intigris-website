@@ -239,6 +239,14 @@ const AgentGlyph = () => (
    checks stacked under it. Earlier variations V1-V7: git history 7a1c082 / 3ac4b5b / db05aaa / 86ff2ce.
    Links point to the future AI-ify scan and workshop pages (phase 2): change them here. */
 const AI_LINKS = { scan: '/ai-ify-scan', workshops: '/ai-workshops', impl: '/ai-implementations' };
+/* Agentris ladder: a button at the bottom of each card (Bing 2026-12-07; labels as on the Agentris concept site) */
+const LADDER_LINKS = () => ({
+  learn: [AI_LINKS.workshops, tx('Workshops', 'Workshops')],
+  scan: [AI_LINKS.scan, tx('AI-ify scan', 'AI-ify-scan')],
+  build: [AI_LINKS.impl, tx('Implementations', 'Implementaties')],
+  run: [AI_LINKS.impl + '#manage', tx('Manage & improve', 'Beheer & verbeteren')],
+});
+const LadderBtn = ({ k }) => { const [href, label] = LADDER_LINKS()[k]; return <a className="hx-pp-btn" href={lp(href)}>{label} <Arrow /></a>; };
 const HERO_CHECKS = () => [
   { k: 'loc', t: tx('On site or online', 'Op locatie of online') },
   { k: 'sys', t: tx('System-independent', 'Systeemonafhankelijk') },
@@ -915,7 +923,7 @@ const LadderMobile = ({ R }) => (
     {/* phones: the section heading was missing here (only the pinned desktop view had it) */}
     <LadderHead center />
     {R.map((x) => (
-      <div key={x.k} className="hx-mstep"><span className="hx-mono">{x.n} · {x.sub}</span><h3>{x.t}.</h3><p>{x.d}</p><ul>{x.li.map((l) => <li key={l}>{l}</li>)}</ul></div>
+      <div key={x.k} className="hx-mstep"><span className="hx-mono">{x.n} · {x.sub}</span><h3>{x.t}.</h3><p>{x.d}</p><ul>{x.li.map((l) => <li key={l}>{l}</li>)}</ul><LadderBtn k={x.k} /></div>
     ))}
   </div>
 );
@@ -990,6 +998,7 @@ function LadderPath() {
                     <div className="hx-pp-more"><div>
                       <p>{r.d}</p>
                       <ul>{r.li.map((l) => <li key={l}>{l}</li>)}</ul>
+                      <LadderBtn k={r.k} />
                     </div></div>
                 </div>
               ))}
@@ -1341,6 +1350,19 @@ const FAQ_CSS = `
 .hx-pp--coral.armed .hx-pp-card.cur .hx-stage-n, .hx-pp--coral.is-settled .hx-stage-n, .hx-pp--coral.armed .hx-pp-card.cur li::before, .hx-pp--coral.is-settled .hx-pp-card li::before { color: var(--hx-coral); }
 .hx-pp--coral.armed .hx-pp-card.cur, .hx-pp--coral.is-settled .hx-pp-card { background: #fff; color: var(--hx-ink); border-color: transparent; box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
 .hx-pp--coral.armed .hx-pp-card.cur p, .hx-pp--coral.is-settled .hx-pp-card p { color: var(--hx-muted); }
+/* ===== Agentris ladder cards: glossy tick bullets + a button per card (Bing 2026-12-07) ===== */
+.hx-pp-card li, .hx-mstep li { padding-left: 28px; line-height: 20px; }
+.hx-pp-card li::before, .hx-mstep li::before { content: ''; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--intigris-coral);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1.5px 0 rgba(255,255,255,.55), 0 2px 6px -1px rgba(255,95,54,.45); }
+.hx-pp-card li::after, .hx-mstep li::after { content: ''; position: absolute; left: 0; top: 0; width: 18px; height: 18px; background: no-repeat center / 10px 10px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.hx-pp-card ul { gap: 8px; } .hx-mstep ul { gap: 10px; }
+.hx-pp-btn { align-self: flex-start; margin-top: 4px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 14.5px; text-decoration: none; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background .3s ease; }
+.hx-pp-btn:hover { transform: translateY(-2px); background: #000; box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); }
+.hx-pp-btn:hover .hx-arrow { transform: translateX(5px); }
+/* final overview: buttons line up along the bottom of the four cards */
+.hx-pp.is-settled .hx-pp-more { flex: 1; } .hx-pp.is-settled .hx-pp-more > div { height: 100%; }
+.hx-pp.is-settled .hx-pp-btn { margin-top: auto; }
+.hx-mstep .hx-pp-btn { margin-top: 6px; }
 /* phones: white cards with dark text on the coral (the section's light text colour must not leak in) */
 .hx-pp--coral .hx-mstep { color: var(--hx-ink); border-color: transparent; box-shadow: 0 24px 50px -30px rgba(64,35,1,.5); }`;
 const WHY_CSS = `
