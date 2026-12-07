@@ -823,6 +823,132 @@ function AiRun({ onCta, onMode }) {
 /* ==================================================================== */
 /*  7 · Why Intigris: dark grid with one spotlight following the cursor   */
 /* ==================================================================== */
+/* ==================================================================== */
+/*  Why Intigris, new (Bing 2026-12-07): the 'Waarom Agentris' section of the Agentris concept site,    */
+/*  under the AI gap. Five designs to choose from: ?why=1..5 (temporary). Without ?why the old           */
+/*  'Why Intigris' further down stays as it was.                                                         */
+/* ==================================================================== */
+const WHY = () => ({
+  pts: [
+    { icon: 'build', t: tx('From inspiration to implementation.', 'Van inspiratie naar implementatie.'), d: tx('We don’t only train, we build too.', 'We trainen niet alleen, we bouwen ook.'),
+      was: tx('Training only', 'Alleen trainen'), now: tx('We train and we build', 'We trainen én bouwen') },
+    { icon: 'flow', t: tx('Your processes, not theory.', 'Jouw processen, geen theorie.'), d: tx('We work with your tasks, systems and data.', 'We werken met jouw taken, systemen en data.'),
+      was: tx('Generic demos and slides', 'Algemene demo’s en slides'), now: tx('Your tasks, systems and data', 'Jouw taken, systemen en data') },
+    { icon: 'link', t: tx('System-independent.', 'Systeemonafhankelijk.'), d: tx('We work with the systems you already have: CRM, ERP, Microsoft, Google, n8n or open-source models.', 'We werken met de systemen die je al hebt: CRM, ERP, Microsoft, Google, n8n of open-source modellen.'),
+      was: tx('Tied to one tool', 'Vast aan één tool'), now: tx('Works with the systems you have', 'Werkt met de systemen die je hebt') },
+    { icon: 'scan', t: tx('Transparent.', 'Transparant.'), d: tx('A clear go/no-go at every step; you’re never locked in.', 'Een duidelijke go/no-go per stap; je zit nergens aan vast.'),
+      was: tx('One big project, locked in', 'Eén groot project, vast contract'), now: tx('A go/no-go at every step', 'Een go/no-go per stap') },
+  ],
+  ex: {
+    tag: tx('Example from the AI-ify method', 'Voorbeeld uit de AI-ify-methode'),
+    t: tx('Writing quotes: 5 hours each', 'Offertes schrijven: 5 uur per stuk'),
+    d: tx('Input: loose notes from client meetings. Quotes look very much alike. Score: high on repeatability, low risk. An agent drafts the quote from the meeting notes; the consultant checks it and sends it.',
+      'Input: losse notities uit klantgesprekken. Offertes lijken sterk op elkaar. Score: hoog op herhaalbaarheid, laag risico. Een agent maakt het concept op basis van het gespreksverslag; de consultant controleert en verstuurt.'),
+    stats: [[tx('High', 'Hoog'), tx('repeatability', 'herhaalbaarheid')], [tx('Low', 'Laag'), tx('risk', 'risico')], [tx('Human', 'Mens'), tx('stays in charge', 'houdt de regie')]],
+    flow: [tx('Meeting notes', 'Gespreksnotities'), tx('Agent drafts', 'Agent maakt concept'), tx('Consultant checks', 'Consultant controleert'), tx('Sent', 'Verstuurd')],
+    fine: tx('Illustrative example of a use case; not a client result.', 'Illustratief voorbeeld van een use case; geen klantresultaat.'),
+  },
+});
+const WyHead = ({ center }) => (
+  <Head center={center} eyebrow={tx('WHY INTIGRIS', 'WAAROM INTIGRIS')} a={tx('No hype, but processes that', 'Geen hype, maar processen die')} b={tx('measurably run faster.', 'aantoonbaar sneller lopen.')}
+    lede={tx('We apply our own method to ourselves first. What works for us, we bring to your organisation.', 'We passen onze eigen methode eerst toe op onszelf. Wat bij ons werkt, brengen we naar jouw organisatie.')} />
+);
+/* the example card: tag, title, a small flow that lights up step by step, text, three scores */
+function WyExample({ ex, tone = 'night', flow = true }) {
+  return (
+    <div className={'wy-ex wy-ex--' + tone + ' hx-spot'} onPointerMove={spot}>
+      <span className="wy-tag hx-mono">{ex.tag}</span>
+      <h3>{ex.t}</h3>
+      {flow && <div className="wy-flow" aria-hidden="true">{ex.flow.map((f, i) => <span key={f} style={{ '--i': i }}><i />{f}</span>)}</div>}
+      <p>{ex.d}</p>
+      <div className="wy-stats">{ex.stats.map(([b, l]) => <div key={l}><b>{b}</b><span>{l}</span></div>)}</div>
+      <small className="wy-fine">{ex.fine}</small>
+    </div>
+  );
+}
+function WyRow({ p, i }) {
+  const [ref, inV] = useIn(.6);
+  return (
+    <div className={'wy2-row' + (inV ? ' in' : '')} ref={ref}>
+      <span className="hx-mono wy2-n">{'0' + (i + 1)}</span>
+      <h3 className="wy2-t" data-t={p.t}>{p.t}</h3>
+      <p>{p.d}</p>
+    </div>
+  );
+}
+function AiWhyNew() {
+  const [v, setV] = useState(0);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('why')); if (q >= 1 && q <= 5) setV(q); }, []);
+  return v ? <WhyDesign v={v} /> : null;
+}
+function WhyDesign({ v }) {
+  const [ref, inV] = useIn(.2); /* mounted together with the section, so the in-view watcher sees it */
+  const { pts, ex } = WHY();
+  const dark = v === 2 || v === 5;
+  return (
+    <section id="ai-why" className={'hx-sheet wy wy--' + v + (dark ? ' hx-dark wy--dark' : ' hx-light wy--light') + (inV ? ' in' : '')} ref={ref}>
+      <div className="container-wide">
+        {v === 1 && (
+          <div className="wy1">
+            <div className="wy1-l">
+              <WyHead />
+              <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>
+            </div>
+            <WyExample ex={ex} />
+          </div>
+        )}
+        {v === 2 && (<>
+          <WyHead />
+          <div className="wy2">{pts.map((x, i) => <WyRow key={x.t} p={x} i={i} />)}</div>
+          <div className="wy2-ex"><WyExample ex={ex} tone="glass" /></div>
+        </>)}
+        {v === 3 && (<>
+          <WyHead center />
+          <div className="wy3 hx-spot" onPointerMove={spot}>
+            <div className="wy3-h hx-mono"><span>{tx('The usual way', 'De gebruikelijke aanpak')}</span><span>{tx('With Intigris', 'Met Intigris')}</span></div>
+            {pts.map((x, i) => (
+              <div key={x.t} className="wy3-r" style={{ '--i': i }}>
+                <span className="wy3-was">{x.was}</span>
+                <span className="wy3-now"><span className="wy-tick" />{x.now}</span>
+              </div>
+            ))}
+          </div>
+          <div className="wy3-ex"><WyExample ex={ex} tone="coral" /></div>
+        </>)}
+        {v === 4 && (<>
+          <WyHead />
+          <div className="wy4">
+            <div className="wy4-big"><WyExample ex={ex} /></div>
+            {pts.map((x, i) => (
+              <div key={x.t} className="wy4-tile hx-spot" onPointerMove={spot} style={{ '--i': i }}>
+                <span className="wy4-ico"><Icon k={x.icon} /></span>
+                <h3>{x.t}</h3><p>{x.d}</p>
+              </div>
+            ))}
+          </div>
+        </>)}
+        {v === 5 && (<>
+          <WyHead center />
+          <div className="wy5">
+            <svg className="wy5-lines" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+              {[[200, 110], [800, 110], [200, 410], [800, 410]].map(([x, y], i) => (
+                <g key={i}><path d={`M500 260 L${x} ${y}`} className="wy5-line" /><path d={`M500 260 L${x} ${y}`} className="wy5-pulse" style={{ animationDelay: i * .6 + 's' }} /></g>
+              ))}
+            </svg>
+            <div className="wy5-core"><span className="wy5-ring" /><span className="wy5-ico"><Icon k="team" /></span><b>{tx('Your people', 'Jouw mensen')}</b><small>{tx('stay in charge', 'houden de regie')}</small></div>
+            {pts.map((x, i) => (
+              <div key={x.t} className={'wy5-card wy5-card--' + i + ' hx-spot'} onPointerMove={spot} style={{ '--i': i }}>
+                <span className="wy4-ico"><Icon k={x.icon} /></span><h3>{x.t}</h3><p>{x.d}</p>
+              </div>
+            ))}
+          </div>
+          <div className="wy5-ex"><WyExample ex={ex} tone="glass" /></div>
+        </>)}
+      </div>
+    </section>
+  );
+}
+
 function AiWhy() {
   const ref = useRef(null);
   const Y = [
@@ -833,11 +959,13 @@ function AiWhy() {
     { t: tx('A whole team behind it', 'Een heel team erachter'), d: tx('Consultants, architects, developers and delivery managers, with more than 15 years of complex implementations.', 'Consultants, architecten, developers en delivery managers, met ruim 15 jaar ervaring in complexe implementaties.') },
     { t: tx('Safe, with people in charge', 'Veilig, met de mens aan het stuur'), d: tx('Agreements on data, GDPR and the AI Act are part of every project. Agents support; your people stay in control.', 'Afspraken over data, AVG en AI Act horen bij elk project. Agents ondersteunen; je mensen houden de regie.') },
   ];
+  const [hide, setHide] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('why')) setHide(true); }, []);
   useGsap(ref, ({ gsap }) => {
     gsap.from('.hx-why-item', { opacity: 0, y: 40, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.hx-why-grid', start: 'top 80%' } });
   });
   return (
-    <section className="hx-sheet hx-dark hx-why" ref={ref}>
+    <section className="hx-sheet hx-dark hx-why" ref={ref} style={hide ? { display: 'none' } : undefined}>
       <div className="container-wide">
         <Head eyebrow={tx('WHY INTIGRIS', 'WAAROM INTIGRIS')} a={tx('No hype. Processes that', 'Geen hype. Processen die')} b={tx('measurably run faster.', 'aantoonbaar sneller lopen.')} />
         <div className="hx-why-grid" onPointerMove={spot}>
@@ -1119,6 +1247,7 @@ function SiteAIHome({ onCta, onMode }) {
       <AiServices />
       {/* Bing 2026-12-01: the AI gap between 'Our services' and the Agentris ladder */}
       <AiGap />
+      <AiWhyNew />
       <LadderPath />
       {/* Steps 1-4 (Learn, the AI-ify method, Build, Run & improve) moved to the AI-ify scan page (Bing 2026-12-01) */}
       <AiWhy />
@@ -1200,7 +1329,113 @@ function SiteAIifyScan({ onCta }) {
 }
 
 /* the styles ship with the hero (always rendered in the AI view) */
-function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS + SVC_CSS }} />; }
+function HxStyles() { return <style dangerouslySetInnerHTML={{ __html: HX_CSS + LOOK_CSS + LADDER_CSS + SVC_CSS + WHY_CSS }} />; }
+const WHY_CSS = `
+/* ===== Why Intigris, new: five designs (?why=1..5) ===== */
+.wy--light + .hx-ladder { margin-top: 0; border-radius: 0; box-shadow: none; }
+.wy .hx-h2 { font-size: clamp(34px, 4vw, 60px); }
+.wy .hx-lede { font-size: 17px; }
+.wy h3 { margin: 0; color: inherit; font-weight: 500; letter-spacing: -.03em; line-height: 1.1; }
+.wy-tick { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--intigris-coral); box-shadow: inset 0 0 0 1px rgba(255,255,255,.32), inset 0 1.5px 0 rgba(255,255,255,.55), 0 2px 6px -1px rgba(255,95,54,.45); }
+.wy-tick::after { content: ''; position: absolute; inset: 0; background: no-repeat center / 11px 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23fff' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* example card */
+.wy-ex { position: relative; display: flex; flex-direction: column; gap: 16px; padding: clamp(26px, 3vw, 38px); border-radius: 28px; }
+.wy-ex--night { background: radial-gradient(90% 70% at 90% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); color: #fcf7eb; box-shadow: 0 40px 80px -40px rgba(14,8,4,.6); }
+.wy-ex--glass { background: rgba(252,247,235,.05); border: 1px solid rgba(252,247,235,.12); color: #fcf7eb; }
+.wy-ex--coral { background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; box-shadow: 0 40px 80px -40px rgba(200,65,26,.6); }
+.wy-ex--night.hx-spot::before, .wy-ex--glass.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.22), transparent 60%); }
+.wy-ex--coral.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.24), transparent 60%); }
+.wy-tag { align-self: flex-start; padding: 5px 11px; border-radius: 999px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; background: rgba(255,95,54,.18); color: #ff8a6a; }
+.wy-ex--coral .wy-tag { background: rgba(255,255,255,.2); color: #fcf7eb; }
+.wy-ex h3 { font-size: clamp(24px, 2.3vw, 34px); }
+.wy-ex p { margin: 0; font-size: 15px; line-height: 1.55; opacity: .8; }
+.wy-flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.wy-flow span { position: relative; display: grid; gap: 8px; font: 400 10.5px var(--hx-mono); letter-spacing: .06em; text-transform: uppercase; opacity: .45; animation: wyFlow 6s ease infinite; animation-delay: calc(var(--i) * .9s); }
+.wy-flow span i { height: 4px; border-radius: 4px; background: currentColor; }
+@keyframes wyFlow { 0%, 6% { opacity: .45; } 12%, 70% { opacity: 1; color: #ff8a6a; } 80%, 100% { opacity: .45; } }
+.wy-ex--coral .wy-flow span { animation-name: wyFlowC; } @keyframes wyFlowC { 0%, 6% { opacity: .45; } 12%, 70% { opacity: 1; } 80%, 100% { opacity: .45; } }
+.wy-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+.wy-stats div { padding: 14px 16px; border-radius: 16px; background: rgba(252,247,235,.07); border: 1px solid rgba(252,247,235,.1); display: grid; gap: 2px; }
+.wy-stats b { font-size: 22px; font-weight: 500; letter-spacing: -.03em; color: #ff8a6a; }
+.wy-ex--coral .wy-stats div { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.22); } .wy-ex--coral .wy-stats b { color: #fcf7eb; }
+.wy-stats span { font-size: 12.5px; opacity: .7; }
+.wy-fine { font-size: 11.5px; opacity: .5; }
+/* W1 · split + example */
+.wy1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.wy-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+.wy-list li { display: flex; gap: 14px; align-items: flex-start; font-size: 16.5px; line-height: 1.5; color: var(--hx-muted); opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 110ms + .15s); }
+.wy-list li .wy-tick { margin-top: 2px; }
+.wy-list b { color: var(--hx-ink); font-weight: 500; }
+.wy.in .wy-list li { opacity: 1; transform: none; }
+/* W2 · manifesto rows (dark) */
+.wy2 { border-top: 1px solid rgba(252,247,235,.12); margin-top: 10px; }
+.wy2-row { display: grid; grid-template-columns: 60px minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 44px); align-items: center; padding: clamp(22px, 3vw, 36px) 0; border-bottom: 1px solid rgba(252,247,235,.12); }
+.wy2-n { font-size: 12px; color: var(--hx-coral); }
+.wy2-t { position: relative; font-size: clamp(30px, 4.4vw, 68px); letter-spacing: -.045em; line-height: 1; color: rgba(252,247,235,.16); }
+.wy2-t::after { content: attr(data-t); position: absolute; inset: 0; color: #fcf7eb; clip-path: inset(0 100% 0 0); transition: clip-path 1.1s cubic-bezier(.22,.61,.36,1); }
+.wy2-row.in .wy2-t::after { clip-path: inset(0 0 0 0); }
+.wy2-row p { margin: 0; font-size: 16px; line-height: 1.55; color: rgba(252,247,235,.66); opacity: 0; transform: translateY(10px); transition: opacity .6s ease .4s, transform .7s ease .4s; }
+.wy2-row.in p { opacity: 1; transform: none; }
+.wy2-ex { margin-top: clamp(36px, 5vw, 64px); }
+.wy2-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 40px; }
+.wy2-ex .wy-ex > * { grid-column: 1; } .wy2-ex .wy-flow, .wy2-ex .wy-ex p, .wy2-ex .wy-stats, .wy2-ex .wy-fine { grid-column: 2; }
+.wy2-ex .wy-tag { grid-row: 1; } .wy2-ex .wy-ex h3 { grid-row: 2 / span 3; }
+.wy2-ex .wy-flow { grid-row: 1; } .wy2-ex .wy-ex p { grid-row: 2; } .wy2-ex .wy-stats { grid-row: 3; } .wy2-ex .wy-fine { grid-row: 4; }
+/* W3 · before / after */
+.wy3 { max-width: 980px; margin: 0 auto; padding: 10px 34px 18px; border-radius: 28px; background: #fff; box-shadow: 0 30px 70px -40px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); }
+.wy3-h, .wy3-r { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; }
+.wy3-h { padding: 20px 0 14px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(42,23,8,.5); border-bottom: 1px solid rgba(42,23,8,.1); }
+.wy3-h span + span { color: var(--hx-coral); }
+.wy3-r { padding: 20px 0; border-bottom: 1px solid rgba(42,23,8,.08); font-size: clamp(17px, 1.5vw, 21px); letter-spacing: -.015em; }
+.wy3-r:last-child { border-bottom: 0; }
+.wy3-was { position: relative; justify-self: start; color: rgba(42,23,8,.42); transition: color .5s ease; transition-delay: calc(var(--i) * 220ms + .3s); }
+.wy3-was::after { content: ''; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; border-radius: 2px; background: var(--intigris-coral); transform: scaleX(0); transform-origin: left; transition: transform .6s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 220ms + .3s); }
+.wy.in .wy3-was::after { transform: scaleX(1); }
+.wy3-now { display: flex; gap: 12px; align-items: center; color: var(--hx-ink); font-weight: 500; opacity: 0; transform: translateX(-10px); transition: opacity .5s ease, transform .6s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 220ms + .6s); }
+.wy.in .wy3-now { opacity: 1; transform: none; }
+.wy3-ex { max-width: 980px; margin: 22px auto 0; }
+.wy3-ex .wy-ex { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 36px; row-gap: 14px; }
+.wy3-ex .wy-ex > * { grid-column: 2; } .wy3-ex .wy-tag, .wy3-ex .wy-ex h3 { grid-column: 1; } .wy3-ex .wy-tag { grid-row: 1; } .wy3-ex .wy-ex h3 { grid-row: 2 / span 3; font-size: clamp(28px, 3vw, 44px); }
+.wy3-ex .wy-flow { grid-row: 1; }
+/* W4 · bento */
+.wy4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 16px; }
+.wy4-big { grid-column: span 2; grid-row: span 2; display: flex; } .wy4-big .wy-ex { flex: 1; justify-content: space-between; }
+.wy4-tile { display: flex; flex-direction: column; gap: 12px; padding: 26px; border-radius: 24px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; transition-delay: calc(var(--i) * 100ms + .1s); }
+.wy.in .wy4-tile { opacity: 1; transform: none; }
+.wy4-tile:hover { box-shadow: 0 30px 60px -34px rgba(42,23,8,.5), 0 0 0 1px rgba(255,95,54,.35); }
+.wy4-tile h3 { font-size: 20px; } .wy4-tile p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--hx-muted); }
+.wy4-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255,95,54,.12); color: var(--intigris-coral); }
+.wy4-ico svg { width: 23px; height: 23px; }
+/* W5 · hub (dark) */
+.wy5 { position: relative; height: 520px; margin-top: 10px; }
+.wy5-lines { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wy5-line { fill: none; stroke: rgba(252,247,235,.14); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.wy5-pulse { fill: none; stroke: var(--intigris-coral); stroke-width: 2.5; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-dasharray: 40 1000; stroke-dashoffset: 40; animation: wyPulse 2.4s linear infinite; filter: drop-shadow(0 0 6px rgba(255,95,54,.9)); }
+@keyframes wyPulse { to { stroke-dashoffset: -400; } }
+.wy5-core { position: absolute; left: 50%; top: 50%; width: 190px; height: 190px; margin: -95px 0 0 -95px; border-radius: 50%; display: grid; place-items: center; align-content: center; gap: 4px; text-align: center; background: radial-gradient(circle at 50% 35%, rgba(255,95,54,.35), rgba(255,95,54,.08) 70%), var(--hx-night); box-shadow: 0 0 0 1px rgba(255,95,54,.45), 0 0 60px -10px rgba(255,95,54,.6); }
+.wy5-ring { position: absolute; inset: -14px; border-radius: 50%; border: 1.5px dashed rgba(255,95,54,.45); animation: x1Spin 24s linear infinite; }
+.wy5-ico { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 16px; background: var(--intigris-coral); color: #fcf7eb; margin-bottom: 6px; } .wy5-ico svg { width: 26px; height: 26px; }
+.wy5-core b { font-size: 18px; font-weight: 500; } .wy5-core small { font-size: 12.5px; opacity: .7; }
+.wy5-card { position: absolute; width: min(330px, 30%); display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 22px; background: rgba(20,12,7,.92); border: 1px solid rgba(252,247,235,.12); opacity: 0; transform: scale(.92); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1), border-color .3s ease; transition-delay: calc(var(--i) * 120ms + .2s); }
+.wy.in .wy5-card { opacity: 1; transform: none; }
+.wy5-card:hover { border-color: rgba(255,95,54,.5); }
+.wy5-card.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.2), transparent 60%); }
+.wy5-card--0 { left: 0; top: 0; } .wy5-card--1 { right: 0; top: 0; } .wy5-card--2 { left: 0; bottom: 0; } .wy5-card--3 { right: 0; bottom: 0; }
+.wy5-card h3 { font-size: 19px; } .wy5-card p { margin: 0; font-size: 14px; line-height: 1.5; color: rgba(252,247,235,.66); }
+.wy5-card .wy4-ico { width: 40px; height: 40px; background: rgba(255,95,54,.18); }
+.wy5-ex { margin-top: 40px; }
+.wy5-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); column-gap: 40px; }
+.wy5-ex .wy-ex > * { grid-column: 2; } .wy5-ex .wy-tag, .wy5-ex .wy-ex h3 { grid-column: 1; } .wy5-ex .wy-tag { grid-row: 1; } .wy5-ex .wy-ex h3 { grid-row: 2 / span 3; } .wy5-ex .wy-flow { grid-row: 1; }
+@media (max-width: 960px) {
+  .wy1, .wy4 { grid-template-columns: 1fr; } .wy4-big { grid-column: auto; grid-row: auto; }
+  .wy2-row { grid-template-columns: 40px 1fr; } .wy2-row p { grid-column: 2; }
+  .wy2-ex .wy-ex, .wy3-ex .wy-ex, .wy5-ex .wy-ex { display: flex; }
+  .wy3 { padding: 6px 20px 12px; } .wy3-h, .wy3-r { gap: 14px; }
+  .wy5 { height: auto; display: grid; gap: 12px; } .wy5-lines, .wy5-core { display: none; } .wy5-card { position: static; width: auto; }
+  .wy-flow { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .wy-list li, .wy3-now, .wy4-tile, .wy5-card, .wy2-row p { opacity: 1 !important; transform: none !important; } .wy2-t::after { clip-path: none !important; } .wy-flow span, .wy5-pulse, .wy5-ring { animation: none; } }
+`;
 const SVC_CSS = `
 /* ===== Our services · scroll story V6 (Bing 2026-12-01) ===== */
 .hx-root > .hx-svc:first-child { padding-top: clamp(96px, 11vw, 150px); }
