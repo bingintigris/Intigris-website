@@ -1155,9 +1155,9 @@ function AiServices() {
 /*  call-to-action card above the questions is the call to action.                                      */
 /*  F2 split / F3 dark numbered / F4 tiles and the old chat-style FAQ: git history 171e96e.              */
 /* ==================================================================== */
-function FqItem({ it, i, open, onToggle, num, tag }) {
+function FqItem({ it, i, open, onToggle, num, tag, glow }) {
   return (
-    <div className={'fq-item' + (open ? ' open' : '')} style={{ '--i': i }}>
+    <div className={'fq-item' + (open ? ' open' : '') + (glow ? ' hx-spot' : '')} style={{ '--i': i }} onPointerMove={glow ? spot : undefined}>
       <button type="button" className="fq-q" id={'fq-q-' + i} aria-expanded={open} aria-controls={'fq-a-' + i} onClick={onToggle}>
         {num && <span className="fq-n hx-mono">{'0' + (i + 1)}</span>}
         <span className="fq-qt">{tag && <span className="fq-tag hx-mono">{it.label}</span>}{it.q}</span>
@@ -1199,14 +1199,17 @@ function AiFaq({ onCta }) {
   const [open, setOpen] = useState(0);
   const [ref, inV] = useIn(.15);
   const toggle = (i) => () => setOpen((o) => (o === i ? -1 : i));
+  /* 'one card' designs to compare (Bing 2026-12-07): ?faq=1 soft · 2 bold · 3 dark card (temporary) */
+  const [v, setV] = useState(0);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('faq')); if (q >= 1 && q <= 3) setV(q); }, []);
   return (
-    <section id="ai-faq" className={'hx-sheet hx-light fq' + (inV ? ' in' : '')} ref={ref}>
+    <section id="ai-faq" className={'hx-sheet hx-light fq' + (v ? ' fq--card fq--q' + v : '') + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
         <div className="ct-wrap"><AiCta onCta={onCta} /></div>
         <div className="fq1">
           {/* Bing 2026-12-07: label 'FAQ', heading 'Questions we get.' (was 'Before you book the call.') */}
           <Head center eyebrow="FAQ" a={tx('Questions', 'Vragen die')} b={tx('we get.', 'we krijgen.')} />
-          <div className="fq-list">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} />)}</div>
+          <div className={'fq-list' + (v ? ' fq-card' : '')}>{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} glow={!!v} />)}</div>
         </div>
       </div>
     </section>
@@ -1335,6 +1338,43 @@ const FAQ_CSS = `
   .fq-a p { padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fq .fq-item { opacity: 1; transform: none; } .fq-a, .fq-a p, .fq-ico { transition: none; } }
+
+/* ===== FAQ as one card: three designs (?faq=1..3, Bing 2026-12-07) ===== */
+.fq--card .fq1 .fq-list { border-top: 0; }
+.fq-card { padding: 10px; border-radius: 30px; background: #fff; box-shadow: 0 30px 70px -40px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); }
+.fq-card .fq-item { border-bottom: 0; border-radius: 20px; transition: background .35s ease, opacity .55s ease, transform .6s cubic-bezier(.22,.61,.36,1); }
+.fq-card .fq-item + .fq-item::after { content: ''; position: absolute; left: 22px; right: 22px; top: 0; height: 1px; background: rgba(42,23,8,.08); transition: opacity .3s ease; }
+.fq-card .fq-item:hover::after, .fq-card .fq-item:hover + .fq-item::after, .fq-card .fq-item.open::after, .fq-card .fq-item.open + .fq-item::after { opacity: 0; }
+.fq-card .fq-q { padding: 22px 22px; }
+.fq-card .fq-a p { padding: 0 72px 24px 22px; }
+.fq-card .fq-item.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.16), transparent 65%); }
+/* Q1 · soft: light orange on hover, soft orange when open */
+.fq--q1 .fq-card .fq-item:hover { background: rgba(255,95,54,.06); }
+.fq--q1 .fq-card .fq-item.open { background: rgba(255,95,54,.11); }
+.fq--q1 .fq-card .fq-item.open .fq-a p { color: rgba(42,23,8,.78); }
+/* Q2 · bold: light orange on hover, the open question fills with coral */
+.fq--q2 .fq-card .fq-item:hover { background: rgba(255,95,54,.07); }
+.fq--q2 .fq-card .fq-item.open { background: linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 55%, #e04a20 100%); box-shadow: 0 20px 40px -24px rgba(200,65,26,.7); }
+.fq--q2 .fq-card .fq-item.open .fq-qt { color: #fff; }
+.fq--q2 .fq-card .fq-item.open .fq-a p { color: rgba(255,255,255,.92); }
+.fq--q2 .fq-card .fq-item.open .fq-ico { background: #fff; }
+.fq--q2 .fq-card .fq-item.open .fq-ico::before, .fq--q2 .fq-card .fq-item.open .fq-ico::after { background: var(--intigris-coral); }
+.fq--q2 .fq-card .fq-item.open.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 65%); }
+/* Q3 · dark card: orange glow on hover, the open question fills with coral */
+.fq--q3 .fq-card { background: var(--hx-night); box-shadow: 0 40px 80px -40px rgba(14,8,4,.7); }
+.fq--q3 .fq-card .fq-item + .fq-item::after { background: rgba(252,247,235,.1); }
+.fq--q3 .fq-card .fq-qt { color: #fcf7eb; }
+.fq--q3 .fq-card .fq-q:hover .fq-qt { color: #ff8a6a; }
+.fq--q3 .fq-card .fq-item:hover { background: rgba(255,95,54,.1); }
+.fq--q3 .fq-card .fq-item.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.24), transparent 65%); }
+.fq--q3 .fq-card .fq-ico { background: rgba(252,247,235,.1); }
+.fq--q3 .fq-card .fq-item.open { background: linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 55%, #e04a20 100%); }
+.fq--q3 .fq-card .fq-item.open .fq-qt { color: #fff; }
+.fq--q3 .fq-card .fq-item.open .fq-a p { color: rgba(255,255,255,.92); }
+.fq--q3 .fq-card .fq-item.open .fq-ico { background: #fff; }
+.fq--q3 .fq-card .fq-item.open .fq-ico::before, .fq--q3 .fq-card .fq-item.open .fq-ico::after { background: var(--intigris-coral); }
+.fq--q3 .fq-card .fq-item.open.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 65%); }
+@media (max-width: 900px) { .fq-card .fq-a p { padding-right: 22px; } }
 
 /* ===== Big call-to-action card above the FAQ: K2 coral, white button (Bing 2026-12-07) ===== */
 .ct-wrap { margin-bottom: clamp(72px, 9vw, 120px); }
