@@ -935,6 +935,9 @@ function LadderPath() {
      cards unfold their text, the pin is removed and the scroll position is corrected so nothing on
      screen moves. Scrolling back up passes a still overview; no replay (until a page reload). */
   const [settled, setSettled] = useState(false);
+  /* colour schemes to compare (Bing 2026-12-07): ?lad=1 dark · 2 coral · 3 sand · 4 brown & coral (temporary) */
+  const [tone, setTone] = useState(0);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('lad')); if (q >= 1 && q <= 4) setTone(q); }, []);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -967,7 +970,7 @@ function LadderPath() {
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (tone ? ' hx-pp--c' + tone : '') + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
           <div className="container-wide hx-pp-inner">
@@ -1317,6 +1320,52 @@ const FAQ_CSS = `
   .fq-a p { padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fq .fq-item { opacity: 1; transform: none; } .fq-a, .fq-a p, .fq-ico { transition: none; } }
+
+/* ===== Agentris ladder: colour schemes to compare (?lad=1..4, Bing 2026-12-07) ===== */
+/* every scheme is its own sheet: it slides over 'Why Intigris' with a rounded top */
+.wy + .hx-ladder[class*="hx-pp--c"] { margin-top: calc(-1 * clamp(28px, 4vw, 56px)); border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; box-shadow: 0 -30px 60px -30px rgba(14,8,4,.35); }
+/* C1 · dark */
+.hx-pp--c1 { background: radial-gradient(70% 40% at 50% 0%, rgba(255,95,54,.12), transparent 70%), var(--hx-night); color: #fcf7eb; }
+.hx-pp--c1 .hx-h2 { color: #fcf7eb; } .hx-pp--c1 .hx-lede { color: rgba(252,247,235,.7); }
+.hx-pp--c1 .hx-pp-line { background: rgba(252,247,235,.12); }
+.hx-pp--c1 .hx-pp-node:not(.on) { background: rgba(252,247,235,.06); color: rgba(252,247,235,.4); border-color: rgba(252,247,235,.12); }
+.hx-pp--c1 .hx-pp-head { background: var(--hx-night); }
+.hx-pp--c1 .hx-pp-card { background: rgba(252,247,235,.05); border-color: rgba(252,247,235,.1); color: #fcf7eb; }
+.hx-pp--c1 .hx-pp-card p { color: rgba(252,247,235,.7); }
+.hx-pp--c1 .hx-pp-scene { background: rgba(252,247,235,.05); } .hx-pp--c1 .hx-pp-scene-idle { color: rgba(252,247,235,.35); }
+.hx-pp--c1.armed .hx-pp-card.cur { background: #1c120b; box-shadow: 0 40px 80px -30px rgba(0,0,0,.8), 0 0 0 1.5px rgba(255,95,54,.7), 0 0 50px -10px rgba(255,95,54,.45); }
+.hx-pp--c1.is-settled .hx-pp-card { background: #1a110a; box-shadow: 0 30px 60px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,95,54,.4); }
+/* C2 · coral (hero gradient) */
+.hx-pp--c2 { background: linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 45%, var(--intigris-coral-700, #d9481f) 85%, #b23a14 100%); color: #fcf7eb; }
+.hx-pp--c2 .hx-eyebrow { color: var(--intigris-dark-brown, #402301); }
+.hx-pp--c2 .hx-h2 { color: #fcf7eb; } .hx-pp--c2 .hx-h2 em { color: var(--intigris-dark-brown, #402301); } .hx-pp--c2 .hx-lede { color: rgba(252,247,235,.9); }
+.hx-pp--c2 .hx-pp-line { background: rgba(255,255,255,.22); } .hx-pp--c2 .hx-pp-line i { background: #fcf7eb; box-shadow: 0 0 18px rgba(255,255,255,.6); }
+.hx-pp--c2 .hx-pp-head { border-color: #fcf7eb; background: var(--intigris-coral); }
+.hx-pp--c2 .hx-pp-node:not(.on) { background: rgba(255,255,255,.16); color: rgba(252,247,235,.75); border-color: rgba(255,255,255,.28); }
+.hx-pp--c2 .hx-pp-node.on { background: #fcf7eb; color: var(--intigris-coral); }
+.hx-pp--c2 .hx-pp-node.cur { box-shadow: 0 0 0 10px rgba(255,255,255,.2), 0 18px 40px -12px rgba(64,35,1,.6); }
+.hx-pp--c2 .hx-pp-card { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.26); color: #fcf7eb; }
+.hx-pp--c2 .hx-pp-card p { color: rgba(252,247,235,.85); } .hx-pp--c2 .hx-pp-card li::before, .hx-pp--c2 .hx-stage-n { color: #fcf7eb; }
+.hx-pp--c2 .hx-pp-scene { background: rgba(255,255,255,.12); } .hx-pp--c2 .hx-pp-scene-idle { color: rgba(252,247,235,.6); }
+.hx-pp--c2.armed .hx-pp-card.cur, .hx-pp--c2.is-settled .hx-pp-card { box-shadow: 0 40px 80px -30px rgba(64,35,1,.7); }
+.hx-pp--c2.armed .hx-pp-card.cur .hx-stage-n, .hx-pp--c2.is-settled .hx-stage-n, .hx-pp--c2.armed .hx-pp-card.cur li::before, .hx-pp--c2.is-settled .hx-pp-card li::before { color: var(--hx-coral); }
+/* C3 · sand */
+.hx-pp--c3 { background: #efe3cd; }
+.hx-pp--c3 .hx-pp-line { background: rgba(42,23,8,.12); }
+.hx-pp--c3 .hx-pp-card { box-shadow: 0 20px 40px -32px rgba(64,35,1,.45); }
+.hx-pp--c3 .hx-pp-scene { background: #f6efe2; }
+/* C4 · Intigris brown, coral cards */
+.hx-pp--c4 { background: radial-gradient(70% 45% at 50% 0%, rgba(255,95,54,.16), transparent 70%), var(--intigris-dark-brown, #402301); color: #fcf7eb; }
+.hx-pp--c4 .hx-h2 { color: #fcf7eb; } .hx-pp--c4 .hx-lede { color: rgba(252,247,235,.72); }
+.hx-pp--c4 .hx-pp-line { background: rgba(252,247,235,.14); }
+.hx-pp--c4 .hx-pp-head { background: var(--intigris-dark-brown, #402301); }
+.hx-pp--c4 .hx-pp-node:not(.on) { background: rgba(252,247,235,.08); color: rgba(252,247,235,.45); border-color: rgba(252,247,235,.14); }
+.hx-pp--c4 .hx-pp-card { background: rgba(252,247,235,.07); border-color: rgba(252,247,235,.12); color: #fcf7eb; }
+.hx-pp--c4 .hx-pp-card p { color: rgba(252,247,235,.72); }
+.hx-pp--c4 .hx-pp-scene { background: rgba(252,247,235,.06); } .hx-pp--c4 .hx-pp-scene-idle { color: rgba(252,247,235,.35); }
+.hx-pp--c4.armed .hx-pp-card.cur, .hx-pp--c4.is-settled .hx-pp-card { background: linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; box-shadow: 0 40px 80px -30px rgba(20,8,2,.7); }
+.hx-pp--c4.armed .hx-pp-card.cur p, .hx-pp--c4.is-settled .hx-pp-card p { color: rgba(252,247,235,.9); }
+.hx-pp--c4.armed .hx-pp-card.cur .hx-stage-n, .hx-pp--c4.is-settled .hx-stage-n, .hx-pp--c4.armed .hx-pp-card.cur li::before, .hx-pp--c4.is-settled .hx-pp-card li::before { color: #2a1300; }
 `;
 const WHY_CSS = `
 /* ===== Why Intigris (W1, Bing 2026-12-07) ===== */
