@@ -219,8 +219,11 @@ function SiteFooter({ divider }) {
             </div>
           </div>
 
-          {COL(tx('SERVICES', 'DIENSTEN'), [{ label: 'Sales Cloud', href: lp("/quickstarts/sales-cloud") }, { label: 'Field Service', href: lp("/quickstarts/field-service") }, { label: 'Service Cloud', href: lp("/quickstarts/service-cloud") }, 'Integrations', { label: 'Agentforce', href: lp("/quickstarts/agentforce") }, 'Data 360', 'FieldBuddy', 'Experience Cloud'])}
-          {COL(tx('SOLUTIONS', 'OPLOSSINGEN'), ['Salesforce Consulting', 'Integration Development', 'Field Service Consulting', { label: tx('Salesforce Quickstarts', 'Salesforce Quickstarts'), href: lp("/quickstarts") }, 'ISA Academy'])}
+          {/* Bing 2026-12-07: AI solutions | Salesforce solutions (the former 'Services' list) | Company.
+              The former 'Solutions' column (Salesforce Consulting, Integration Development, Field Service Consulting,
+              Salesforce Quickstarts, ISA Academy) was dropped. /ai-workshops and /ai-implementations are future pages. */}
+          {COL(tx('AI SOLUTIONS', 'AI-OPLOSSINGEN'), [{ label: 'Workshops', href: lp("/ai-workshops") }, { label: tx('AI-ify scan', 'AI-ify-scan'), href: lp("/ai-ify-scan") }, { label: tx('Implementations', 'Implementaties'), href: lp("/ai-implementations") }])}
+          {COL(tx('SALESFORCE SOLUTIONS', 'SALESFORCE-OPLOSSINGEN'), [{ label: 'Sales Cloud', href: lp("/quickstarts/sales-cloud") }, { label: 'Field Service', href: lp("/quickstarts/field-service") }, { label: 'Service Cloud', href: lp("/quickstarts/service-cloud") }, 'Integrations', { label: 'Agentforce', href: lp("/quickstarts/agentforce") }, 'Data 360', 'FieldBuddy', 'Experience Cloud'])}
           {COL(tx('COMPANY', 'BEDRIJF'), [{ label: tx('About', 'Over ons'), href: lp("/company") }, { label: 'Blog', href: lp("/blog") }, { label: tx('Careers', 'Werken bij'), href: lp("/careers") }, { label: tx('Contact', 'Contact'), href: lp("/contact") }, 'LinkedIn', { label: tx('Admin', 'Admin'), href: 'https://intigris-admin.netlify.app' }])}
         </div>
 
