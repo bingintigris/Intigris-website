@@ -1144,8 +1144,10 @@ function AiServices() {
                   <span className="x2-vt">{s.t}</span>
                   {!ord && <div className="svs6-vis"><SvsVis k={s.k} /></div>}
                   <div className="x2-body">
-                    <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3><p>{s.d}</p>
+                    <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3>
+                    {/* ?svo=1 (Bing 2026-12-07): title, then the animation, then the subtitle, then the ticks */}
                     {ord && <div className="svs6-vis svs6-vis--in"><SvsVis k={s.k} /></div>}
+                    <p>{s.d}</p>
                     <SvList li={s.li} />
                     <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
                   </div>
