@@ -1266,6 +1266,13 @@ const SVC_CSS = `
 .x2-p--coral .sv-li li::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23ff5f36' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; }
 .x2-p--coral .x2-btn, .x2-p--night .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
+/* link hover (Bing 2026-12-07): the button lifts with a soft shadow, the arrow nudges right */
+.x2-btn { transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background-size .4s cubic-bezier(.22,.61,.36,1); }
+.x2-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); }
+.x2-btn:hover .hx-arrow { transform: translateX(5px); }
+/* in the final card view the link is plain text: an underline draws in from the left instead of the lift */
+.hx-svs.is-ov .x2-p .x2-btn { padding-bottom: 3px; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px; }
+.hx-svs.is-ov .x2-p .x2-btn:hover { transform: none; box-shadow: none; background-size: 100% 1.5px; }
 /* progress dots while pinned */
 .svs-dots { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
 .svs-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(42,23,8,.18); transition: width .4s ease, background .4s ease; }
