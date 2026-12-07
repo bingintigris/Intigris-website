@@ -1396,6 +1396,8 @@ const FAQ_CSS = `
 .svs--order .x2-body p { max-width: 38em; }
 .svs--order .x2-p .x2-btn { margin-top: auto; }
 .svs--order .x2-body h3 { font-size: clamp(28px, 2.8vw, 44px); }
+/* bigger titles while scrolling, when the open card has room (Bing 2026-12-07); the settled overview keeps its smaller size so titles stay on one row */
+@media (min-width: 900px) { .hx-svs.svs--order:not(.is-ov) .x2-p.on .x2-body h3 { font-size: clamp(40px, 4.2vw, 64px); } }
 .hx-svs.svs--order.is-ov .x2-body { gap: 12px; }
 .hx-svs.svs--order.is-ov .svs6-vis--in { margin: 6px 0 4px; }
 /* more room between title → animation → subtitle → ticks (Bing 2026-12-07: it felt squashed) */
