@@ -1608,7 +1608,7 @@ const LADDER_CSS = `
 .hx-pp-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; align-items: stretch; } /* equal heights */
 .hx-pp-card { display: flex; flex-direction: column; } .hx-pp-card .hx-textlink { margin-top: auto; align-self: flex-start; }
 .hx-pp-card { padding: 22px 22px 22px; border-radius: 24px; background: #fff; border: 1px solid rgba(42,23,8,.08); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1), background .5s ease, color .5s ease, box-shadow .5s ease; }
-.hx-pp-card h3 { margin: 6px 0 8px; font-size: 30px; font-weight: 500; letter-spacing: -.035em; color: inherit; }
+.hx-pp-card h3 { margin: 6px 0 8px; font-size: clamp(34px, 2.9vw, 42px); font-weight: 500; letter-spacing: -.04em; line-height: 1.02; /* bigger (Bing 2026-12-07; was 30px) */ color: inherit; }
 .hx-pp-card p { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; color: var(--hx-muted); }
 .hx-pp-card ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; } .hx-pp-card li { position: relative; padding-left: 20px; font-size: 13.5px; } .hx-pp-card li::before { content: '→'; position: absolute; left: 0; color: var(--hx-coral); }
 .hx-pp.armed .hx-pp-card { opacity: .35; transform: translateY(12px); }
@@ -2210,7 +2210,7 @@ const HX_CSS = `
   .hx-rail, .hx-stage { display: none; }
   .hx-ladder-mobile { display: grid; gap: 12px; margin-top: 24px; }
   .hx-mstep { padding: 24px; border-radius: 24px; background: #fff; border: 1px solid rgba(42,23,8,.08); }
-  .hx-mstep .hx-mono { color: var(--hx-coral); } .hx-mstep h3 { margin: 6px 0 8px; font-size: 32px; font-weight: 500; letter-spacing: -.03em; } .hx-mstep p { margin: 0 0 12px; color: var(--hx-muted); }
+  .hx-mstep .hx-mono { color: var(--hx-coral); } .hx-mstep h3 { margin: 6px 0 8px; font-size: 38px; font-weight: 500; letter-spacing: -.03em; } .hx-mstep p { margin: 0 0 12px; color: var(--hx-muted); }
   .hx-method { padding-top: clamp(80px, 12vw, 120px); }
   .hx-mth-sticky { position: static; height: auto; overflow: visible; }
   .hx-mth-rail { flex-direction: column; width: auto; padding: 0 20px; transform: none !important; }
