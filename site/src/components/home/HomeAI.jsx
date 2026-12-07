@@ -891,14 +891,20 @@ function AiWhy() {
 /* ==================================================================== */
 /*  8 · FAQ as a chat with Frank                                         */
 /* ==================================================================== */
+/* FAQ (Bing 2026-12-07): the four questions from the Agentris concept site ('Over AI-ify', bottom of its AI-ify page)
+   come first, in its wording (our earlier versions of these four overlapped and were replaced); then our own three. */
 const AI_FAQ = () => [
+  { label: tx('Systems', 'Systemen'), q: tx('Does AI-ify work with our systems?', 'Werkt AI-ify met onze systemen?'),
+    a: tx('Yes. AI-ify is system-independent and works for every process and every system: CRM, ERP, email, documents and planning.', 'Ja. AI-ify is systeemonafhankelijk en werkt voor elk proces en elk systeem: CRM, ERP, mail, documenten en planning.') },
+  { label: tx('Tools', 'Tools'), q: tx('Which AI tools and models do you use?', 'Welke AI-tools en modellen gebruiken jullie?'),
+    a: tx('That depends on your situation, your existing licences and your requirements for data and cost. We work with Claude, ChatGPT, Copilot, Gemini, n8n and open-source models, among others.', 'Dat hangt af van je situatie, je bestaande licenties en je eisen aan data en kosten. We werken onder meer met Claude, ChatGPT, Copilot, Gemini, n8n en open-source modellen.') },
+  { label: tx('Data', 'Data'), q: tx('What happens to our data?', 'Wat gebeurt er met onze data?'),
+    a: tx('We make agreements on data, security and processing up front (a data processing agreement). Where needed, we choose models and hosting within the EU.', 'We maken vooraf afspraken over data, beveiliging en verwerking (verwerkersovereenkomst). Waar nodig kiezen we voor modellen en hosting binnen de EU.') },
+  { label: tx('No-go', 'No-go'), q: tx('What if the scan shows that AI doesn’t pay off?', 'Wat als de scan laat zien dat AI niet loont?'),
+    a: tx('Then we tell you. Every phase ends with a go/no-go; you’re never locked in.', 'Dan zeggen we dat. Elke fase eindigt met een go/no-go; je zit nergens aan vast.') },
   { label: tx('Where to start', 'Waar begin je'), q: tx('We’re new to AI. Where do we start?', 'We zijn nieuw met AI. Waar beginnen we?'), a: tx('With the AI Readiness Scan: a short check of where you stand and where AI pays off, with a written report in about two working days. Or with a Basic workshop, so your whole team starts on the same page.', 'Met de AI Readiness Scan: een korte check van waar je staat en waar AI loont, met een rapport binnen zo’n twee werkdagen. Of met een Basis-workshop, zodat je hele team vanaf dezelfde plek start.') },
-  { label: tx('Systems', 'Systemen'), q: tx('Does this work with our systems?', 'Werkt dit met onze systemen?'), a: tx('Yes. AI-ify is system-independent and works for any process: CRM, ERP, email, documents and planning. We work with what you already have.', 'Ja. AI-ify is systeemonafhankelijk en werkt voor elk proces: CRM, ERP, mail, documenten en planning. We werken met wat je al hebt.') },
-  { label: tx('Tools', 'Tools'), q: tx('Which AI tools and models do you use?', 'Welke AI-tools en modellen gebruiken jullie?'), a: tx('That depends on your situation, your existing licences and your requirements for data and cost. We work with Claude, ChatGPT, Copilot, Gemini, n8n and open-source models, among others.', 'Dat hangt af van je situatie, je bestaande licenties en je eisen aan data en kosten. We werken onder meer met Claude, ChatGPT, Copilot, Gemini, n8n en open-source modellen.') },
-  { label: tx('Data', 'Data'), q: tx('What happens to our data?', 'Wat gebeurt er met onze data?'), a: tx('We agree on data, security and processing up front, in a data processing agreement. Where needed we choose models and hosting inside the EU.', 'We maken vooraf afspraken over data, beveiliging en verwerking, in een verwerkersovereenkomst. Waar nodig kiezen we voor modellen en hosting binnen de EU.') },
   { label: tx('Workshop or scan', 'Workshop of scan'), q: tx('Advanced workshop or AI-ify scan?', 'Advanced-workshop of AI-ify-scan?'), a: tx('The Advanced workshop is a day with your team where we find opportunities together. The AI-ify scan is a deeper analysis by our consultants, with interviews, time measurements and a business case per use case.', 'De Advanced-workshop is een dag met je team waarin we samen kansen vinden. De AI-ify-scan is een diepere analyse door onze consultants, met interviews, tijdsmetingen en een business case per use case.') },
   { label: tx('AI Act', 'AI Act'), q: tx('What does the AI literacy duty actually ask?', 'Wat vraagt de AI-geletterdheidsplicht precies?'), a: tx('Article 4 of the AI Act asks organisations to take measures that support their staff’s AI literacy. There is no required level and no required certificate. A documented training is a practical way to meet it.', 'Artikel 4 van de AI Act vraagt organisaties maatregelen te nemen om de AI-geletterdheid van medewerkers te ondersteunen. Er geldt geen verplicht niveau en geen verplicht certificaat. Een gedocumenteerde training is een praktische manier om dit in te vullen.') },
-  { label: tx('No-go', 'No-go'), q: tx('What if AI doesn’t pay off for us?', 'En als AI voor ons niet loont?'), a: tx('Then we tell you. Every phase ends with a go/no-go, so you’re never locked in.', 'Dan zeggen we dat. Elke fase eindigt met een go/no-go, dus je zit nergens aan vast.') },
 ];
 
 /* ==================================================================== */
@@ -1196,7 +1202,7 @@ function AiCta({ onCta }) {
 
 function AiFaq({ onCta }) {
   const items = AI_FAQ();
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(-1); /* all closed until someone clicks a question (Bing 2026-12-07) */
   const [ref, inV] = useIn(.15);
   const toggle = (i) => () => setOpen((o) => (o === i ? -1 : i));
   return (
