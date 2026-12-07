@@ -210,12 +210,15 @@ function SiteFooter({ divider }) {
               Amsterdam, Noord-Holland<br/>
               {tx('The Netherlands', 'Nederland')}
             </div>
-            <div style={{
-              marginTop: 14,
-              fontSize: 16, color: 'rgba(64,35,1,0.9)', lineHeight: 1.55, fontWeight: 400,
-            }}>
-              {/* Class, not inline styles, so the :hover rule below can win. */}
-              <a href="mailto:info@intigris.nl" className="footer-email">info@intigris.nl</a>
+            <div style={{ marginTop: 22 }}>
+              {/* The email as a button, like 'Plan a call' in the coral card (Bing 2026-12-07): envelope icon, address, arrow. */}
+              <a href="mailto:info@intigris.nl" className="footer-mail-btn">
+                <svg className="footer-mail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7l8 6 8-6" />
+                </svg>
+                info@intigris.nl
+                <span className="footer-mail-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
 
@@ -284,8 +287,24 @@ function SiteFooter({ divider }) {
         .footer-legal a:focus-visible::after,
         .footer-email:hover::after,
         .footer-email:focus-visible::after { transform: scaleX(1); }
-        /* The email (Bing 2026-12-07): coral, with a light coral line always underneath;
-           on hover a solid line runs across it from the left. */
+        /* The email as a button (Bing 2026-12-07), like 'Plan a call' in the coral card:
+           white, the card's rounded corners, coral envelope left, arrow right; lifts on hover. */
+        .footer-mail-btn {
+          display: inline-flex; align-items: center; gap: 10px;
+          padding: 14px 20px; border-radius: 16px;
+          background: #fff; color: var(--intigris-dark-brown); text-decoration: none;
+          font-size: 15.5px; font-weight: 500;
+          box-shadow: 0 14px 30px -18px rgba(64,35,1,.45), 0 0 0 1px rgba(64,35,1,.08);
+          transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
+        }
+        .footer-mail-btn:hover, .footer-mail-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 36px -16px rgba(64,35,1,.5), 0 0 0 1px rgba(255,95,54,.35); outline: none; }
+        .footer-mail-ico { width: 19px; height: 19px; flex: none; color: var(--intigris-coral); }
+        .footer-mail-btn:hover .footer-mail-ico { animation: footerMailHop .6s ease; }
+        @keyframes footerMailHop { 0%, 100% { transform: none; } 35% { transform: translateY(-3px) rotate(-8deg); } 65% { transform: translateY(1px) rotate(4deg); } }
+        .footer-mail-arrow { display: inline-block; transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+        .footer-mail-btn:hover .footer-mail-arrow { transform: translateX(5px); }
+        @media (prefers-reduced-motion: reduce) { .footer-mail-btn:hover .footer-mail-ico { animation: none; } }
+        /* (earlier email link style, no longer used) */
         .footer-email { color: var(--intigris-coral); }
         .footer-email::before {
           content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px;
