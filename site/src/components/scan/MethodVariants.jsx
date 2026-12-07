@@ -7,6 +7,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { Head, useGsap, useIn, spot, reduced, STEPS } from '../home/HomeAI.jsx';
+import { Bento } from './BentoVariants.jsx'; /* ?mv=6..8: two bento sections (Bing 2026-12-07) */
 
 const pad = (n) => String(n).padStart(2, '0');
 const OUT = () => [
@@ -195,7 +196,8 @@ function M5() {
   );
 }
 
-export function MethodVariant({ v }) {
+export function MethodVariant({ v, onCta }) {
+  if (v >= 6) return <Bento v={v - 5} onCta={onCta} />;
   const C = [null, M1, M2, M3, M4, M5][v];
   return <>{C && <C />}<style dangerouslySetInnerHTML={{ __html: MV_CSS }} /></>;
 }

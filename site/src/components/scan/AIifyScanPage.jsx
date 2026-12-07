@@ -239,12 +239,12 @@ function SiteAIifyScanPage({ onCta }) {
   const ref = useRef(null);
   useHeadingReveal(ref, '.hx-split');
   const [mv, setMv] = useState(0);
-  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('mv'); if (v >= 1 && v <= 5) setMv(v); }, []);
+  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('mv'); if (v >= 1 && v <= 8) setMv(v); }, []);
   return (
     <>
       <ScanHero onCta={onCta} />
       <div className="hx-root hx-root--scan2" ref={ref}>
-        {mv ? <MethodVariant v={mv} /> : <ScanMethod />}
+        {mv ? <MethodVariant v={mv} onCta={onCta} /> : <ScanMethod />}
         <ScanPackages onCta={onCta} />
         <ScanScore onCta={onCta} />
         <AiFaq onCta={onCta} id="scan-faq" items={SCAN_FAQ()} a={tx('Questions about', 'Vragen over')} b={tx('AI-ify.', 'AI-ify.')} />
