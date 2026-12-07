@@ -1520,8 +1520,7 @@ const SVC_CSS = `
 .hx-svs.is-ov .svs6-n { display: block; }
 .hx-svs.is-ov .x2-body h3 { font-size: clamp(22px, 1.9vw, 28px); letter-spacing: -.03em; line-height: 1.08; }
 .hx-svs.is-ov .x2-body p { font-size: 15px; line-height: 1.5; opacity: .82; }
-.hx-svs.is-ov .x2-p .x2-btn { margin-top: auto; padding: 0; border-radius: 0; background: none; color: var(--hx-coral) !important; font-size: 15px; }
-.hx-svs.is-ov .x2-p--coral .x2-btn { color: #fcf7eb !important; }
+.hx-svs.is-ov .x2-p .x2-btn { margin-top: auto; }
 @keyframes svsOv { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 .x2-p { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 30px; padding: 28px; border: 1px solid rgba(42,23,8,.08); transition: box-shadow .4s ease; }
 .x2-p.on { box-shadow: 0 40px 80px -40px rgba(42,23,8,.5); }
@@ -1554,15 +1553,16 @@ const SVC_CSS = `
 .x2-p--night.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.22), transparent 60%); }
 .x2-p--coral.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.24), transparent 60%); }
 .x2-p--coral .sv-li li::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23ff5f36' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
-.x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; }
+/* card buttons (Bing 2026-12-07): 16px corners like the Plan a call / footer mail buttons, same look while scrolling and settled */
+.x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 14px 22px; border-radius: 16px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; line-height: 1; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background-color .3s ease, color .3s ease; }
 .x2-p--coral .x2-btn, .x2-p--night .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
-/* link hover (Bing 2026-12-07): the button lifts with a soft shadow, the arrow nudges right */
-.x2-btn { transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background-size .4s cubic-bezier(.22,.61,.36,1); }
-.x2-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgba(42,23,8,.55); }
+.x2-btn .hx-arrow { transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+/* hover: lift + soft shadow, arrow nudges right, fill shifts per card colour */
+.x2-btn:hover { transform: translateY(-2px); }
 .x2-btn:hover .hx-arrow { transform: translateX(5px); }
-/* in the final card view the link is plain text: an underline draws in from the left instead of the lift */
-.hx-svs.is-ov .x2-p .x2-btn { padding-bottom: 3px; background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1.5px; }
-.hx-svs.is-ov .x2-p .x2-btn:hover { transform: none; box-shadow: none; background-size: 100% 1.5px; }
+.x2-p--cream .x2-btn:hover { background: var(--intigris-coral); box-shadow: 0 14px 28px -12px rgba(255,95,54,.7); }
+.x2-p--coral .x2-btn:hover { background: #fff; color: var(--intigris-coral) !important; box-shadow: 0 14px 28px -12px rgba(80,20,0,.55); }
+.x2-p--night .x2-btn:hover { background: var(--intigris-coral); color: #fcf7eb !important; box-shadow: 0 14px 28px -12px rgba(255,95,54,.6); }
 /* progress dots while pinned */
 .svs-dots { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
 .svs-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(42,23,8,.18); transition: width .4s ease, background .4s ease; }
