@@ -1402,6 +1402,11 @@ const FAQ_CSS = `
 .svs--order .x2-body h3 { font-size: clamp(28px, 2.8vw, 44px); }
 .hx-svs.svs--order.is-ov .x2-body { gap: 12px; }
 .hx-svs.svs--order.is-ov .svs6-vis--in { margin: 6px 0 4px; }
+/* more room between title → animation → subtitle → ticks (Bing 2026-12-07: it felt squashed) */
+.svs--order .x2-p .svs6-vis--in { margin: 14px 0 10px; }
+.svs--order .x2-p .x2-body .sv-li { margin-top: 10px; }
+.hx-svs.svs--order.is-ov .x2-p .svs6-vis--in { margin: 12px 0 8px; }
+.hx-svs.svs--order.is-ov .x2-p .x2-body .sv-li { margin-top: 8px; }
 /* ===== Agentris ladder: coral with white cards (C5, Bing 2026-12-07; C1 dark / C3 sand / C4 brown: git 083340a) ===== */
 /* its own sheet: slides over 'Why Intigris' with a rounded top */
 .wy + .hx-ladder { margin-top: calc(-1 * clamp(28px, 4vw, 56px)); border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; box-shadow: 0 -30px 60px -30px rgba(14,8,4,.35); }
