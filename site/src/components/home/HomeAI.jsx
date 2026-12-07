@@ -1555,14 +1555,15 @@ const SVC_CSS = `
 .x2-p--coral .sv-li li::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.4 6.3l2.3 2.3 4.9-5' fill='none' stroke='%23ff5f36' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 /* card buttons (Bing 2026-12-07): 16px corners like the Plan a call / footer mail buttons, same look while scrolling and settled */
 .x2-btn { align-self: flex-start; display: inline-flex; gap: 10px; align-items: center; padding: 14px 22px; border-radius: 16px; background: var(--hx-ink); color: #fcf7eb !important; font-weight: 500; font-size: 15px; line-height: 1; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background-color .3s ease, color .3s ease; }
-.x2-p--coral .x2-btn, .x2-p--night .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
+.x2-p--coral .x2-btn { background: #fcf7eb; color: var(--hx-ink) !important; }
+.x2-p--night .x2-btn { background: var(--intigris-coral); color: #fff !important; } /* brown card: coral button, inverts on hover (Bing 2026-12-07) */
 .x2-btn .hx-arrow { transition: transform .3s cubic-bezier(.22,.61,.36,1); }
 /* hover: lift + soft shadow, arrow nudges right, fill shifts per card colour */
 .x2-btn:hover { transform: translateY(-2px); }
 .x2-btn:hover .hx-arrow { transform: translateX(5px); }
 .x2-p--cream .x2-btn:hover { background: var(--intigris-coral); box-shadow: 0 14px 28px -12px rgba(255,95,54,.7); }
 .x2-p--coral .x2-btn:hover { background: #fff; color: var(--intigris-coral) !important; box-shadow: 0 14px 28px -12px rgba(80,20,0,.55); }
-.x2-p--night .x2-btn:hover { background: var(--intigris-coral); color: #fcf7eb !important; box-shadow: 0 14px 28px -12px rgba(255,95,54,.6); }
+.x2-p--night .x2-btn:hover { background: #fff; color: var(--intigris-coral) !important; box-shadow: 0 14px 28px -12px rgba(255,95,54,.6); }
 /* progress dots while pinned */
 .svs-dots { display: flex; justify-content: center; gap: 8px; margin-top: 26px; }
 .svs-dots i { width: 8px; height: 8px; border-radius: 99px; background: rgba(42,23,8,.18); transition: width .4s ease, background .4s ease; }
