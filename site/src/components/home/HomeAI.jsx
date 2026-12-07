@@ -1328,9 +1328,12 @@ const FAQ_CSS = `
 .hx-pp--coral .hx-h2 { color: #fcf7eb; } .hx-pp--coral .hx-h2 em { color: var(--intigris-dark-brown, #402301); } .hx-pp--coral .hx-lede { color: rgba(252,247,235,.9); }
 .hx-pp--coral .hx-pp-line { background: rgba(255,255,255,.22); } .hx-pp--coral .hx-pp-line i { background: #fcf7eb; box-shadow: 0 0 18px rgba(255,255,255,.6); }
 .hx-pp--coral .hx-pp-head { border-color: #fcf7eb; background: var(--intigris-coral); }
-.hx-pp--coral .hx-pp-node:not(.on) { background: rgba(255,255,255,.16); color: rgba(252,247,235,.75); border-color: rgba(255,255,255,.28); }
-.hx-pp--coral .hx-pp-node.on { background: #fcf7eb; color: var(--intigris-coral); }
-.hx-pp--coral .hx-pp-node.cur { box-shadow: 0 0 0 10px rgba(255,255,255,.2), 0 18px 40px -12px rgba(64,35,1,.6); }
+/* timeline icons: solid, glossy tiles so the line behind them doesn't show through (Bing 2026-12-07) */
+.hx-pp--coral .hx-pp-node:not(.on) { background: linear-gradient(180deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.08) 55%, rgba(255,255,255,0) 100%), #ff6a40; color: #fcf7eb; border-color: rgba(255,255,255,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 4px rgba(120,30,0,.18), 0 10px 22px -12px rgba(110,30,0,.55); }
+.hx-pp--coral .hx-pp-node.on { background: linear-gradient(180deg, #ffffff 0%, #fcf7eb 55%, #f1e4cc 100%); color: var(--intigris-coral); border-color: rgba(255,255,255,.9);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(64,35,1,.1), 0 10px 22px -12px rgba(64,35,1,.5); }
+.hx-pp--coral .hx-pp-node.cur { box-shadow: inset 0 1px 0 #fff, inset 0 -2px 4px rgba(64,35,1,.1), 0 0 0 10px rgba(255,255,255,.2), 0 18px 40px -12px rgba(64,35,1,.6); }
 .hx-pp--coral .hx-pp-card { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.26); color: #fcf7eb; }
 .hx-pp--coral .hx-pp-card p { color: rgba(252,247,235,.85); } .hx-pp--coral .hx-pp-card li::before, .hx-pp--coral .hx-stage-n { color: #fcf7eb; }
 .hx-pp--coral .hx-pp-scene { background: rgba(255,255,255,.12); } .hx-pp--coral .hx-pp-scene-idle { color: rgba(252,247,235,.6); }
