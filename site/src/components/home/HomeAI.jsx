@@ -937,7 +937,7 @@ function LadderPath() {
   const [settled, setSettled] = useState(false);
   /* colour schemes to compare (Bing 2026-12-07): ?lad=1 dark · 2 coral · 3 sand · 4 brown & coral (temporary) */
   const [tone, setTone] = useState(0);
-  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('lad')); if (q >= 1 && q <= 4) setTone(q); }, []);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('lad')); if (q >= 1 && q <= 5) setTone(q); }, []);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -970,7 +970,7 @@ function LadderPath() {
     });
   });
   return (
-    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (tone ? ' hx-pp--c' + tone : '') + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
+    <section id="ai-ify" className={'hx-sheet hx-light hx-ladder hx-pp hx-pp--drop' + (tone ? (tone === 5 ? ' hx-pp--c2 hx-pp--c5' : ' hx-pp--c' + tone) : '') + (armed ? ' armed' : '') + (settled ? ' is-settled' : '')} ref={ref}>
       <div className="hx-pp-track">
         <div className="hx-ladder-sticky">
           <div className="container-wide hx-pp-inner">
@@ -1349,6 +1349,9 @@ const FAQ_CSS = `
 .hx-pp--c2 .hx-pp-scene { background: rgba(255,255,255,.12); } .hx-pp--c2 .hx-pp-scene-idle { color: rgba(252,247,235,.6); }
 .hx-pp--c2.armed .hx-pp-card.cur, .hx-pp--c2.is-settled .hx-pp-card { box-shadow: 0 40px 80px -30px rgba(64,35,1,.7); }
 .hx-pp--c2.armed .hx-pp-card.cur .hx-stage-n, .hx-pp--c2.is-settled .hx-stage-n, .hx-pp--c2.armed .hx-pp-card.cur li::before, .hx-pp--c2.is-settled .hx-pp-card li::before { color: var(--hx-coral); }
+/* C5 · C2 coral, but the active and final cards are white (Bing 2026-12-07); the animation panels stay dark */
+.hx-pp--c5.armed .hx-pp-card.cur, .hx-pp--c5.is-settled .hx-pp-card { background: #fff; color: var(--hx-ink); border-color: transparent; box-shadow: 0 40px 80px -30px rgba(64,35,1,.55); }
+.hx-pp--c5.armed .hx-pp-card.cur p, .hx-pp--c5.is-settled .hx-pp-card p { color: var(--hx-muted); }
 /* C3 · sand */
 .hx-pp--c3 { background: #efe3cd; }
 .hx-pp--c3 .hx-pp-line { background: rgba(42,23,8,.12); }
