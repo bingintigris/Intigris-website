@@ -3,20 +3,16 @@
 /*  for part two').                                                                         */
 /*  Part 1 · the scan: brown info tile left + steps 1-4 as white 2x2 cards (bento, like    */
 /*  the W4 'Why Intigris' design). Part 2 · the upgrade, on a dark sheet: coral tile left  */
-/*  + steps 5-8 as row cards with their output. Variations M1-M5 / B1-B3: git history.    */
+/*  + steps 5-8 as row cards with an animated icon (StepAnims.jsx). Variations M1-M5 /     */
+/*  B1-B3: git history. 2026-12-07: go/no-go pill and output labels removed (Bing).        */
 /* ==================================================================== */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { Head, useIn, spot, STEPS, Icon, Arrow } from '../home/HomeAI.jsx';
+import { StepAnim, SA_CSS } from './StepAnims.jsx';
 
 const pad = (n) => String(n).padStart(2, '0');
 const STEP = () => tx('step', 'stap');
-const OUT = () => [
-  tx('A shortlist of processes', 'Shortlist van processen'), tx('Process map with time per step', 'Procesmodel met tijd per stap'),
-  tx('Opportunity map', 'Kansenkaart'), tx('Scores and a business case', 'Scores en business case'),
-  tx('Redesigned process', 'Nieuw procesontwerp'), tx('Spec per agent', 'Specificatie per agent'),
-  tx('Working agents', 'Werkende agents'), tx('Impact against the baseline', 'Effect t.o.v. de nulmeting'),
-];
 const IC = ['team', 'route', 'scan', 'spark', 'flow', 'doc', 'build', 'run'];
 const TILE = () => ({
   scan: { tag: tx('AI-IFY SCAN · STEPS 1–4', 'AI-IFY-SCAN · STAP 1–4'), t: tx('Opportunities mapped, with a business case.', 'Kansen in kaart, met een business case.'),
@@ -52,34 +48,33 @@ function BtTile({ k, tone, onCta }) {
     </div>
   );
 }
-function BtCard({ i, row }) {
-  const S = STEPS(), O = OUT();
+function BtCard({ i, row, ic }) {
+  const S = STEPS();
   const n = <span className="hx-mono bt-n">{STEP()} {pad(i + 1)}</span>;
   return (
     <article className={'bt-card hx-spot' + (row ? ' bt-card--row' : '')} style={{ '--i': i % 4 }} onPointerMove={spot}>
       {row ? (
-        <><span className="bt-ico"><Icon k={IC[i]} /></span><div className="bt-card-body">{n}<h3>{S[i].t}</h3><p>{S[i].d}</p></div><span className="bt-row-out hx-mono">{O[i]}</span></>
+        <><StepAnim i={i} v={ic} /><div className="bt-card-body">{n}<h3>{S[i].t}</h3><p>{S[i].d}</p></div></>
       ) : (
         <><div className="bt-card-top"><span className="bt-ico"><Icon k={IC[i]} /></span>{n}</div><h3>{S[i].t}</h3><p>{S[i].d}</p></>
       )}
     </article>
   );
 }
-const BtGate = () => (
-  <div className="bt-gate"><span><i>✓</i><em className="hx-mono">GO / NO-GO</em>{tx('After step 4 you decide, with the business case on the table.', 'Na stap 4 beslis jij, met de business case op tafel.')}</span></div>
-);
-
 export function ScanMethod({ onCta }) {
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
+  /* temporary: ?ic=1..3 picks the animated icon style for steps 5-8 (Bing 2026-12-07) */
+  const [ic, setIc] = useState(1);
+  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('ic'); if (v >= 1 && v <= 3) setIc(v); }, []);
   return (
     <>
       <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
         <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <BtGate /><PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
+        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row ic={ic} />)}</div></div>
       </div></section>
-      <style dangerouslySetInnerHTML={{ __html: BT_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: BT_CSS + SA_CSS }} />
     </>
   );
 }
@@ -122,10 +117,6 @@ const BT_CSS = `
 .bt-n { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--hx-coral); }
 .bt-card h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--hx-ink); }
 .bt-card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--hx-muted); }
-.bt-gate { display: flex; justify-content: center; margin: 0 0 44px; }
-.bt-gate > span { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 999px; background: #fff; border: 1.5px dashed rgba(255,95,54,.5); font-size: 14.5px; color: var(--hx-ink); box-shadow: 0 14px 30px -22px rgba(42,23,8,.4); }
-.bt-gate i { font-style: normal; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 13px; background: radial-gradient(120% 120% at 30% 20%, #ffb199 0%, var(--intigris-coral) 45%, #c8411a 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5); }
-.bt-gate em { font-style: normal; font-size: 11px; letter-spacing: .12em; color: var(--hx-coral); }
 /* part 1 · bento: tile + 2x2 cards */
 .bt1-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .bt1-grid > .bt-tile { grid-column: 1 / 3; grid-row: 1 / 3; }
@@ -134,19 +125,15 @@ const BT_CSS = `
 .bt2-list { display: grid; gap: 12px; }
 .bt-card--row { flex-direction: row; align-items: flex-start; gap: 18px; padding: 22px 24px; }
 .bt-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.bt-row-out { align-self: center; flex: none; max-width: 150px; padding: 8px 10px; border-radius: 10px; background: rgba(255,95,54,.08); color: var(--hx-coral); font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; text-align: center; line-height: 1.35; }
 .bt--dark .bt-card { background: rgba(252,247,235,.05); box-shadow: 0 0 0 1px rgba(252,247,235,.1); }
 .bt--dark .bt-card:hover { box-shadow: 0 0 0 1px rgba(255,95,54,.45); }
 .bt--dark .bt-card.hx-spot::before { background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.16), transparent 60%); }
 .bt--dark .bt-card h3 { color: #fcf7eb; } .bt--dark .bt-card p { color: rgba(252,247,235,.7); }
-.bt--dark .bt-ico { background: rgba(255,95,54,.18); } .bt--dark .bt-row-out { background: rgba(255,95,54,.14); }
-.bt--dark .bt-gate > span { background: rgba(252,247,235,.06); color: #fcf7eb; }
+.bt--dark .bt-ico { background: rgba(255,95,54,.18); }
 @media (max-width: 899px) {
   .bt1-grid, .bt2-grid { grid-template-columns: 1fr; }
   .bt1-grid > .bt-tile { grid-column: auto; grid-row: auto; }
-  .bt-card--row { display: grid; grid-template-columns: 46px minmax(0, 1fr); } .bt-row-out { grid-column: 2; justify-self: start; max-width: none; }
-  .bt-gate em { white-space: nowrap; }
-  .bt-gate > span { border-radius: 18px; }
+  .bt-card--row { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .bt-tile, .bt-card { opacity: 1; transform: none; transition: none; } .bt-segs i::after { transform: scaleX(1); transition: none; } }
 `;
