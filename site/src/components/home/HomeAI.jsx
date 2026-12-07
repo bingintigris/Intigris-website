@@ -1407,6 +1407,13 @@ const FAQ_CSS = `
 .svs--order .x2-p .x2-body .sv-li { margin-top: 10px; }
 .hx-svs.svs--order.is-ov .x2-p .svs6-vis--in { margin: 12px 0 8px; }
 .hx-svs.svs--order.is-ov .x2-p .x2-body .sv-li { margin-top: 8px; }
+/* one card height for the scroll and the overview (Bing 2026-12-07: less space above the button, no resize at the end);
+   570px = the tallest content (Implementation while scrolling) + 28px above the button */
+.svs--order .svs-stage.x2, .hx-svs.svs--order.is-ov .svs-stage.x2 { height: 570px; }
+/* overview text a bit bigger, closer to the open card while scrolling, so the cards fill up and the gap above the link shrinks */
+.hx-svs.svs--order.is-ov .x2-body h3 { font-size: clamp(28px, 2.5vw, 36px); }
+.hx-svs.svs--order.is-ov .x2-body p { font-size: 16px; }
+.hx-svs.svs--order.is-ov .x2-p .sv-li { font-size: 14.5px; gap: 9px; }
 /* ===== Agentris ladder: coral with white cards (C5, Bing 2026-12-07; C1 dark / C3 sand / C4 brown: git 083340a) ===== */
 /* its own sheet: slides over 'Why Intigris' with a rounded top */
 .wy + .hx-ladder { margin-top: calc(-1 * clamp(28px, 4vw, 56px)); border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; box-shadow: 0 -30px 60px -30px rgba(14,8,4,.35); }
