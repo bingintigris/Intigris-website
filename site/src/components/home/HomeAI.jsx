@@ -1178,14 +1178,58 @@ function FqCta({ onCta }) {
     </div>
   );
 }
+/* ==================================================================== */
+/*  Big call-to-action card above 'Questions we get' (Bing 2026-12-07), after the Agentris concept site's */
+/*  'Benieuwd waar AI uw organisatie tijd bespaart?'. Four designs: ?cta=1..4 (temporary).                */
+/* ==================================================================== */
+const CTA_TXT = () => ({
+  h: tx('Curious where AI saves your organisation time?', 'Benieuwd waar AI jouw organisatie tijd bespaart?'),
+  p: tx('Plan a no-obligation 30-minute call. We discuss your situation and give you a first estimate straight away.', 'Plan een vrijblijvend gesprek van 30 minuten. We bespreken je situatie en geven direct een eerste inschatting.'),
+  b: tx('Plan a call', 'Plan een gesprek'),
+});
+function CtaCard({ v, onCta }) {
+  const c = CTA_TXT();
+  const [ref, inV] = useIn(.3);
+  const Btn = ({ cls = '' }) => <button type="button" className={'ct-btn ' + cls} onClick={onCta}>{c.b} <Arrow /></button>;
+  return (
+    <div className={'ct ct--' + v + (inV ? ' in' : '') + (v !== 4 ? ' hx-spot' : '')} ref={ref} onPointerMove={v !== 4 ? spot : undefined}>
+      {v === 1 && (<>
+        <div className="ct-copy"><h2>{c.h}</h2><p>{c.p}</p></div>
+        <Btn cls="ct-btn--light" />
+      </>)}
+      {v === 2 && (<>
+        <div className="ct2-who"><img src="/assets/team/frank-timmer.jpg" alt="" width="84" height="84" loading="lazy" /><span><b>Frank Timmer</b>{tx('Sales Manager · usually replies within a day', 'Sales Manager · reageert meestal binnen een dag')}</span></div>
+        <div className="ct-copy"><h2>{c.h}</h2><p>{c.p}</p></div>
+        <Btn cls="ct-btn--dark" />
+      </>)}
+      {v === 3 && (<>
+        <div className="ct3-ring" aria-hidden="true">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" className="ct3-track" /><circle cx="60" cy="60" r="52" className="ct3-fill" pathLength="100" /></svg>
+          <span><b>30</b>{tx('min', 'min')}</span>
+        </div>
+        <div className="ct-copy"><h2>{c.h}</h2><p>{c.p}</p></div>
+        <Btn cls="ct-btn--light" />
+      </>)}
+      {v === 4 && (<>
+        <h2 className="ct4-h">{c.h}</h2>
+        <div className="ct4-row"><p>{c.p}</p>
+          <button type="button" className="ct4-go" onClick={onCta} aria-label={c.b}><Arrow /></button></div>
+      </>)}
+    </div>
+  );
+}
+
 function AiFaq({ onCta }) {
   const items = AI_FAQ();
   const [open, setOpen] = useState(0);
   const [ref, inV] = useIn(.15);
+  const [cta, setCta] = useState(0);
+  useEffect(() => { const q = Number(new URLSearchParams(window.location.search).get('cta')); if (q >= 1 && q <= 4) setCta(q); }, []);
   const toggle = (i) => () => setOpen((o) => (o === i ? -1 : i));
   return (
     <section id="ai-faq" className={'hx-sheet hx-light fq' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
+        {cta > 0 && <div className="ct-wrap"><CtaCard v={cta} onCta={onCta} /></div>}
         <div className="fq1">
           <Head center eyebrow={tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN')} a={tx('Before you', 'Voordat je')} b={tx('book the call.', 'het gesprek plant.')} />
           <div className="fq-list">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} />)}</div>
@@ -1328,6 +1372,53 @@ const FAQ_CSS = `
   .fq-a p { padding-right: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .fq .fq-item { opacity: 1; transform: none; } .fq-a, .fq-a p, .fq-ico { transition: none; } }
+
+/* ===== Big call-to-action card above the FAQ: four designs (?cta=1..4, Bing 2026-12-07) ===== */
+.ct-wrap { margin-bottom: clamp(72px, 9vw, 120px); }
+.ct { position: relative; overflow: hidden; border-radius: 32px; padding: clamp(32px, 4.5vw, 64px); display: flex; align-items: center; gap: clamp(24px, 4vw, 56px);
+  opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+.ct.in { opacity: 1; transform: none; }
+.ct h2 { margin: 0; font-size: clamp(30px, 3.4vw, 50px); font-weight: 500; letter-spacing: -.04em; line-height: 1.04; color: inherit; text-wrap: balance; }
+.ct p { margin: 14px 0 0; font-size: 17px; line-height: 1.55; max-width: 36em; }
+.ct-copy { flex: 1; min-width: 0; }
+.ct-btn { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 500; font-size: 16px; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; }
+.ct-btn:hover { transform: translateY(-2px); } .ct-btn:hover .hx-arrow { transform: translateX(5px); }
+.ct-btn--light { background: #fcf7eb; color: var(--hx-ink); box-shadow: 0 14px 30px -14px rgba(0,0,0,.6); }
+.ct-btn--dark { background: var(--hx-ink); color: #fcf7eb; box-shadow: 0 14px 30px -14px rgba(64,35,1,.7); }
+/* K1 · dark band */
+.ct--1 { background: radial-gradient(60% 120% at 100% 0%, rgba(255,95,54,.35), transparent 60%), radial-gradient(50% 90% at 0% 100%, rgba(255,95,54,.14), transparent 60%), var(--hx-night); color: #fcf7eb; box-shadow: 0 40px 90px -40px rgba(14,8,4,.7); }
+.ct--1 p, .ct--3 p { color: rgba(252,247,235,.72); }
+.ct--1.hx-spot::before, .ct--3.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.22), transparent 60%); }
+/* K2 · coral with Frank */
+.ct--2 { background: linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; box-shadow: 0 40px 90px -40px rgba(200,65,26,.7); }
+.ct--2 h2 { color: #fcf7eb; } .ct--2 p { color: rgba(252,247,235,.9); }
+.ct--2.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 60%); }
+.ct2-who { flex: none; display: grid; justify-items: center; gap: 10px; text-align: center; width: 170px; }
+.ct2-who img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px rgba(255,255,255,.55), 0 14px 30px -12px rgba(64,35,1,.6); }
+.ct2-who span { display: grid; gap: 2px; font-size: 12.5px; color: rgba(252,247,235,.85); } .ct2-who b { font-size: 15px; font-weight: 500; color: #fcf7eb; }
+/* K3 · 30 minutes */
+.ct--3 { background: radial-gradient(70% 120% at 0% 50%, rgba(255,95,54,.25), transparent 60%), var(--hx-night); color: #fcf7eb; box-shadow: 0 40px 90px -40px rgba(14,8,4,.7); }
+.ct3-ring { position: relative; flex: none; width: 150px; height: 150px; display: grid; place-items: center; }
+.ct3-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.ct3-track { fill: none; stroke: rgba(252,247,235,.12); stroke-width: 8; }
+.ct3-fill { fill: none; stroke: var(--intigris-coral); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; filter: drop-shadow(0 0 8px rgba(255,95,54,.7)); transition: stroke-dashoffset 2.2s cubic-bezier(.22,.61,.36,1) .3s; }
+.ct--3.in .ct3-fill { stroke-dashoffset: 0; }
+.ct3-ring span { display: grid; justify-items: center; line-height: 1; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: rgba(252,247,235,.7); }
+.ct3-ring b { font-size: 54px; font-weight: 500; letter-spacing: -.05em; color: #fcf7eb; text-transform: none; }
+/* K4 · big type, light */
+.ct--4 { flex-direction: column; align-items: stretch; gap: 30px; background: #fff; color: var(--hx-ink); box-shadow: 0 30px 70px -40px rgba(42,23,8,.45), 0 0 0 1px rgba(42,23,8,.07); }
+.ct4-h { font-size: clamp(38px, 5.4vw, 84px) !important; letter-spacing: -.05em !important; line-height: .98 !important; max-width: 14em; }
+.ct4-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; border-top: 1px solid rgba(42,23,8,.12); padding-top: 26px; }
+.ct4-row p { margin: 0; color: var(--hx-muted); }
+.ct4-go { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border: 0; border-radius: 50%; cursor: pointer; font-size: 30px; background: var(--intigris-coral); color: #fff; box-shadow: 0 20px 40px -16px rgba(255,95,54,.8); transition: transform .45s cubic-bezier(.22,.61,.36,1), background .3s ease; }
+.ct4-go:hover { transform: rotate(-45deg) scale(1.06); background: #e84e26; }
+@media (max-width: 900px) {
+  .ct { flex-direction: column; align-items: flex-start; }
+  .ct2-who { width: auto; grid-auto-flow: column; justify-items: start; text-align: left; align-items: center; }
+  .ct2-who img { width: 60px; height: 60px; }
+  .ct4-row { flex-direction: column; align-items: flex-start; } .ct4-go { width: 72px; height: 72px; }
+}
+@media (prefers-reduced-motion: reduce) { .ct { opacity: 1; transform: none; } .ct3-fill { transition: none; stroke-dashoffset: 0; } }
 
 /* ===== Agentris ladder: coral with white cards (C5, Bing 2026-12-07; C1 dark / C3 sand / C4 brown: git 083340a) ===== */
 /* its own sheet: slides over 'Why Intigris' with a rounded top */
