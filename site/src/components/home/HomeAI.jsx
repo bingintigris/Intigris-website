@@ -1036,7 +1036,7 @@ const SERVICES = () => [
     d: tx('Our 8-step method to upgrade processes with AI: we map your work, score where agents make the difference and build the upgrade.', 'Onze 8-stappenmethode om processen te upgraden met AI: we brengen je werk in kaart, scoren waar agents het verschil maken en bouwen de upgrade.'),
     li: [tx('Intake, as-is and opportunity score', 'Intake, as-is en kansenscore'), tx('A business case per use case', 'Een business case per use case'), tx('From scan to a working pilot', 'Van scan naar werkende pilot')],
     more: tx('To the AI-ify scan', 'Naar de AI-ify-scan') },
-  { k: 'impl', icon: 'build', href: AI_LINKS.impl, t: tx('Implementation & optimisation', 'Implementaties & optimalisaties'),
+  { k: 'impl', icon: 'build', href: AI_LINKS.impl, t: tx('Build & improve', 'Bouwen & verbeteren') /* was 'Implementation & optimisation' (Bing 2026-12-07: fits on one row) */,
     d: tx('AI agents, workflow automation, connections to your systems and smarter (and cheaper) use of language models.', 'AI-agents, workflow-automatisering, koppelingen met je systemen en het slimmer (en goedkoper) inzetten van taalmodellen.'),
     li: [tx('Agents & automation', 'Agents & automatisering'), tx('Integrations with your systems', 'Integraties met je systemen'), tx('Management & improvement', 'Beheer & doorontwikkeling'), tx('Fractional AI lead', 'Fractional AI-lead')],
     more: tx('To implementations', 'Naar implementaties') },
