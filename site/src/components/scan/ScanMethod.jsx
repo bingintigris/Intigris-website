@@ -1,9 +1,9 @@
 /* ==================================================================== */
-/*  AI-ify scan page · method as two bento sections (?mv=6..8, Bing 2026-12-07, temporary). */
-/*  Like the W4 'Why Intigris' bento: a brown info tile about the scan + steps 1-4 as      */
-/*  white cards, then a related section for the upgrade, steps 5-8.                         */
-/*  B1 classic 2x2 bento, mirrored for the upgrade · B2 tile + list of row cards, upgrade   */
-/*  on a dark sheet · B3 asymmetric bento, upgrade with a wide tile on top + 4 in a row.    */
+/*  AI-ify scan page · the method as two sections (Bing 2026-12-07: 'B1 for part one, B2   */
+/*  for part two').                                                                         */
+/*  Part 1 · the scan: brown info tile left + steps 1-4 as white 2x2 cards (bento, like    */
+/*  the W4 'Why Intigris' design). Part 2 · the upgrade, on a dark sheet: coral tile left  */
+/*  + steps 5-8 as row cards with their output. Variations M1-M5 / B1-B3: git history.    */
 /* ==================================================================== */
 import React from 'react';
 import { tx } from '../../lib/i18n.js';
@@ -40,28 +40,27 @@ const PART = () => [
 ];
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
 
-function BtTile({ k, tone, onCta, wide }) {
+function BtTile({ k, tone, onCta }) {
   const d = TILE()[k];
   const head = <><span className="bt-tile-tag hx-mono">{d.tag}</span><h3>{d.t}</h3></>;
   const segs = <div className="bt-segs">{d.segs.map((x, i) => <div key={x} style={{ '--i': i }}><i /><span className="hx-mono">{x}</span></div>)}</div>;
   const stats = <div className="bt-stats">{d.stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</div>;
   const btn = <button type="button" className="bt-btn" onClick={onCta}>{d.b} <Arrow /></button>;
   return (
-    <div className={'bt-tile bt-tile--' + tone + (wide ? ' is-wide' : '') + ' hx-spot'} onPointerMove={spot}>
-      {wide ? <><div className="bt-tile-l">{head}<p>{d.p}</p>{btn}</div><div className="bt-tile-r">{segs}{stats}</div></> : <>{head}{segs}<p>{d.p}</p>{stats}{btn}</>}
+    <div className={'bt-tile bt-tile--' + tone + ' hx-spot'} onPointerMove={spot}>
+      {head}{segs}<p>{d.p}</p>{stats}{btn}
     </div>
   );
 }
-function BtCard({ i, row, out }) {
+function BtCard({ i, row }) {
   const S = STEPS(), O = OUT();
   const n = <span className="hx-mono bt-n">{STEP()} {pad(i + 1)}</span>;
   return (
-    <article className={'bt-card hx-spot' + (row ? ' bt-card--row' : '') + (out ? ' has-out' : '')} style={{ '--i': i % 4 }} onPointerMove={spot}>
+    <article className={'bt-card hx-spot' + (row ? ' bt-card--row' : '')} style={{ '--i': i % 4 }} onPointerMove={spot}>
       {row ? (
         <><span className="bt-ico"><Icon k={IC[i]} /></span><div className="bt-card-body">{n}<h3>{S[i].t}</h3><p>{S[i].d}</p></div><span className="bt-row-out hx-mono">{O[i]}</span></>
       ) : (
-        <><div className="bt-card-top"><span className="bt-ico"><Icon k={IC[i]} /></span>{n}</div><h3>{S[i].t}</h3><p>{S[i].d}</p>
-          {out && <div className="bt-out"><span className="hx-mono">OUTPUT</span>{O[i]}</div>}</>
+        <><div className="bt-card-top"><span className="bt-ico"><Icon k={IC[i]} /></span>{n}</div><h3>{S[i].t}</h3><p>{S[i].d}</p></>
       )}
     </article>
   );
@@ -70,41 +69,19 @@ const BtGate = () => (
   <div className="bt-gate"><span><i>✓</i><em className="hx-mono">GO / NO-GO</em>{tx('After step 4 you decide, with the business case on the table.', 'Na stap 4 beslis jij, met de business case op tafel.')}</span></div>
 );
 
-export function Bento({ v, onCta }) {
+export function ScanMethod({ onCta }) {
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
-  const scan = [0, 1, 2, 3], up = [4, 5, 6, 7];
-  let body;
-  if (v === 1) body = (
+  return (
     <>
       <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{scan.map((i) => <BtCard key={i} i={i} />)}</div>
-      </div></section>
-      <section id="ai-upgrade" className={'hx-sheet hx-light hx-light--2 bt' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <BtGate /><PartHead n={1} /><div className="bt1-grid bt1-grid--flip">{up.map((i) => <BtCard key={i} i={i} />)}<BtTile k="up" tone="coral" onCta={onCta} /></div>
-      </div></section>
-    </>
-  );
-  else if (v === 2) body = (
-    <>
-      <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt2-grid"><BtTile k="scan" tone="night" onCta={onCta} /><div className="bt2-list">{scan.map((i) => <BtCard key={i} i={i} row />)}</div></div>
+        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <BtGate /><PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{up.map((i) => <BtCard key={i} i={i} row />)}</div></div>
+        <BtGate /><PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
       </div></section>
+      <style dangerouslySetInnerHTML={{ __html: BT_CSS }} />
     </>
   );
-  else body = (
-    <>
-      <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt3-grid"><BtTile k="scan" tone="night" onCta={onCta} />{scan.map((i) => <BtCard key={i} i={i} out={i === 0 || i === 3} />)}</div>
-      </div></section>
-      <section id="ai-upgrade" className={'hx-sheet hx-light hx-light--2 bt' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <BtGate /><PartHead n={1} center /><div className="bt3-up"><BtTile k="up" tone="coral" onCta={onCta} wide />{up.map((i) => <BtCard key={i} i={i} out />)}</div>
-      </div></section>
-    </>
-  );
-  return <>{body}<style dangerouslySetInnerHTML={{ __html: BT_CSS }} /></>;
 }
 
 const CORAL = 'linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%)';
@@ -145,16 +122,14 @@ const BT_CSS = `
 .bt-n { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--hx-coral); }
 .bt-card h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.15; color: var(--hx-ink); }
 .bt-card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--hx-muted); }
-.bt-out { margin-top: auto; padding: 10px 12px; border-radius: 12px; background: rgba(255,95,54,.08); font-size: 14px; font-weight: 500; color: var(--hx-ink); }
-.bt-out span { display: block; margin-bottom: 2px; font-size: 10px; letter-spacing: .12em; font-weight: 400; color: var(--hx-coral); }
 .bt-gate { display: flex; justify-content: center; margin: 0 0 44px; }
 .bt-gate > span { display: inline-flex; align-items: center; gap: 12px; padding: 10px 18px 10px 10px; border-radius: 999px; background: #fff; border: 1.5px dashed rgba(255,95,54,.5); font-size: 14.5px; color: var(--hx-ink); box-shadow: 0 14px 30px -22px rgba(42,23,8,.4); }
 .bt-gate i { font-style: normal; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; font-size: 13px; background: radial-gradient(120% 120% at 30% 20%, #ffb199 0%, var(--intigris-coral) 45%, #c8411a 100%); box-shadow: inset 0 1.5px 0 rgba(255,255,255,.5); }
 .bt-gate em { font-style: normal; font-size: 11px; letter-spacing: .12em; color: var(--hx-coral); }
-/* B1 classic bento (tile + 2x2), mirrored for the upgrade */
+/* part 1 · bento: tile + 2x2 cards */
 .bt1-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.bt1-grid > .bt-tile { grid-column: 1 / 3; grid-row: 1 / 3; } .bt1-grid--flip > .bt-tile { grid-column: 3 / 5; }
-/* B2 tile + list of row cards; the upgrade on a dark sheet */
+.bt1-grid > .bt-tile { grid-column: 1 / 3; grid-row: 1 / 3; }
+/* part 2 · dark sheet: tile + row cards */
 .bt2-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: stretch; }
 .bt2-list { display: grid; gap: 12px; }
 .bt-card--row { flex-direction: row; align-items: flex-start; gap: 18px; padding: 22px 24px; }
@@ -166,21 +141,9 @@ const BT_CSS = `
 .bt--dark .bt-card h3 { color: #fcf7eb; } .bt--dark .bt-card p { color: rgba(252,247,235,.7); }
 .bt--dark .bt-ico { background: rgba(255,95,54,.18); } .bt--dark .bt-row-out { background: rgba(255,95,54,.14); }
 .bt--dark .bt-gate > span { background: rgba(252,247,235,.06); color: #fcf7eb; }
-/* B3 asymmetric bento; the upgrade with a wide tile on top and four cards in a row */
-.bt3-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "t a a" "t b c" "t d d"; gap: 16px; }
-.bt3-grid > .bt-tile { grid-area: t; }
-.bt3-grid > .bt-card:nth-of-type(1) { grid-area: a; } .bt3-grid > .bt-card:nth-of-type(2) { grid-area: b; } .bt3-grid > .bt-card:nth-of-type(3) { grid-area: c; } .bt3-grid > .bt-card:nth-of-type(4) { grid-area: d; }
-.bt3-grid > .has-out { display: grid; grid-template-columns: minmax(0, 1fr) 220px; grid-template-rows: auto auto 1fr; column-gap: 24px; row-gap: 10px; }
-.bt3-grid > .has-out > * { grid-column: 1; } .bt3-grid > .has-out > .bt-out { grid-column: 2; grid-row: 1 / 4; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px; margin: 0; }
-.bt3-up { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.bt3-up > .bt-tile { grid-column: 1 / -1; }
-.bt-tile.is-wide { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: end; }
-.bt-tile-l, .bt-tile-r { display: flex; flex-direction: column; gap: 18px; } .bt-tile-l .bt-btn { margin-top: 6px; } .bt-tile-r { gap: 24px; }
 @media (max-width: 899px) {
-  .bt1-grid, .bt2-grid, .bt3-grid, .bt3-up, .bt-tile.is-wide { grid-template-columns: 1fr; grid-template-areas: none; }
-  .bt1-grid > .bt-tile, .bt1-grid--flip > .bt-tile, .bt3-up > .bt-tile { grid-column: auto; grid-row: auto; }
-  .bt3-grid > * { grid-area: auto !important; }
-  .bt3-grid > .has-out { display: flex; }
+  .bt1-grid, .bt2-grid { grid-template-columns: 1fr; }
+  .bt1-grid > .bt-tile { grid-column: auto; grid-row: auto; }
   .bt-card--row { display: grid; grid-template-columns: 46px minmax(0, 1fr); } .bt-row-out { grid-column: 2; justify-self: start; max-width: none; }
   .bt-gate em { white-space: nowrap; }
   .bt-gate > span { border-radius: 18px; }

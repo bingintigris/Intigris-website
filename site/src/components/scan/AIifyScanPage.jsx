@@ -11,9 +11,9 @@ import { tx, lp } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import {
   Head, useGsap, useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph,
-  HxStyles, AiFaq, AI_FAQ, SvList, AI_LINKS, STEPS,
+  HxStyles, AiFaq, AI_FAQ, SvList, AI_LINKS,
 } from '../home/HomeAI.jsx';
-import { MethodVariant } from './MethodVariants.jsx'; /* temporary: ?mv=1..5 method variations (Bing 2026-12-07) */
+import { ScanMethod } from './ScanMethod.jsx'; /* the method: scan bento + upgrade on dark (Bing 2026-12-07) */
 
 const pad = (n) => String(n).padStart(2, '0');
 
@@ -88,67 +88,7 @@ function ScanHero({ onCta }) {
   );
 }
 
-/* ---------- 2 · the method: sticky intro + phase switch, 8 steps along a line that fills while scrolling ---------- */
-function ScanMethod() {
-  const S = STEPS();
-  const ref = useRef(null);
-  const [cur, setCur] = useState(0);
-  useEffect(() => {
-    const root = ref.current; if (!root) return;
-    if (reduced()) { root.style.setProperty('--mp', 1); setCur(S.length - 1); return; }
-    let raf = 0;
-    const tick = () => {
-      raf = 0;
-      const list = root.querySelector('.mt-list'); const mark = window.innerHeight * .55;
-      const r = list.getBoundingClientRect();
-      root.style.setProperty('--mp', Math.max(0, Math.min(1, (mark - r.top) / r.height)).toFixed(3));
-      let c = 0; root.querySelectorAll('.mt-step').forEach((el, i) => { if (el.getBoundingClientRect().top < mark) c = i; });
-      setCur(c);
-    };
-    const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    tick(); window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
-    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
-  }, []);
-  const up = cur >= 4;
-  return (
-    <section id="ai-method" className="hx-sheet hx-light mt" ref={ref}>
-      <div className="container-wide mt-grid">
-        <div className="mt-side">
-          <div className="mt-sticky">
-            <Head eyebrow={tx('THE METHOD', 'DE METHODE')} a={tx('Eight steps from', 'Acht stappen van')} b={tx('insight to result.', 'inzicht naar resultaat.')}
-              lede={tx('The first four steps are the scan, the last four the upgrade. After each phase you decide whether we carry on.',
-                'De eerste vier stappen vormen de scan, de laatste vier de upgrade. Na elke fase beslis jij of we verdergaan.')} />
-            <div className="mt-phases">
-              <div className={'mt-ph' + (!up ? ' on' : '')}><span className="hx-mono">{tx('AI-ify scan', 'AI-ify-scan')}</span><b>{tx('Steps 1–4 · insight', 'Stap 1–4 · inzicht')}</b></div>
-              <div className={'mt-ph mt-ph--up' + (up ? ' on' : '')}><span className="hx-mono">{tx('AI-ify upgrade', 'AI-ify-upgrade')}</span><b>{tx('Steps 5–8 · result', 'Stap 5–8 · resultaat')}</b></div>
-            </div>
-            <div className="mt-count hx-mono" aria-hidden="true"><b>{pad(cur + 1)}</b><span>/ 08</span></div>
-          </div>
-        </div>
-        <ol className="mt-list">
-          <span className="mt-line" aria-hidden="true"><i /></span>
-          {S.map((s, i) => (
-            <React.Fragment key={s.t}>
-              {i === 4 && (
-                <li className={'mt-gate' + (up ? ' on' : '')}>
-                  <span className="mt-node mt-node--gate" aria-hidden="true">✓</span>
-                  <div className="mt-gate-in"><span className="hx-mono">GO / NO-GO</span><b>{tx('You decide, with the business case on the table.', 'Jij beslist, met de business case op tafel.')}</b><p>{tx('No lock-in: if AI doesn’t pay off, we say so.', 'Je zit nergens aan vast: loont AI niet, dan zeggen we dat.')}</p></div>
-                </li>
-              )}
-              <li className={'mt-step' + (i === cur ? ' cur' : '') + (i < cur ? ' done' : '') + (i >= 4 ? ' is-up' : '')}>
-                <span className="mt-node" aria-hidden="true">{pad(i + 1)}</span>
-                <div className="mt-card hx-spot" onPointerMove={spot}>
-                  <span className="hx-mono mt-tag">{(i < 4 ? tx('AI-ify scan', 'AI-ify-scan') : tx('AI-ify upgrade', 'AI-ify-upgrade')) + ' · ' + tx('step', 'stap') + ' ' + pad(i + 1)}</span>
-                  <h3>{s.t}</h3><p>{s.d}</p>
-                </div>
-              </li>
-            </React.Fragment>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
+/* ---------- 2 · the method: see ScanMethod.jsx (two sections, steps 1-4 and 5-8) ---------- */
 
 /* ---------- 3 · packages: scan (recommended, coral) and upgrade (dark), no prices ---------- */
 const PACKAGES = () => [
@@ -238,13 +178,11 @@ const SCAN_FAQ = () => {
 function SiteAIifyScanPage({ onCta }) {
   const ref = useRef(null);
   useHeadingReveal(ref, '.hx-split');
-  const [mv, setMv] = useState(0);
-  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('mv'); if (v >= 1 && v <= 8) setMv(v); }, []);
   return (
     <>
       <ScanHero onCta={onCta} />
       <div className="hx-root hx-root--scan2" ref={ref}>
-        {mv ? <MethodVariant v={mv} onCta={onCta} /> : <ScanMethod />}
+        <ScanMethod onCta={onCta} />
         <ScanPackages onCta={onCta} />
         <ScanScore onCta={onCta} />
         <AiFaq onCta={onCta} id="scan-faq" items={SCAN_FAQ()} a={tx('Questions about', 'Vragen over')} b={tx('AI-ify.', 'AI-ify.')} />
@@ -275,55 +213,6 @@ const SCAN_CSS = `
 .sh-card-go { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 500; background: #fcf7eb; color: var(--hx-ink); opacity: .35; transform: translateY(4px); transition: opacity .5s ease, transform .5s ease; }
 .sh-card-go i { font-style: normal; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--intigris-coral); color: #fff; font-size: 12px; }
 .sh-card-go.on { opacity: 1; transform: none; }
-
-/* method */
-.mt-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 110px); align-items: start; }
-.mt-side { align-self: stretch; } /* the column must be as tall as the list, or the sticky block has no room to stick */
-.mt-sticky { position: sticky; top: 110px; }
-.mt .hx-head { margin-bottom: 34px; }
-.mt .hx-h2 { font-size: clamp(38px, 4.6vw, 68px); }
-.mt-phases { display: grid; gap: 10px; max-width: 440px; }
-.mt-ph { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; border-radius: 16px; background: #fff; border: 1px solid rgba(42,23,8,.08); color: var(--hx-muted); transition: background .5s ease, color .5s ease, box-shadow .5s ease, transform .5s ease; }
-.mt-ph span { font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--hx-coral); transition: color .5s ease; }
-.mt-ph b { font-weight: 500; font-size: 15px; }
-.mt-ph.on { background: linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c8411a 100%); color: #fcf7eb; border-color: transparent; box-shadow: 0 18px 36px -18px rgba(255,95,54,.8); transform: translateX(6px); }
-.mt-ph.on span { color: #fcf7eb; }
-.mt-ph--up.on { background: radial-gradient(90% 120% at 90% 0%, rgba(255,95,54,.35), transparent 60%), var(--hx-night); box-shadow: 0 18px 36px -18px rgba(14,8,4,.7); }
-.mt-ph--up.on span { color: var(--hx-coral); }
-.mt-count { display: flex; align-items: baseline; gap: 10px; margin-top: 30px; color: var(--hx-muted); font-size: 14px; }
-.mt-count b { font-size: clamp(56px, 6vw, 88px); line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--hx-ink); }
-.mt-list { position: relative; list-style: none; margin: 0; padding: 0 0 0 78px; display: grid; gap: 18px; }
-.mt-line { position: absolute; left: 25px; top: 30px; bottom: 30px; width: 2px; border-radius: 2px; background: rgba(42,23,8,.1); }
-.mt-line > i { position: absolute; inset: 0; display: block; border-radius: inherit; transform-origin: top; transform: scaleY(var(--mp, 0)); background: linear-gradient(var(--intigris-coral), #c8411a); }
-.mt-step, .mt-gate { position: relative; }
-.mt-node { position: absolute; left: -78px; top: 22px; z-index: 1; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-family: var(--hx-mono); font-size: 13px; background: #fff; color: var(--hx-muted);
-  box-shadow: inset 0 0 0 1px rgba(42,23,8,.1), 0 6px 14px -8px rgba(42,23,8,.3); transition: background .45s ease, color .45s ease, box-shadow .45s ease, transform .45s cubic-bezier(.22,.61,.36,1); }
-.mt-step.done .mt-node, .mt-step.cur .mt-node, .mt-gate.on .mt-node { background: radial-gradient(120% 120% at 30% 20%, #ffb199 0%, var(--intigris-coral) 45%, #c8411a 100%); color: #fff;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 0 0 1px rgba(255,255,255,.25), 0 10px 22px -8px rgba(255,95,54,.75); }
-.mt-step.cur .mt-node { transform: scale(1.08); }
-.mt-card { position: relative; overflow: hidden; border-radius: 24px; padding: 26px 28px; background: #fff; border: 1px solid rgba(42,23,8,.07); opacity: .5; transform: scale(.985); transform-origin: left center;
-  transition: opacity .5s ease, transform .6s cubic-bezier(.22,.61,.36,1), box-shadow .5s ease; }
-.mt-step.cur .mt-card, .mt-step.done .mt-card { opacity: 1; transform: none; }
-.mt-step.cur .mt-card { box-shadow: 0 30px 60px -34px rgba(42,23,8,.45), 0 0 0 1px rgba(255,95,54,.35); }
-.mt-tag { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--hx-coral); }
-.mt-card h3 { margin: 10px 0 8px; font-size: clamp(24px, 2.2vw, 32px); font-weight: 500; letter-spacing: -.03em; line-height: 1.05; color: var(--hx-ink); }
-.mt-card p { margin: 0; max-width: 34em; font-size: 16px; line-height: 1.55; color: var(--hx-muted); }
-.mt-node--gate { font-family: inherit; font-size: 20px; }
-.mt-gate-in { display: grid; gap: 6px; padding: 22px 28px; border-radius: 24px; border: 1.5px dashed rgba(255,95,54,.45); background: rgba(255,95,54,.05); transition: background .5s ease, border-color .5s ease; }
-.mt-gate-in span { font-size: 11.5px; letter-spacing: .14em; color: var(--hx-coral); }
-.mt-gate-in b { font-size: clamp(19px, 1.6vw, 22px); font-weight: 500; letter-spacing: -.02em; color: var(--hx-ink); }
-.mt-gate-in p { margin: 0; font-size: 15px; color: var(--hx-muted); }
-.mt-gate.on .mt-gate-in { border-style: solid; border-color: rgba(255,95,54,.35); background: rgba(255,95,54,.09); }
-@media (max-width: 899px) {
-  .mt-grid { grid-template-columns: 1fr; }
-  .mt-sticky { position: static; }
-  .mt-count { display: none; }
-  .mt-ph.on { transform: none; }
-  .mt-list { padding-left: 58px; }
-  .mt-line { left: 19px; }
-  .mt-node { left: -58px; width: 40px; height: 40px; border-radius: 12px; font-size: 11.5px; top: 20px; }
-  .mt-card, .mt-gate-in { padding: 22px; }
-}
 
 /* packages */
 .pk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 1160px; margin: 0 auto; }
