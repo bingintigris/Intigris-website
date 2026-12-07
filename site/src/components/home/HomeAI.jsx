@@ -176,8 +176,8 @@ function Scramble({ words }) {
     };
     raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
   }, [i]);
-  const longest = words.reduce((a, b) => (b.length > a.length ? b : a), '');
-  return <span className="hx-scramble"><span aria-hidden="true" className="hx-scramble-ghost">{longest}.</span><span className="hx-scramble-live">{txt}<b>.</b></span></span>;
+  /* ghost stacks every word so the slot is as wide as the widest one in pixels ('Workflows.' is wider than 'Processes.'; Bing 2026-12-07: the dot was clipped) */
+  return <span className="hx-scramble"><span aria-hidden="true" className="hx-scramble-ghost">{words.map((w) => <span key={w}>{w}.</span>)}</span><span className="hx-scramble-live">{txt}<b>.</b></span></span>;
 }
 
 const CONSOLE = () => [
@@ -2000,7 +2000,8 @@ const HX_CSS = `
 .hx-mask { display: block; overflow: hidden; padding-bottom: .08em; }
 .hx-line { display: block; white-space: nowrap; }
 .hx-scramble { position: relative; display: inline-block; }
-.hx-scramble-ghost { visibility: hidden; }
+.hx-scramble-ghost { visibility: hidden; display: inline-grid; padding-right: .06em; }
+.hx-scramble-ghost > span { grid-area: 1 / 1; white-space: nowrap; }
 .hx-scramble-live { position: absolute; left: 0; top: 0; white-space: nowrap; background: linear-gradient(100deg, var(--hx-coral), #ffb199 60%, #f4d6c8); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hx-scramble-live b { font-weight: inherit; }
 .hx-hero-lede { margin: 0; max-width: 34em; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: rgba(252,247,235,.78); }
