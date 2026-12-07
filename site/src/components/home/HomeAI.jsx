@@ -1392,6 +1392,11 @@ const FAQ_CSS = `
 .svs--order .svs6-vis--in { position: static; min-width: 0; opacity: 1; transform: none; margin: 4px 0 2px; pointer-events: none; }
 .svs--order .x2-p.on .svs6-vis--in { transition-delay: 0s; }
 .svs--order .x2-body { gap: 14px; }
+/* Bing 2026-12-07: content starts at the top (right under the number / icon), the strip spans the full card width,
+   the ticks follow, the button stays at the bottom left */
+.svs--order .x2-p .x2-body { top: 84px; bottom: 32px; max-width: none; }
+.svs--order .x2-body p { max-width: 38em; }
+.svs--order .x2-p .x2-btn { margin-top: auto; }
 .svs--order .x2-body h3 { font-size: clamp(28px, 2.8vw, 44px); }
 .hx-svs.svs--order.is-ov .x2-body { gap: 12px; }
 .hx-svs.svs--order.is-ov .svs6-vis--in { margin: 6px 0 4px; }
