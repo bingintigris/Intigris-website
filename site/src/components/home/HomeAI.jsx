@@ -1215,7 +1215,8 @@ function AiFaq({ onCta }) {
       <div className="container-wide">
         <div className="ct-wrap"><AiCta onCta={onCta} /></div>
         <div className="fq1">
-          <Head center eyebrow={tx('QUESTIONS WE GET', 'VRAGEN DIE WE KRIJGEN')} a={tx('Before you', 'Voordat je')} b={tx('book the call.', 'het gesprek plant.')} />
+          {/* Bing 2026-12-07: label 'FAQ', heading 'Questions we get.' (was 'Before you book the call.') */}
+          <Head center eyebrow="FAQ" a={tx('Questions', 'Vragen die')} b={tx('we get.', 'we krijgen.')} />
           <div className="fq-list">{items.map((it, i) => <FqItem key={it.q} it={it} i={i} open={open === i} onToggle={toggle(i)} />)}</div>
           <FqCta onCta={onCta} />
         </div>
