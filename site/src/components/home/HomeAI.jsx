@@ -1081,6 +1081,9 @@ function AiServices() {
   const [armed, setArmed] = useState(false);
   const [settled, setSettled] = useState(false);
   const [act, setAct] = useState(0);
+  /* card order to compare (Bing 2026-12-07): ?svo=1 = title + subtitle, then the animation, then the ticks (temporary) */
+  const [ord, setOrd] = useState(false);
+  useEffect(() => { if (new URLSearchParams(window.location.search).get('svo') === '1') setOrd(true); }, []);
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -1128,7 +1131,7 @@ function AiServices() {
     });
   });
   return (
-    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '') + (!armed || settled || act === -1 ? ' is-ov' : '')} ref={ref}>
+    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + (ord ? ' svs--order' : '') + (armed ? ' armed' : '') + (settled ? ' is-settled' : '') + (!armed || settled || act === -1 ? ' is-ov' : '')} ref={ref}>
       <div className="svs-track">
         <div className="svs-sticky">
           <div className="container-wide">
@@ -1139,9 +1142,11 @@ function AiServices() {
                   <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
                   <span className="x2-ico"><Icon k={s.icon} /></span>
                   <span className="x2-vt">{s.t}</span>
-                  <div className="svs6-vis"><SvsVis k={s.k} /></div>
+                  {!ord && <div className="svs6-vis"><SvsVis k={s.k} /></div>}
                   <div className="x2-body">
-                    <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3><p>{s.d}</p><SvList li={s.li} />
+                    <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3><p>{s.d}</p>
+                    {ord && <div className="svs6-vis svs6-vis--in"><SvsVis k={s.k} /></div>}
+                    <SvList li={s.li} />
                     <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
                   </div>
                 </div>
@@ -1383,6 +1388,13 @@ const FAQ_CSS = `
 @media (max-width: 900px) { .ct { flex-direction: column; align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .ct { opacity: 1; transform: none; } }
 
+/* Our services · card order variation (?svo=1): title + subtitle, then the animation strip, then the ticks */
+.svs--order .svs6-vis--in { position: static; min-width: 0; opacity: 1; transform: none; margin: 4px 0 2px; pointer-events: none; }
+.svs--order .x2-p.on .svs6-vis--in { transition-delay: 0s; }
+.svs--order .x2-body { gap: 14px; }
+.svs--order .x2-body h3 { font-size: clamp(28px, 2.8vw, 44px); }
+.hx-svs.svs--order.is-ov .x2-body { gap: 12px; }
+.hx-svs.svs--order.is-ov .svs6-vis--in { margin: 6px 0 4px; }
 /* ===== Agentris ladder: coral with white cards (C5, Bing 2026-12-07; C1 dark / C3 sand / C4 brown: git 083340a) ===== */
 /* its own sheet: slides over 'Why Intigris' with a rounded top */
 .wy + .hx-ladder { margin-top: calc(-1 * clamp(28px, 4vw, 56px)); border-radius: clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px) 0 0; box-shadow: 0 -30px 60px -30px rgba(14,8,4,.35); }
