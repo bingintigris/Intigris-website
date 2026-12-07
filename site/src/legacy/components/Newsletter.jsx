@@ -55,7 +55,7 @@ function SiteNewsletter() {
 
   /* New designs to compare (Bing 2026-12-07): ?nl=1..5 (temporary). Same sign-up logic as below; only the look differs. */
   const [nv, setNv] = useState(0);
-  React.useEffect(() => { const q = Number(new URLSearchParams(win.location.search).get('nl')); if (q >= 1 && q <= 5) setNv(q); }, []);
+  React.useEffect(() => { const q = Number(new URLSearchParams(win.location.search).get('nl')); if (q >= 1 && q <= 6) setNv(q); }, []);
   if (nv) return <NewsletterDesign v={nv} email={email} setEmail={setEmail} status={status} err={err} submit={submit} />;
 
   return (
@@ -161,7 +161,7 @@ function NewsletterDesign({ v, ...f }) {
   return (
     <section className={'nlx nlx--' + v}>
       <div className="container-wide">
-        {v === 1 && (
+        {(v === 1 || v === 6) && (
           <div className="nlx-card nlx-spot" onPointerMove={spot}><Head /><NlForm c={c} {...f} /></div>
         )}
         {v === 2 && (
@@ -234,6 +234,14 @@ const NLX_CSS = `
 .nlx-card .nlx-head { flex: 1; } .nlx-card .nlx-form { flex: none; width: min(460px, 100%); }
 .nlx-card .nlx-field { background: rgba(255,255,255,.95); }
 .nlx-card .nlx-err { color: #fff; }
+/* N6 · N1 side-by-side layout + the N4 coral glass field, full width (Bing 2026-12-07: 'cover the whole page') */
+.nlx--6 { position: relative; isolation: isolate; background: linear-gradient(120deg, #ff9166 0%, var(--nl-coral) 45%, #d9481f 85%, #b23a14 100%); color: var(--nl-cream); }
+.nlx--6 .nlx-card { background: none; box-shadow: none; border-radius: 0; padding: 0; overflow: visible; isolation: auto; }
+.nlx--6 .nlx-card.nlx-spot::before { display: none; }
+.nlx--6 .nlx-field { background: rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.35), 0 20px 40px -20px rgba(110,30,0,.6); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); }
+.nlx--6 .nlx-field:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.35), 0 20px 40px -20px rgba(110,30,0,.6); }
+.nlx--6 .nlx-field input { color: #fff; } .nlx--6 .nlx-field input::placeholder { color: rgba(255,255,255,.82); }
+.nlx--6 .nlx-field button { background: #fff; color: var(--nl-ink); }
 .nlx-spot::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 60%); }
 .nlx-spot:hover::before { opacity: 1; }
 /* N2 · dark with inbox */
