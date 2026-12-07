@@ -1081,9 +1081,7 @@ function AiServices() {
   const [armed, setArmed] = useState(false);
   const [settled, setSettled] = useState(false);
   const [act, setAct] = useState(0);
-  /* card order to compare (Bing 2026-12-07): ?svo=1 = title + subtitle, then the animation, then the ticks (temporary) */
-  const [ord, setOrd] = useState(false);
-  useEffect(() => { if (new URLSearchParams(window.location.search).get('svo') === '1') setOrd(true); }, []);
+  /* card order (Bing 2026-12-07, approved): title, animation, subtitle, ticks, button bottom left */
   useGsap(ref, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 900px)', () => {
@@ -1131,7 +1129,7 @@ function AiServices() {
     });
   });
   return (
-    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + (ord ? ' svs--order' : '') + (armed ? ' armed' : '') + (settled ? ' is-settled' : '') + (!armed || settled || act === -1 ? ' is-ov' : '')} ref={ref}>
+    <section id="ai-services" className={'hx-sheet hx-light hx-svc hx-svs' + ' svs--order' + (armed ? ' armed' : '') + (settled ? ' is-settled' : '') + (!armed || settled || act === -1 ? ' is-ov' : '')} ref={ref}>
       <div className="svs-track">
         <div className="svs-sticky">
           <div className="container-wide">
@@ -1142,11 +1140,9 @@ function AiServices() {
                   <span className="x2-n hx-mono">{'0' + (i + 1)}</span>
                   <span className="x2-ico"><Icon k={s.icon} /></span>
                   <span className="x2-vt">{s.t}</span>
-                  {!ord && <div className="svs6-vis"><SvsVis k={s.k} /></div>}
                   <div className="x2-body">
                     <span className="svs6-n hx-mono">{'0' + (i + 1)} / 03</span><h3>{s.t}</h3>
-                    {/* ?svo=1 (Bing 2026-12-07): title, then the animation, then the subtitle, then the ticks */}
-                    {ord && <div className="svs6-vis svs6-vis--in"><SvsVis k={s.k} /></div>}
+                    <div className="svs6-vis svs6-vis--in"><SvsVis k={s.k} /></div>
                     <p>{s.d}</p>
                     <SvList li={s.li} />
                     <a className="x2-btn" href={lp(s.href)}>{s.more} <Arrow /></a>
@@ -1390,7 +1386,7 @@ const FAQ_CSS = `
 @media (max-width: 900px) { .ct { flex-direction: column; align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .ct { opacity: 1; transform: none; } }
 
-/* Our services · card order variation (?svo=1): title + subtitle, then the animation strip, then the ticks */
+/* Our services · card order (default since 2026-12-07): title + subtitle, then the animation strip, then the ticks */
 .svs--order .svs6-vis--in { position: static; min-width: 0; opacity: 1; transform: none; margin: 4px 0 2px; pointer-events: none; }
 .svs--order .x2-p.on .svs6-vis--in { transition-delay: 0s; }
 .svs--order .x2-body { gap: 14px; }
