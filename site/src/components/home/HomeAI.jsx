@@ -989,7 +989,7 @@ function LadderPath() {
             </div>
             <div className="hx-pp-cards">
               {R.map((r, i) => (
-                <div key={r.k} className={'hx-pp-card' + (settled || i <= act ? ' on' : '') + (!settled && i === act ? ' cur' : '')} style={{ '--i': i }}>
+                <div key={r.k} className={'hx-pp-card' + (settled ? ' hx-spot' : '') + (settled || i <= act ? ' on' : '') + (!settled && i === act ? ' cur' : '')} style={{ '--i': i }} onPointerMove={settled ? spot : undefined}>
                     {/* still frame + title on every card; the text below folds open only on the selected card
                         (E1 'drop-down', chosen by Bing 2026-11-30; E2 flip / E3 grow in place: git history f44204b) */}
                     <div className="hx-pp-scene">{settled ? <RungScene key={'st' + i} k={r.k} /> : i === act ? <RungScene key={'sc' + act} k={r.k} /> : <div className="hx-pp-scene-idle"><PhStill k={r.k} /></div>}</div>
