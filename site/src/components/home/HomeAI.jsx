@@ -1194,7 +1194,13 @@ function AiCta({ onCta }) {
   return (
     <div className={'ct hx-spot' + (inV ? ' in' : '')} ref={ref} onPointerMove={spot}>
       <div className="ct-copy"><h2>{c.h}</h2><p>{c.p}</p></div>
-      <button type="button" className="ct-btn" onClick={onCta}>{c.b} <Arrow /></button>
+      <button type="button" className="ct-btn" onClick={onCta}>
+        {/* phone icon left of the label (Bing 2026-12-07) */}
+        <svg className="ct-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z" />
+        </svg>
+        {c.b} <Arrow />
+      </button>
     </div>
   );
 }
@@ -1365,6 +1371,11 @@ const FAQ_CSS = `
 .ct-btn { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 17px 26px; border: 0; border-radius: 16px; cursor: pointer; font: inherit; font-weight: 500; font-size: 16px;
   background: #fff; color: var(--hx-ink); box-shadow: 0 14px 30px -14px rgba(64,35,1,.6); transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease; }
 .ct-btn:hover { transform: translateY(-2px); box-shadow: 0 20px 36px -14px rgba(64,35,1,.7); } .ct-btn:hover .hx-arrow { transform: translateX(5px); }
+/* phone icon left of 'Plan a call': coral, gives a small ring-wiggle on hover */
+.ct-ico { flex: none; width: 19px; height: 19px; color: var(--intigris-coral); margin-right: 2px; transform-origin: 50% 50%; }
+.ct-btn:hover .ct-ico { animation: ctRing .7s ease; }
+@keyframes ctRing { 0%, 100% { transform: rotate(0); } 15% { transform: rotate(-14deg); } 30% { transform: rotate(12deg); } 45% { transform: rotate(-10deg); } 60% { transform: rotate(8deg); } 75% { transform: rotate(-4deg); } }
+@media (prefers-reduced-motion: reduce) { .ct-btn:hover .ct-ico { animation: none; } }
 @media (max-width: 900px) { .ct { flex-direction: column; align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .ct { opacity: 1; transform: none; } }
 
