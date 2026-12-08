@@ -7,7 +7,7 @@
 /*  B1-B3: git history. 2026-12-07: go/no-go pill and output labels removed (Bing).        */
 /*  2026-12-08: left cards redesigned: part 1 = V4 'track', part 2 = W4 'poster' (Bing).  */
 /* ==================================================================== */
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { tx } from '../../lib/i18n.js';
 import { Head, useIn, spot, STEPS, Icon, Arrow } from '../home/HomeAI.jsx';
 import { StepAnim, SA_CSS } from './StepAnims.jsx';
@@ -37,55 +37,37 @@ const PART = () => [
 ];
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
 
-/* temporary (Bing 2026-12-08): ?sl=1..4 slider designs for the facts, ?tg=1..4 designs for the label on top */
+/* facts as a flip board: one fact at a time, flipping up (Bing picked S3 on 2026-12-08) */
 const FLIP_T = 2.4;
-function Slider({ items, v }) {
-  const row = (hide) => <div className="sl-row" aria-hidden={hide || undefined}>{items.map((x) => <span key={x.v}><b>{x.v}</b>{x.l && <em>{x.l}</em>}<i aria-hidden="true">✦</i></span>)}</div>;
-  const belt = <div className="sl-belt">{row(false)}{row(true)}</div>;
-  if (v === 1) return <div className="sl sl1">{belt}</div>;
-  if (v === 2) return <div className="sl sl2">{belt}</div>;
-  if (v === 3) {
-    const n = items.length;
-    return (
-      <div className="sl sl3">
-        <div className="sl3-win"><div className="sl3-list" style={{ animation: `slFlip${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite` }}>
-          {[...items, items[0]].map((x, i) => <div key={i} aria-hidden={i === n || undefined}><b>{x.v}</b><span>{x.l}</span></div>)}
-        </div></div>
-        <div className="sl3-dots" aria-hidden="true">{items.map((x, i) => <i key={i} style={{ animation: `slDot${n} ${n * FLIP_T}s ease infinite`, animationDelay: `${(i - n) * FLIP_T}s` }} />)}</div>
-      </div>);
-  }
-  return <div className="sl sl4"><div className="sl4-band hx-mono">{belt}</div></div>;
+function FlipBoard({ items }) {
+  const n = items.length;
+  return (
+    <div className="sl3">
+      <div className="sl3-win"><div className="sl3-list" style={{ animation: `slFlip${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite` }}>
+        {[...items, items[0]].map((x, i) => <div key={i} aria-hidden={i === n || undefined}><b>{x.v}</b><span>{x.l}</span></div>)}
+      </div></div>
+      <div className="sl3-dots" aria-hidden="true">{items.map((x, i) => <i key={i} style={{ animation: `slDot${n} ${n * FLIP_T}s ease infinite`, animationDelay: `${(i - n) * FLIP_T}s` }} />)}</div>
+    </div>);
 }
-function Tag({ k, g, d }) {
-  const name = k === 'scan' ? tx('AI-ify scan', 'AI-ify-scan') : tx('AI-ify upgrade', 'AI-ify-upgrade');
-  const [f, t] = k === 'scan' ? ['01', '04'] : ['05', '08'];
-  if (g === 1) return <div className="tg1"><span className="tg1-name"><i />{name}</span><span className="hx-mono tg1-n">{f}<em>→</em>{t}</span></div>;
-  if (g === 2) return <span className="tg2"><b>{name}</b><span className="tg2-dots" aria-hidden="true"><i /><i /><i /><i /></span><span className="hx-mono">{tx('4 steps', '4 stappen')}</span></span>;
-  if (g === 3) return <span className="tg3 hx-mono"><b>{k === 'scan' ? 'Scan' : 'Upgrade'}</b><span>{tx('Steps', 'Stap')} {+f}–{+t}</span></span>;
-  if (g === 4) return <span className="tg4 hx-mono"><span className={k === 'scan' ? 'on' : ''}>Scan</span><em>→</em><span className={k === 'up' ? 'on' : ''}>Upgrade</span></span>;
-  return <span className="bt-tile-tag hx-mono">{d.tag}</span>;
-}
-function BtTile({ k, tone, onCta, sl = 0, tg = 0 }) {
+/* label on top: split badge, e.g. SCAN | STEPS 1–4 (Bing picked T3 on 2026-12-08) */
+const Tag = ({ k }) => (
+  <span className="tg3 hx-mono"><b>{k === 'scan' ? 'Scan' : 'Upgrade'}</b><span>{tx('Steps', 'Stap')} {k === 'scan' ? '1–4' : '5–8'}</span></span>
+);
+function BtTile({ k, tone, onCta }) {
   const d = TILE()[k];
   const [trRef, trIn] = useIn(.9); /* the track crosses once, when it is properly in view */
-  const tag = <Tag k={k} g={tg} d={d} />;
   const wrap = (cls, inner) => <div className={'bt-tile bt-tile--' + tone + ' ' + cls + ' hx-spot'} onPointerMove={spot}>{inner}</div>;
-  const facts = d.stats.map(([val, l]) => ({ v: val, l }));
-  /* part 1 · 'track': steps as connected nodes that light up, stats as pills */
+  const facts = <FlipBoard items={d.stats.map(([val, l]) => ({ v: val, l }))} />;
+  /* part 1 · 'track': steps as connected nodes, a ball fills the line once */
   if (k === 'scan') return wrap('bt-v4', <>
-    {tag}<h3>{d.t}</h3>
+    <Tag k={k} /><h3>{d.t}</h3>
     <div className={'v4-track' + (trIn ? ' go' : '')} ref={trRef}><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
       <ol className="v4-nodes">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><b /><span className="hx-mono">{x}</span></li>)}</ol></div>
-    <p>{d.p}</p>
-    {sl ? <Slider items={facts} v={sl} /> : <div className="v4-pills">{d.stats.map(([val, l]) => <span key={l}><b>{val}</b>{l}</span>)}</div>}
+    <p>{d.p}</p>{facts}
     <button type="button" className="bt-btn" onClick={onCta}>{d.b} <Arrow /></button></>);
-  /* part 2 · 'poster': oversized title, a ticker with all facts, wide round-arrow button */
-  const items = [...d.stats.map(([val, l]) => val + ' ' + l), ...d.segs];
-  const row = (hide) => <div className="w4-row" aria-hidden={hide || undefined}>{items.map((x) => <span key={x}>{x}<i aria-hidden="true">✦</i></span>)}</div>;
+  /* part 2 · 'poster': oversized title, flip board with the facts, wide round-arrow button */
   return wrap('w4', <>
-    {tag}<h3>{d.t}</h3><p>{d.p}</p>
-    {sl ? <Slider items={[...facts, ...d.segs.map((x, i) => ({ v: x, l: STEP() + ' ' + pad(i + 5) }))]} v={sl} />
-      : <div className="w4-tick hx-mono"><div className="w4-belt">{row(false)}{row(true)}</div></div>}
+    <Tag k={k} /><h3>{d.t}</h3><p>{d.p}</p>{facts}
     <button type="button" className="w4-btn" onClick={onCta}><span>{d.b}</span><i><Arrow /></i></button></>);
 }
 function BtCard({ i, row }) {
@@ -102,17 +84,14 @@ function BtCard({ i, row }) {
   );
 }
 export function ScanMethod({ onCta }) {
-  /* temporary: ?sl=1..4 slider designs, ?tg=1..4 label designs (Bing 2026-12-08) */
-  const [sl, setSl] = useState(0); const [tg, setTg] = useState(0);
-  useEffect(() => { const q = new URLSearchParams(window.location.search); const a = +q.get('sl'), b = +q.get('tg'); if (a >= 1 && a <= 4) setSl(a); if (b >= 1 && b <= 4) setTg(b); }, []);
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
   return (
     <>
       <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} sl={sl} tg={tg} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
+        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} sl={sl} tg={tg} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
+        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
       </div></section>
       <style dangerouslySetInnerHTML={{ __html: BT_CSS + TV_CSS + SLTG_CSS + SA_CSS }} />
     </>
@@ -134,8 +113,6 @@ const BT_CSS = `
 .bt-tile--coral { background: ${CORAL}; box-shadow: 0 40px 80px -40px rgba(200,65,26,.7); }
 .bt-tile--night.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.2), transparent 60%); }
 .bt-tile--coral.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 60%); }
-.bt-tile-tag { align-self: flex-start; padding: 6px 10px; border-radius: 8px; font-size: 10.5px; letter-spacing: .12em; }
-.bt-tile--night .bt-tile-tag { background: rgba(255,95,54,.18); color: #ff9166; } .bt-tile--coral .bt-tile-tag { background: rgba(252,247,235,.2); color: #fff; }
 .bt-tile h3 { margin: 0; font-size: clamp(26px, 2.4vw, 36px); font-weight: 500; letter-spacing: -.03em; line-height: 1.08; color: #fcf7eb; text-wrap: balance; }
 .bt-tile p { margin: 0; font-size: 15.5px; line-height: 1.55; color: rgba(252,247,235,.82); }
 .bt-btn { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; padding: 15px 22px; border: 0; border-radius: 16px; font: inherit; font-size: 15px; font-weight: 500; line-height: 1; cursor: pointer; transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease, background-color .3s ease, color .3s ease; }
@@ -191,54 +168,23 @@ const TV_CSS = `
 .v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(252,247,235,.7); background: #1d130d; transition: border-color .35s ease calc(.5s + var(--i) * .8s), background-color .35s ease calc(.5s + var(--i) * .8s), box-shadow .35s ease calc(.5s + var(--i) * .8s); }
 .v4-track.go .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
 .v4-nodes span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
-.v4-pills { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
-.v4-pills span { display: inline-flex; align-items: baseline; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: rgba(252,247,235,.8); }
-.v4-pills b { font-size: 14.5px; font-weight: 600; color: var(--acc); white-space: nowrap; }
 .bt-v4 .bt-btn { margin-top: 0; }
 
 /* part 2 · W4 poster */
 .w4 { gap: 22px; padding-bottom: 0; }
 .w4 h3 { font-size: clamp(46px, 4.8vw, 80px); line-height: .95; letter-spacing: -.05em; max-width: 9ch; }
 .w4 p { max-width: 38ch; }
-.w4-tick { margin: auto calc(-1 * clamp(28px, 3vw, 40px)) 0; overflow: hidden; border-top: 1px solid rgba(255,255,255,.35); border-bottom: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.08); }
-.w4-belt { display: flex; width: max-content; animation: w4Roll 26s linear infinite; }
-.w4-row { display: flex; }
-.w4-row span { display: inline-flex; align-items: center; gap: 18px; padding: 14px 0 14px 18px; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
-.w4-row i { font-style: normal; opacity: .6; }
-@keyframes w4Roll { to { transform: translateX(-50%); } }
-.w4:hover .w4-belt { animation-play-state: paused; }
 .w4-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 calc(-1 * clamp(28px, 3vw, 40px)); padding: 22px clamp(28px, 3vw, 40px); border: 0; background: transparent; color: #fff; font: inherit; font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; text-align: left; cursor: pointer; transition: background-color .3s ease, color .3s ease; }
 .w4-btn i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); transition: transform .4s cubic-bezier(.22,.61,.36,1); }
 .w4-btn:hover { background: #fcf7eb; color: var(--hx-ink); } .w4-btn:hover i { transform: rotate(-45deg); background: var(--intigris-coral); color: #fff; }
 
-@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot { animation: none !important; opacity: 0 !important; } .w4-belt { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot { animation: none !important; opacity: 0 !important; } }
 `;
 
-/* temporary: slider (?sl) + label (?tg) designs */
+/* facts flip board + split label */
 const SLTG_CSS = `
-.bt-tile { --pad: clamp(28px, 3vw, 40px); }
-.bt-v4 .sl, .w4 .sl { margin-top: auto; }
-.sl { overflow: hidden; margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad)); }
-.sl-belt { display: flex; width: max-content; animation: w4Roll 32s linear infinite; }
-.bt-tile:hover .sl-belt { animation-play-state: paused; }
-.sl-row { display: flex; }
-.sl-row span { display: inline-flex; align-items: baseline; white-space: nowrap; }
-.sl-row em { font-style: normal; }
-.sl-row i { font-style: normal; }
-/* S1 · big type */
-.sl1 { padding: 4px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
-.sl1 .sl-row span { gap: 10px; padding-left: 26px; }
-.sl1 b { font-size: clamp(28px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.04em; color: var(--acc); }
-.sl1 em { font-size: 15px; opacity: .75; }
-.sl1 i { margin-left: 16px; font-size: 16px; opacity: .4; }
-/* S2 · chip carousel */
-.sl2 { padding: 4px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.sl2 .sl-belt { animation-duration: 40s; }
-.sl2 .sl-row span { gap: 8px; margin-left: 10px; padding: 11px 18px; border-radius: 999px; background: rgba(252,247,235,.08); border: 1px solid var(--line); font-size: 14px; }
-.bt-tile--coral .sl2 .sl-row span { background: rgba(255,255,255,.16); }
-.sl2 b { font-size: 16px; font-weight: 600; color: var(--acc); } .sl2 em { opacity: .8; } .sl2 i { display: none; }
-/* S3 · flip board */
-.sl3 { margin-left: 0; margin-right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
+.bt-v4 .sl3, .w4 .sl3 { margin-top: auto; }
+.sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
 .bt-tile--coral .sl3 { background: rgba(0,0,0,.1); }
 .sl3-win { --h: 66px; height: var(--h); overflow: hidden; }
 .sl3-list > div { height: var(--h); display: flex; flex-direction: column; justify-content: center; }
@@ -248,35 +194,10 @@ const SLTG_CSS = `
 .sl3-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--acc); opacity: .35; }
 @keyframes slFlip3 { 0.00%, 26.00% { transform: translateY(calc(0 * var(--h))); } 33.33%, 59.33% { transform: translateY(calc(-1 * var(--h))); } 66.67%, 92.67% { transform: translateY(calc(-2 * var(--h))); } 100% { transform: translateY(calc(-3 * var(--h))); } }
 @keyframes slDot3 { 0%, 28.33% { width: 20px; opacity: 1; } 33.33%, 100% { width: 6px; opacity: .35; } }
-@keyframes slFlip7 { 0.00%, 11.14% { transform: translateY(calc(0 * var(--h))); } 14.29%, 25.43% { transform: translateY(calc(-1 * var(--h))); } 28.57%, 39.71% { transform: translateY(calc(-2 * var(--h))); } 42.86%, 54.00% { transform: translateY(calc(-3 * var(--h))); } 57.14%, 68.29% { transform: translateY(calc(-4 * var(--h))); } 71.43%, 82.57% { transform: translateY(calc(-5 * var(--h))); } 85.71%, 96.86% { transform: translateY(calc(-6 * var(--h))); } 100% { transform: translateY(calc(-7 * var(--h))); } }
-@keyframes slDot7 { 0%, 12.14% { width: 20px; opacity: 1; } 14.29%, 100% { width: 6px; opacity: .35; } }
-/* S4 · ribbon */
-.sl4 { overflow: visible; margin-left: calc(-1 * var(--pad) - 40px); margin-right: calc(-1 * var(--pad) - 40px); padding: 14px 0; }
-.sl4-band { transform: rotate(-3deg); overflow: hidden; padding: 13px 0; background: #fcf7eb; color: var(--hx-ink); box-shadow: 0 14px 30px -14px rgba(0,0,0,.45); }
-.bt-tile--night .sl4-band { background: var(--intigris-coral); color: #fff; }
-.sl4 .sl-row span { gap: 9px; padding-left: 22px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
-.sl4 b { font-weight: 700; } .sl4 em { opacity: .7; } .sl4 i { margin-left: 12px; opacity: .5; }
-.w4 .sl4 + .w4-btn { margin-top: 4px; }
-
-/* T1 · name + counter */
-.tg1 { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.tg1-name { display: inline-flex; align-items: center; gap: 11px; font-size: 15.5px; font-weight: 500; letter-spacing: -.01em; }
-.tg1-name i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 24%, transparent); }
-.tg1-n { font-size: 13px; letter-spacing: .14em; opacity: .9; } .tg1-n em { font-style: normal; margin: 0 6px; color: var(--acc); }
-/* T2 · pill with step dots */
-.tg2 { align-self: flex-start; display: inline-flex; align-items: center; gap: 12px; padding: 7px 15px 7px 16px; border-radius: 999px; border: 1px solid var(--line); background: rgba(252,247,235,.06); font-size: 14px; }
-.bt-tile--coral .tg2 { background: rgba(255,255,255,.16); }
-.tg2 b { font-weight: 500; }
-.tg2-dots { display: flex; gap: 4px; } .tg2-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
-.tg2 .hx-mono { font-size: 11px; letter-spacing: .12em; opacity: .8; }
-/* T3 · split badge */
+.w4 .sl3 + .w4-btn { margin-top: 4px; }
 .tg3 { align-self: flex-start; display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--acc); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
-.tg3 b { padding: 7px 12px; font-weight: 600; background: var(--acc); color: #1d130d; } .bt-tile--coral .tg3 b { color: var(--intigris-coral); }
 .tg3 span { padding: 7px 12px; color: var(--acc); }
-/* T4 · journey */
-.tg4 { align-self: flex-start; display: inline-flex; align-items: center; gap: 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
-.tg4 span { opacity: .5; }
-.tg4 span.on { opacity: 1; padding: 6px 12px; border-radius: 999px; color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acc) 40%, transparent); }
-.tg4 em { font-style: normal; opacity: .5; }
-@media (prefers-reduced-motion: reduce) { .sl-belt, .sl3-list, .sl3-dots i { animation: none !important; } }
+.tg3 b { padding: 7px 12px; font-weight: 600; background: var(--acc); color: #1d130d; }
+.bt-tile--coral .tg3 b { color: var(--intigris-coral); }
+@media (prefers-reduced-motion: reduce) { .sl3-list, .sl3-dots i { animation: none !important; } }
 `;
