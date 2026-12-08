@@ -6,7 +6,7 @@
 /*  + steps 5-8 as row cards with an animated icon (StepAnims.jsx). Variations M1-M5 /     */
 /*  B1-B3: git history. 2026-12-07: go/no-go pill and output labels removed (Bing).        */
 /* ==================================================================== */
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { tx } from '../../lib/i18n.js';
 import { Head, useIn, spot, STEPS, Icon, Arrow } from '../home/HomeAI.jsx';
 import { StepAnim, SA_CSS } from './StepAnims.jsx';
@@ -48,13 +48,13 @@ function BtTile({ k, tone, onCta }) {
     </div>
   );
 }
-function BtCard({ i, row, ic = 0 }) {
+function BtCard({ i, row }) {
   const S = STEPS();
   const n = <span className="hx-mono bt-n">{STEP()} {pad(i + 1)}</span>;
   return (
-    <article className={'bt-card hx-spot' + (row ? ' bt-card--row' : '') + (row && ic ? ' bt-card--ic' + ic : '')} style={{ '--i': i % 4 }} onPointerMove={spot}>
+    <article className={'bt-card hx-spot' + (row ? ' bt-card--row bt-card--scene' : '')} style={{ '--i': i % 4 }} onPointerMove={spot}>
       {row ? (
-        <><StepAnim i={i} v={ic} /><div className="bt-card-body">{n}<h3>{S[i].t}</h3><p>{S[i].d}</p></div></>
+        <><StepAnim i={i} /><div className="bt-card-body">{n}<h3>{S[i].t}</h3><p>{S[i].d}</p></div></>
       ) : (
         <><div className="bt-card-top"><span className="bt-ico"><Icon k={IC[i]} /></span>{n}</div><h3>{S[i].t}</h3><p>{S[i].d}</p></>
       )}
@@ -62,9 +62,6 @@ function BtCard({ i, row, ic = 0 }) {
   );
 }
 export function ScanMethod({ onCta }) {
-  /* temporary: ?ic=1..3 previews refinements of the A2 step animations (Bing 2026-12-07) */
-  const [ic, setIc] = useState(0);
-  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('ic'); if (v >= 1 && v <= 3) setIc(v); }, []);
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
   return (
     <>
@@ -72,7 +69,7 @@ export function ScanMethod({ onCta }) {
         <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row ic={ic} />)}</div></div>
+        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
       </div></section>
       <style dangerouslySetInnerHTML={{ __html: BT_CSS + SA_CSS }} />
     </>
