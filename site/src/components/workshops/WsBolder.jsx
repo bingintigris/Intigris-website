@@ -6,7 +6,28 @@ import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, HxStyles, AiFaq, SvList, AgentGlyph } from '../home/HomeAI.jsx';
-import { PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, WsDay, wsCss } from './AIWorkshopsPage.jsx';
+import { DAY, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, wsCss } from './AIWorkshopsPage.jsx';
+
+function DayStrip() {
+  const rows = DAY();
+  const [n, setN] = useState(reduced() ? rows.length : 0);
+  useEffect(() => {
+    if (reduced()) return undefined;
+    const t = setTimeout(() => setN((k) => (k >= rows.length + 1 ? 0 : k + 1)), n >= rows.length ? 3200 : 1500);
+    return () => clearTimeout(t);
+  }, [n]);
+  return (
+    <div className="wb-strip" aria-hidden="true">
+      <div className="wb-strip-fill" style={{ width: (Math.min(n, rows.length) / rows.length) * 100 + '%' }} />
+      {rows.map(([time, t], i) => (
+        <div key={time} className={'wb-slot' + (i < n ? ' done' : i === n ? ' run' : '')}>
+          <span className="hx-mono">{time}</span><b>{t}</b>
+        </div>
+      ))}
+      <div className={'wb-slot wb-slot--rec' + (n >= rows.length ? ' run' : '')}><span className="hx-mono">12:45</span><b>{tx('AI literacy record ✓', 'AI-geletterdheidsdossier ✓')}</b></div>
+    </div>
+  );
+}
 
 function Hero({ onCta }) {
   const H = HERO();
@@ -15,15 +36,15 @@ function Hero({ onCta }) {
     <section className="hx-hero hx-hero--page wb-hero" data-look="c">
       <NeuralCanvas />
       <div className="container-wide wb-hero-in">
-        <div className="wb-hero-copy">
-          <h1 className="wb-h1"><span>{H.a}</span> <em>{H.b}</em></h1>
+        <h1 className="wb-h1"><span>{H.a}</span> <em>{H.b}</em></h1>
+        <div className="wb-hero-row">
           <p className="wb-lede">{H.lede}</p>
           <div className="wb-ctas">
             <a className="hx-btn hx-btn--glow" href="#wb-packages" onClick={toPk}>{H.find} <Arrow /></a>
             <button type="button" className="hx-btn hx-btn--ghost" onClick={onCta}>{H.call}</button>
           </div>
         </div>
-        <div className="wb-hero-side"><WsDay /></div>
+        <DayStrip />
       </div>
       <HxStyles />
     </section>
@@ -36,6 +57,7 @@ function Lab() {
   return (
     <section className={'wb-sec wb-lab' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
+        <span className="hx-eyebrow wb-eyebrow"><i />{tx('A TASTE OF THE WORKSHOP', 'EEN VOORPROEFJE')}</span>
         <h2 className="hx-h2 hx-split wb-h2">{tx('Better prompts,', 'Betere prompts,')} <em>{tx('better work.', 'beter werk.')}</em></h2>
         <p className="wb-sub">{tx('Prompting essentials, one of the topics of the Basic workshop. Give AI a role, a goal and a format, and watch the answer change. Try it: click the ingredients.',
           'Prompting essentials, een van de onderwerpen van de Basis-workshop. Geef AI een rol, een doel en een vorm, en zie het antwoord veranderen. Probeer het: klik op de ingrediënten.')}</p>
@@ -168,12 +190,15 @@ const WB_CSS = `
 .wb-hero-in { position: relative; z-index: 2; padding-top: clamp(150px, 20vh, 200px); }
 .wb-h1 { margin: 0; font-size: clamp(52px, 8.6vw, 96px); font-weight: 500; letter-spacing: -.04em; line-height: .96; color: #fcf7eb; max-width: 14ch; }
 .wb-h1 em { font-style: normal; color: var(--intigris-dark-brown, #402301); }
-.wb-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px 56px; }
-.wb-hero-copy .wb-lede { margin-top: 30px; }
-.wb-hero-copy .wb-ctas { margin-top: 30px; }
-.wb-hero-side { padding-bottom: 6px; }
-@media (max-width: 1100px) { .wb-hero-in { grid-template-columns: 1fr; } .wb-hero-side { justify-self: start; width: 100%; } .wb-hero-side .wh-card { width: min(460px, 100%); } }
+.wb-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-top: 34px; }
 /* bigger type inside the current two-card lab */
+/* Bing 2026-12-08: V1's intense ingredient colours (coral / blue / cream) in the two-card lab */
+.pl--big .pl-tok { padding: 0 8px; border-radius: 10px; }
+.pl--big .pl-tok--role { background: var(--hx-coral); color: #1d0e05; } .pl--big .pl-tok--goal { background: #9ab8e2; color: #10203a; } .pl--big .pl-tok--format { background: #fcf7eb; color: var(--hx-ink); }
+.pl--big .pl-chip--role.on { background: var(--hx-coral); border-color: var(--hx-coral); color: #1d0e05; }
+.pl--big .pl-chip--goal.on { background: #9ab8e2; border-color: #9ab8e2; color: #10203a; }
+.pl--big .pl-chip--format.on { background: #fcf7eb; border-color: #fcf7eb; color: var(--hx-ink); }
+.pl--big .pl-chip.on b { background: rgba(0,0,0,.14); color: inherit; }
 .pl--big .pl-prompt { font-size: clamp(26px, 2.5vw, 38px); line-height: 1.22; letter-spacing: -.025em; min-height: 250px; }
 .pl--big .pl-chip { padding: 14px 22px 14px 14px; font-size: 18px; border-radius: 16px; }
 .pl--big .pl-chip b { width: 26px; height: 26px; font-size: 14px; }
@@ -205,6 +230,7 @@ const WB_CSS = `
 .wb-lab { background: var(--hx-night); color: #fcf7eb; }
 .wb-lab .wb-h2 { color: #fcf7eb; } .wb-lab .wb-h2 em { color: var(--hx-coral); }
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
+.wb-eyebrow { display: inline-flex; margin-bottom: 18px; }
 /* Bing 2026-12-08: 'Better prompts, better work.' on one row, subtitle below */
 @media (min-width: 900px) { .wb-lab .wb-h2 { max-width: none; white-space: nowrap; font-size: clamp(44px, 5.4vw, 80px); } .wb-lab .wb-sub { max-width: 80ch; } }
 .wb-lab-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(44px, 5vw, 72px); align-items: start; }
