@@ -53,10 +53,11 @@ function Hero({ onCta }) {
 
 function Lab() {
   const [ref, inV] = useIn(.3);
-  const pinRef = useRef(null);
-  const { L, on, flip, count, score } = usePinnedLab(pinRef, inV);
+  const trackRef = useRef(null), secRef = useRef(null);
+  const { L, on, flip, count, score, stick } = usePinnedLab(trackRef, secRef, inV);
   return (
-    <section className={'wb-sec wb-lab' + (inV ? ' in' : '')} ref={pinRef}>
+    <div className={'pl-track' + (stick ? ' on' : '')} ref={trackRef}>
+    <section className={'wb-sec wb-lab' + (inV ? ' in' : '')} ref={secRef}>
       <div className="container-wide" ref={ref}>
         <span className="hx-eyebrow wb-eyebrow"><i />{tx('A TASTE OF THE WORKSHOP', 'EEN VOORPROEFJE')}</span>
         <h2 className="hx-h2 hx-split wb-h2">{tx('Better prompts,', 'Betere prompts,')} <em>{tx('better work.', 'beter werk.')}</em></h2>
@@ -66,12 +67,19 @@ function Lab() {
         <div className="pl-lab pl--big">
           <div className="pl-in hx-spot" onPointerMove={spot}>
             <div className="pl-bar hx-mono"><span><i /><i /><i /></span>{tx('your prompt', 'jouw prompt')}</div>
+            {/* the cards reserve room for the full prompt and answer, so their size never changes while the lab plays */}
+            <div className="pl-stack">
+            <p className="pl-prompt pl-ghost" aria-hidden="true">
+              <mark className="pl-tok pl-tok--role">{L.chips[0].t}</mark>{' '}<span>{L.base}</span>
+              {L.chips.slice(1).map((c) => <React.Fragment key={c.k}>{' '}<mark className={'pl-tok pl-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
+            </p>
             <p className="pl-prompt">
               {on.role && <mark className="pl-tok pl-tok--role">{L.chips[0].t}</mark>}{on.role && ' '}
               <span>{L.base}</span>
               {L.chips.slice(1).map((c) => on[c.k] && <React.Fragment key={c.k}>{' '}<mark className={'pl-tok pl-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
               <i className="pl-caret" aria-hidden="true" />
             </p>
+            </div>
             <div className="pl-chips">
               <span className="hx-mono">{tx('Add', 'Voeg toe')}</span>
               {L.chips.map((c) => (
@@ -85,16 +93,21 @@ function Lab() {
             <div className="pl-bar hx-mono"><span className="pl-ai"><AgentGlyph /></span>{tx('answer', 'antwoord')}
               <span className={'pl-score' + (count === 3 ? ' top' : '')}><b key={score}>{score}</b>/10</span></div>
             <div className="pl-meter"><i style={{ width: score * 10 + '%' }} /></div>
+            <div className="pl-stack">
+            <div className="pl-mail pl-ghost" aria-hidden="true"><p>{L.out.open[1]}</p><p>{L.out.body[1]}</p><p>{L.out.close[1]}</p></div>
             <div className="pl-mail">
               <p key={'o' + on.role} className={on.role ? 'hit' : ''}>{L.out.open[on.role ? 1 : 0]}</p>
               <p key={'b' + on.goal} className={on.goal ? 'hit' : ''}>{L.out.body[on.goal ? 1 : 0]}</p>
               <p key={'c' + on.format} className={on.format ? 'hit' : ''}>{L.out.close[on.format ? 1 : 0]}</p>
+            </div>
             </div>
             <div className="pl-verdict hx-mono"><i />{L.verdict[count]}</div>
           </div>
         </div>
       </div>
     </section>
+    <div className="pl-runway" aria-hidden="true" />
+    </div>
   );
 }
 
@@ -200,7 +213,7 @@ const WB_CSS = `
 .pl--big .pl-chip--goal.on { background: #9ab8e2; border-color: #9ab8e2; color: #10203a; }
 .pl--big .pl-chip--format.on { background: #fcf7eb; border-color: #fcf7eb; color: var(--hx-ink); }
 .pl--big .pl-chip.on b { background: rgba(0,0,0,.14); color: inherit; }
-.pl--big .pl-prompt { font-size: clamp(28px, 2.8vw, 42px); line-height: 1.22; letter-spacing: -.025em; min-height: 250px; }
+.pl--big .pl-prompt { font-size: clamp(28px, 2.8vw, 42px); line-height: 1.22; letter-spacing: -.025em; }
 .pl--big .pl-chip { padding: 14px 22px 14px 14px; font-size: 18px; border-radius: 16px; }
 .pl--big .pl-chip b { width: 26px; height: 26px; font-size: 14px; }
 .pl--big .pl-score b { font-size: 56px; letter-spacing: -.05em; }
@@ -230,7 +243,7 @@ const WB_CSS = `
 
 .wb-lab { background: var(--hx-night); color: #fcf7eb; }
 /* Bing 2026-12-08: dark (not cream) behind the hero's rounded bottom corners */
-.wb-hero { z-index: 3; } .wb-root .wb-sec.wb-lab { border-radius: 0; }
+.wb-hero { z-index: 3; } .wb-root .wb-sec.wb-lab { border-radius: 0; } .pl-track.on > .wb-lab { position: sticky; top: 0; z-index: 1; }
 .wb-lab .wb-h2 { color: #fcf7eb; } .wb-lab .wb-h2 em { color: var(--hx-coral); }
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
 .wb-eyebrow { display: inline-flex; margin-bottom: 18px; }

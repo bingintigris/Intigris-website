@@ -159,38 +159,52 @@ function useLab(inV, drive = true) {
 
 /* Bing 2026-12-08: on wide screens the lab stops while you scroll; Role, Goal and Format switch on one by one, then the page moves on.
    A click on an ingredient hands control to the visitor. */
-function usePinnedLab(pinRef, inV) {
-  const [pinned, setPinned] = useState(false);
-  const lab = useLab(inV, !pinned);
+/* Bing 2026-12-08: on wide screens the lab stops while you scroll; Role, Goal and Format switch on one by one, then the page moves on.
+   Built on CSS position: sticky (no GSAP pin: that lifts the section out of the page and back, which felt glitchy).
+   The section sticks inside a taller track; scroll progress through the extra 'runway' drives the steps.
+   A click on an ingredient hands control to the visitor; once complete it stays complete. */
+function usePinnedLab(trackRef, secRef, inV) {
+  const [stick, setStick] = useState(false);
+  const lab = useLab(inV, !stick);
   const manualRef = useRef(false); manualRef.current = lab.manual;
   const lastRef = useRef(-1);
   const setRef = useRef(lab.setCount); setRef.current = lab.setCount;
-  useGsap(pinRef, ({ gsap, ScrollTrigger }) => {
+  useEffect(() => {
     if (reduced()) return undefined;
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1000px) and (min-height: 700px)', () => {
-      setPinned(true); lastRef.current = -1;
-      const el = pinRef.current;
-      const st = ScrollTrigger.create({
-        trigger: el, start: () => (el.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'), end: '+=120%', pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          if (manualRef.current || lastRef.current === 3) return; /* Bing 2026-12-08: once complete, it stays complete */
-          const q = self.progress, n = q > .78 ? 3 : q > .5 ? 2 : q > .22 ? 1 : 0; /* format at ~78%, then the page moves on shortly after */
-          if (n !== lastRef.current) { lastRef.current = n; setRef.current(n); }
-        },
-      });
-      return () => { st.kill(); setPinned(false); };
-    });
-    return () => mm.revert();
-  });
-  return lab;
+    const mq = window.matchMedia('(min-width: 1000px) and (min-height: 700px)');
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const track = trackRef.current, sec = secRef.current;
+      if (!track || !sec || !mq.matches) return;
+      const h = sec.offsetHeight, tr = track.getBoundingClientRect();
+      /* only re-measure the stick position outside the hold, so a growing prompt never makes it jump mid-stop */
+      const held = tr.top <= 0 && tr.bottom >= window.innerHeight;
+      if (!held || !sec.style.top) sec.style.top = Math.min(0, window.innerHeight - h) + 'px';
+      const top = parseFloat(sec.style.top) || 0;
+      const travel = Math.max(1, track.offsetHeight - h);
+      const q = Math.max(0, Math.min(1, (top - tr.top) / travel));
+      if (manualRef.current || lastRef.current === 3) return;
+      const n = q > .78 ? 3 : q > .5 ? 2 : q > .22 ? 1 : 0;
+      if (n !== lastRef.current) { lastRef.current = n; setRef.current(n); }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    const onMq = () => { setStick(mq.matches); if (!mq.matches && secRef.current) secRef.current.style.top = ''; onScroll(); };
+    onMq();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    mq.addEventListener('change', onMq);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); mq.removeEventListener('change', onMq); cancelAnimationFrame(raf); };
+  }, []);
+  return { ...lab, stick };
 }
 function PromptLab() {
   const [ref, inV] = useIn(.35);
-  const pinRef = useRef(null);
-  const { L, on, flip, count, score } = usePinnedLab(pinRef, inV);
+  const trackRef = useRef(null), secRef = useRef(null);
+  const { L, on, flip, count, score, stick } = usePinnedLab(trackRef, secRef, inV);
   return (
-    <section id="ws-lab" className={'hx-sheet hx-dark pl' + (inV ? ' in' : '')} ref={pinRef}>
+    <div className={'pl-track' + (stick ? ' on' : '')} ref={trackRef}>
+    <section id="ws-lab" className={'hx-sheet hx-dark pl' + (inV ? ' in' : '')} ref={secRef}>
       <div className="container-wide" ref={ref}>
         <Head eyebrow={tx('A TASTE OF THE WORKSHOP', 'EEN VOORPROEFJE')} a={tx('Better prompts,', 'Betere prompts,')} b={tx('better work.', 'beter werk.')}
           lede={tx('Prompting essentials, one of the topics of the Basic workshop. Give AI a role, a goal and a format, and watch the answer change. Try it: click the ingredients.',
@@ -198,12 +212,19 @@ function PromptLab() {
         <div className="pl-lab">
           <div className="pl-in hx-spot" onPointerMove={spot}>
             <div className="pl-bar hx-mono"><span><i /><i /><i /></span>{tx('your prompt', 'jouw prompt')}</div>
+            {/* the cards reserve room for the full prompt and answer, so their size never changes while the lab plays */}
+            <div className="pl-stack">
+            <p className="pl-prompt pl-ghost" aria-hidden="true">
+              <mark className="pl-tok pl-tok--role">{L.chips[0].t}</mark>{' '}<span>{L.base}</span>
+              {L.chips.slice(1).map((c) => <React.Fragment key={c.k}>{' '}<mark className={'pl-tok pl-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
+            </p>
             <p className="pl-prompt">
               {on.role && <mark className="pl-tok pl-tok--role">{L.chips[0].t}</mark>}{on.role && ' '}
               <span>{L.base}</span>
               {L.chips.slice(1).map((c) => on[c.k] && <React.Fragment key={c.k}>{' '}<mark className={'pl-tok pl-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
               <i className="pl-caret" aria-hidden="true" />
             </p>
+            </div>
             <div className="pl-chips">
               <span className="hx-mono">{tx('Add', 'Voeg toe')}</span>
               {L.chips.map((c) => (
@@ -217,16 +238,21 @@ function PromptLab() {
             <div className="pl-bar hx-mono"><span className="pl-ai"><AgentGlyph /></span>{tx('answer', 'antwoord')}
               <span className={'pl-score' + (count === 3 ? ' top' : '')}><b key={score}>{score}</b>/10</span></div>
             <div className="pl-meter"><i style={{ width: score * 10 + '%' }} /></div>
+            <div className="pl-stack">
+            <div className="pl-mail pl-ghost" aria-hidden="true"><p>{L.out.open[1]}</p><p>{L.out.body[1]}</p><p>{L.out.close[1]}</p></div>
             <div className="pl-mail">
               <p key={'o' + on.role} className={on.role ? 'hit' : ''}>{L.out.open[on.role ? 1 : 0]}</p>
               <p key={'b' + on.goal} className={on.goal ? 'hit' : ''}>{L.out.body[on.goal ? 1 : 0]}</p>
               <p key={'c' + on.format} className={on.format ? 'hit' : ''}>{L.out.close[on.format ? 1 : 0]}</p>
+            </div>
             </div>
             <div className="pl-verdict hx-mono"><i />{L.verdict[count]}</div>
           </div>
         </div>
       </div>
     </section>
+    <div className="pl-runway" aria-hidden="true" />
+    </div>
   );
 }
 
@@ -418,7 +444,12 @@ const WS_CSS = `
 /* Bing 2026-12-08: 'From the basics' / 'to a full programme.' on two rows */
 .wp .hx-head { max-width: none; } .wp .hx-h2 em { display: block; }
 @media (min-width: 700px) { .wp .hx-h2 { white-space: nowrap; } }
-#ws-lab { border-radius: 0; } /* Bing 2026-12-08: square top corners, no cream peeking through */
+#ws-lab { border-radius: 0; }
+/* sticky lab: the track holds the section plus a runway; the section sticks while the runway scrolls by */
+.pl-track { position: relative; background: var(--hx-night); }
+.pl-track > .hx-sheet { margin-top: 0; }
+.pl-track.on > .pl { position: sticky; top: 0; z-index: 1; }
+.pl-track.on > .pl-runway { height: 110vh; } /* Bing 2026-12-08: square top corners, no cream peeking through */
 /* smoother switches while the lab is pinned */
 .pl-chip { transition: background .6s cubic-bezier(.22,.61,.36,1), border-color .6s ease, color .6s ease, transform .3s ease; }
 .pl-meter i { transition: width .9s cubic-bezier(.22,.61,.36,1) !important; }
@@ -442,7 +473,8 @@ const WS_CSS = `
 @keyframes plPop { from { transform: translateY(8px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 .pl-meter { height: 8px; border-radius: 8px; background: rgba(42,23,8,.08); overflow: hidden; }
 .pl-meter i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffb08f, var(--intigris-coral)); transition: width .8s cubic-bezier(.22,.61,.36,1); }
-.pl-prompt { margin: 0; min-height: 150px; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.38; letter-spacing: -.01em; color: #fcf7eb; }
+.pl-stack { display: grid; } .pl-stack > * { grid-area: 1 / 1; } .pl-ghost { visibility: hidden; pointer-events: none; } .pl-ghost * { animation: none !important; }
+.pl-prompt { margin: 0; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.38; letter-spacing: -.01em; color: #fcf7eb; }
 .pl-tok { display: inline; padding: 1px 4px; margin-right: 2px; border-radius: 6px; color: #fcf7eb; animation: plIn .7s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Bing 2026-12-08: solid colours, no shades */
 .pl-tok--role { background: var(--hx-coral); color: #1d0e05; } .pl-tok--goal { background: #9ab8e2; color: #10203a; } .pl-tok--format { background: #fcf7eb; color: var(--hx-ink); }
