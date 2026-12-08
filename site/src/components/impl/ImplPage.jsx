@@ -302,7 +302,7 @@ const V1_CSS = `
 /* build */
 .ip1-build .hx-head { max-width: none; } .ip1-build .hx-h2 em { display: block; }
 /* Bing 2026-12-08: subtitle closer to the title and on one row, cards closer, one marquee row with more air above */
-.ip1-build .hx-head { gap: 10px; margin-bottom: 32px; }
+.ip1-build .hx-head { gap: 10px; margin-bottom: 20px; }
 .ip1-build .hx-head .hx-eyebrow { margin-bottom: 8px; }
 .ip1-build .hx-head .hx-lede { max-width: none; margin-top: 0; }
 @media (min-width: 900px) { .ip1-build .hx-head .hx-lede { white-space: nowrap; } }
