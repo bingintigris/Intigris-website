@@ -172,12 +172,31 @@ function usePinnedLab(trackRef, secRef, inV) {
   useEffect(() => {
     if (reduced()) return undefined;
     const mq = window.matchMedia('(min-width: 1000px) and (min-height: 700px)');
-    let raf = 0;
+    let raf = 0, released = false;
+    /* once the lab has played and the visitor is past it, drop the stop for good: scrolling back up glides straight by */
+    const release = (above) => {
+      const track = trackRef.current, run = track && track.querySelector('.pl-runway');
+      if (!run) return;
+      const rh = run.offsetHeight, y = window.scrollY;
+      released = true;
+      run.style.display = 'none';
+      if (secRef.current) secRef.current.style.top = '';
+      if (!above || !rh) return;
+      /* the runway sat above the viewport: shift the scroll by the same amount so nothing on screen moves */
+      const L = window.lenis;
+      if (L) { L.targetScroll -= rh; L.animatedScroll -= rh; }
+      window.scrollTo(0, Math.max(0, y - rh));
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    };
     const update = () => {
       raf = 0;
       const track = trackRef.current, sec = secRef.current;
-      if (!track || !sec || !mq.matches) return;
+      if (released || !track || !sec || !mq.matches) return;
       const h = sec.offsetHeight, tr = track.getBoundingClientRect();
+      if (lastRef.current === 3 || manualRef.current) {
+        if (tr.bottom < 0) { release(true); return; }
+        if (tr.top > window.innerHeight) { release(false); return; }
+      }
       /* only re-measure the stick position outside the hold, so a growing prompt never makes it jump mid-stop */
       const held = tr.top <= 0 && tr.bottom >= window.innerHeight;
       if (!held || !sec.style.top) sec.style.top = Math.min(0, window.innerHeight - h) + 'px';
