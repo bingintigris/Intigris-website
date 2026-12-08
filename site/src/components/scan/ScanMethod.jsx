@@ -30,9 +30,9 @@ const TILE = () => ({
     b: tx('Discuss a pilot', 'Bespreek een pilot') },
 });
 const PART = () => [
-  { e: tx('THE METHOD · PART 1', 'DE METHODE · DEEL 1'), a: tx('First the scan:', 'Eerst de scan:'), b: tx('insight in four steps.', 'inzicht in vier stappen.'),
+  { e: tx('THE METHOD · PART 1', 'DE METHODE · DEEL 1'), a: tx('AI-ify scan:', 'AI-ify-scan:'), b: tx('insight in four steps.', 'inzicht in vier stappen.'),
     l: tx('The first four steps form the AI-ify scan. You end with a business case on the table, and decide whether we carry on.', 'De eerste vier stappen vormen de AI-ify-scan. Je eindigt met een business case op tafel en beslist of we verdergaan.') },
-  { e: tx('THE METHOD · PART 2', 'DE METHODE · DEEL 2'), a: tx('Then the upgrade:', 'Dan de upgrade:'), b: tx('from plan to result.', 'van plan naar resultaat.'),
+  { e: tx('THE METHOD · PART 2', 'DE METHODE · DEEL 2'), a: tx('AI-ify upgrade:', 'AI-ify-upgrade:'), b: tx('from plan to result.', 'van plan naar resultaat.'),
     l: tx('Only after your go. Steps 5 to 8 turn the best use case into a working pilot, measured against where you started.', 'Pas na jouw go. Stap 5 tot 8 maken van de beste use case een werkende pilot, gemeten tegen waar je begon.') },
 ];
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
