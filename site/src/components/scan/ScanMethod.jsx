@@ -80,6 +80,8 @@ const CORAL = 'linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c
 const NIGHT = 'radial-gradient(90% 80% at 85% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night)';
 const BT_CSS = `
 .bt .hx-head { margin-bottom: 40px; } .bt .hx-h2 { font-size: clamp(36px, 4.4vw, 64px); }
+/* part 2: title and subtitle each on one row (Bing 2026-12-08) */
+@media (min-width: 1100px) { #ai-upgrade .hx-head { max-width: none; } #ai-upgrade .hx-h2, #ai-upgrade .hx-lede { max-width: none; white-space: nowrap; } #ai-upgrade .hx-h2 { font-size: clamp(36px, 3.6vw, 60px); } }
 .bt-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: clamp(28px, 3vw, 40px); border-radius: 28px; color: #fcf7eb; opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
 .bt.in .bt-tile { opacity: 1; transform: none; }
 .bt-tile--night { background: ${NIGHT}; box-shadow: 0 40px 80px -40px rgba(14,8,4,.6); }

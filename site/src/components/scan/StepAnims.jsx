@@ -73,7 +73,7 @@ export const SA_CSS = `
 .bt--dark .bt-card--scene { gap: 8px; padding: 18px 18px 18px 26px; align-items: center; background: radial-gradient(60% 120% at 85% 50%, rgba(255,95,54,.16), transparent 70%), rgba(252,247,235,.05); }
 .bt--dark .bt-card--scene h3 { font-size: clamp(26px, 2.2vw, 32px); letter-spacing: -.03em; }
 .bt-card--scene .bt-card-body { flex: 1 1 52%; }
-.sa { order: 2; flex: 1 1 44%; display: grid; place-items: center; height: 124px; color: var(--intigris-coral); }
+.sa { order: 2; flex: 1 1 38%; display: grid; place-items: center; height: 100px; color: var(--intigris-coral); }
 .sa svg { width: 100%; height: 100%; overflow: visible; }
 .sa svg * { transform-box: fill-box; }
 
@@ -109,7 +109,7 @@ export const SA_CSS = `
 @media (max-width: 699px) {
   .bt--dark .bt-card--scene { flex-direction: column; padding: 18px 22px 22px; align-items: stretch; }
   .bt--dark .bt-card--scene h3 { font-size: 26px; }
-  .sa { order: 0; flex: none; width: 100%; height: 104px; margin-bottom: 14px; } .sa svg { height: 104px; }
+  .sa { order: 0; flex: none; width: 100%; height: 88px; margin-bottom: 14px; } .sa svg { height: 88px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .sa svg * { animation: none !important; stroke-dashoffset: 0 !important; transform: none !important; opacity: 1 !important; } }
