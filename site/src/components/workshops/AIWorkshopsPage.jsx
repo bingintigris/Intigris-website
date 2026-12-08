@@ -369,7 +369,7 @@ function SiteAIWorkshopsPage({ onCta }) {
   useEffect(() => { const n = +new URLSearchParams(location.search).get('wv'); if (n >= 1 && n <= 3) setWv(n); }, []);
   /* TEMP (Bing 2026-12-08): ?hw=1..3 orange redesigns of 'How it works' */
   const [hw, setHw] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(location.search).get('hw'); if (n >= 1 && n <= 3) setHw(n); }, []);
+  useEffect(() => { const n = +new URLSearchParams(location.search).get('hw'); if (n >= 1 && n <= 5) setHw(n); }, []);
   if (wv) { const V = [WsBolder, WsQuieter, WsDayPage][wv - 1]; return <V onCta={onCta} />; }
   return (
     <>
@@ -377,7 +377,7 @@ function SiteAIWorkshopsPage({ onCta }) {
       <div className="hx-root hx-root--ws" ref={ref}>
         <PromptLab />
         <WsPackages onCta={onCta} />
-        {hw ? <WsHowVariant v={hw} /> : <WsHow />}
+        {hw ? <WsHowVariant v={hw} onCta={onCta} /> : <WsHow />}
         <WsLiteracy />
         <AiFaq onCta={onCta} id="ws-faq" items={WS_FAQ()} a={tx('Good to', 'Goed om')} b={tx('know.', 'te weten.')} />
         <style dangerouslySetInnerHTML={{ __html: WS_CSS }} />
