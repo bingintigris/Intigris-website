@@ -38,15 +38,29 @@ const PART = () => [
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
 
 /* facts as a flip board: one fact at a time, flipping up (Bing picked S3 on 2026-12-08) */
-const FLIP_T = 4;
+const FLIP_T = 4000;
 function FlipBoard({ items }) {
   const n = items.length;
+  const [idx, setIdx] = React.useState(0);       // 0..n (n = copy of item 0, for a seamless loop)
+  const [anim, setAnim] = React.useState(true);  // false while snapping back from the copy to 0
+  const [tick, setTick] = React.useState(0);     // bumped on click to restart the timer
+  const reduce = React.useRef(false);
+  React.useEffect(() => { reduce.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches; }, []);
+  React.useEffect(() => {
+    if (reduce.current) return undefined;
+    const t = setInterval(() => { setAnim(true); setIdx((x) => (x >= n ? 1 : x + 1)); }, FLIP_T);
+    return () => clearInterval(t);
+  }, [n, tick]);
+  const onEnd = () => { if (idx === n) { setAnim(false); setIdx(0); } };
+  React.useEffect(() => { if (!anim) { const r = requestAnimationFrame(() => requestAnimationFrame(() => setAnim(true))); return () => cancelAnimationFrame(r); } return undefined; }, [anim]);
+  const cur = idx % n;
+  const go = (i) => { setAnim(true); setIdx(i); setTick((x) => x + 1); };
   return (
     <div className="sl3-wrap"><div className="sl3">
-      <div className="sl3-win"><div className="sl3-list" style={{ animation: `slFlip${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite` }}>
-        {[...items, items[0]].map((x, i) => <div key={i} aria-hidden={i === n || undefined}><b>{x.v}</b><span>{x.l}</span></div>)}
+      <div className="sl3-win"><div className="sl3-list" onTransitionEnd={onEnd} style={{ transform: `translateY(calc(${-idx} * var(--h)))`, transition: anim && !reduce.current ? undefined : 'none' }}>
+        {[...items, items[0]].map((x, i) => <div key={i} aria-hidden={i !== cur || i === n || undefined}><b>{x.v}</b><span>{x.l}</span></div>)}
       </div></div></div>
-      <div className="sl3-dots" aria-hidden="true">{items.map((x, i) => <i key={i} style={{ animation: `slDot${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite`, animationDelay: `${(i - n) * FLIP_T}s` }} />)}</div>
+      <div className="sl3-dots" role="group" aria-label={tx('Key facts', 'Kerncijfers')}>{items.map((x, i) => <button type="button" key={i} className={i === cur ? 'on' : undefined} aria-pressed={i === cur} aria-label={`${x.v} ${x.l}`} onClick={() => go(i)}><i /></button>)}</div>
     </div>);
 }
 /* label on top: split badge, e.g. SCAN | STEPS 1–4 (Bing picked T3 on 2026-12-08) */
@@ -64,7 +78,7 @@ function BtTile({ k, tone, onCta }) {
     <div className={'v4-track' + (trIn ? ' go' : '')} ref={trRef}><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
       <ol className="v4-nodes">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><b /><span className="hx-mono">{x}</span></li>)}</ol></div>
     <p>{d.p}</p>{facts}
-    <button type="button" className="bt-btn" onClick={onCta}>{d.b} <Arrow /></button></>);
+    <button type="button" className="w4-btn" onClick={onCta}><span>{d.b}</span><i><Arrow /></i></button></>);
   /* part 2 · 'poster': oversized title, flip board with the facts, wide round-arrow button */
   return wrap('w4', <>
     <Tag k={k} /><h3>{d.t}</h3><p>{d.p}</p>{facts}
@@ -187,21 +201,26 @@ const TV_CSS = `
 const SLTG_CSS = `
 .bt-v4 .sl3-wrap, .w4 .sl3-wrap { margin-top: auto; }
 .sl3-wrap { display: flex; flex-direction: row; align-items: center; gap: 18px; }
-.sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 22px; border-radius: 16px; flex: 0 0 auto; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
+.sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 22px; border-radius: 16px; flex: 0 0 50%; box-sizing: border-box; min-width: 0; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
 .bt-tile--coral .sl3 { background: rgba(0,0,0,.1); }
+@media (max-width: 520px) { .sl3 { flex: 1 1 auto; padding: 10px 18px; } }
 .sl3-win { --h: 56px; height: var(--h); overflow: hidden; }
+.sl3-list { transition: transform .9s cubic-bezier(.7,0,.3,1); }
 .sl3-list > div { height: var(--h); display: flex; flex-direction: column; justify-content: center; }
 .sl3 b { font-size: clamp(24px, 2.1vw, 30px); font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--acc); white-space: nowrap; }
 .sl3-list span { margin-top: 5px; font-size: 13px; opacity: .75; }
-.sl3-dots { display: flex; gap: 6px; }
-.sl3-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--acc); opacity: .35; }
-.bt-tile--coral .sl3-dots i { background: #fff; }
-@keyframes slFlip3 { 0.00%, 26.00% { transform: translateY(calc(0 * var(--h))); } 33.33%, 59.33% { transform: translateY(calc(-1 * var(--h))); } 66.67%, 92.67% { transform: translateY(calc(-2 * var(--h))); } 100% { transform: translateY(calc(-3 * var(--h))); } }
-@keyframes slDot3 { 0%, 26% { width: 24px; opacity: 1; } 33.33%, 92.67% { width: 6px; opacity: .35; } 100% { width: 24px; opacity: 1; } }
+.sl3-dots { display: flex; align-items: center; gap: 2px; }
+.sl3-dots button { display: grid; place-items: center; height: 32px; padding: 0 5px; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+.sl3-dots button:focus-visible { outline: 2px solid var(--acc); outline-offset: 1px; }
+.sl3-dots i { display: block; width: 12px; height: 12px; border-radius: 6px; background: var(--acc); opacity: .35; transition: width .9s cubic-bezier(.7,0,.3,1), opacity .9s ease; }
+.sl3-dots button:hover i { opacity: .7; }
+.sl3-dots button.on i { width: 36px; opacity: 1; }
 .w4 .sl3-wrap + .w4-btn { margin-top: 4px; }
+.bt-v4 { padding-bottom: 0; } .bt-v4 .w4-btn { margin-top: 0; }
+.bt-v4 .w4-btn:hover { background: var(--intigris-coral); color: #fff; } .bt-v4 .w4-btn:hover i { background: #fcf7eb; color: var(--intigris-coral); }
 .tg3 { align-self: flex-start; display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--acc); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
 .tg3 span { padding: 7px 12px; color: var(--acc); }
 .tg3 b { padding: 7px 12px; font-weight: 600; background: var(--acc); color: #1d130d; }
 .bt-tile--coral .tg3 b { color: var(--intigris-coral); }
-@media (prefers-reduced-motion: reduce) { .sl3-list, .sl3-dots i { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .sl3-list, .sl3-dots i { transition: none !important; } }
 `;
