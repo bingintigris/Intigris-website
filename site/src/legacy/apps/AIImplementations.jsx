@@ -1,5 +1,5 @@
 /* AI implementations page (/ai-implementations, Bing 2026-12-08): the Agentris implementations page rebuilt in the AI home design.
-   Variations live in components/impl/ (ImplV1-3, switch in AIImplementationsPage.jsx). */
+   Sections live in components/impl/ImplPage.jsx. */
 import React from 'react';
 import { lp, switchLang, getLang } from '../../lib/i18n.js';
 import { doc, win } from '../../lib/env.js';

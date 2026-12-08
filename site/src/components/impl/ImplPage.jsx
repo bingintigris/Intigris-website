@@ -1,89 +1,81 @@
 /* ==================================================================== */
-/*  /ai-implementations · V1 'Agent at work' (Bing 2026-12-08)           */
-/*  Closest to /ai-workshops: coral hero with a live agent run, the      */
-/*  bento of live mini UIs, a one-time scroll stop for pilot →           */
-/*  production → run, the plan cards of the workshops page, the          */
-/*  fractional AI lead and the FAQ.                                      */
+/*  /ai-implementations (Bing 2026-12-08): V1 'Agent at work' with the   */
+/*  dark hero of V2. Dark hero with a process strip, the bento of live   */
+/*  mini UIs, a one-time scroll stop for pilot → production → run, the   */
+/*  workshop-style plan cards, workplace + fractional AI lead, the FAQ.  */
+/*  V2 'Blueprint' and V3 'Control room': git 414f8a9.                   */
 /* ==================================================================== */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import {
-  Head, useGsap, useIn, spot, Arrow, Icon, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph, HxStyles, AiFaq, SvList,
+  Head, useGsap, useIn, spot, Arrow, Icon, reduced, scrollToId, HxStyles, AiFaq, SvList,
   MiniAgent, MiniFlow, MiniCrm, MiniHub, MiniDoc, MiniRouter, MiniWorkplace,
 } from '../home/HomeAI.jsx';
 import { wsCss } from '../workshops/AIWorkshopsPage.jsx';
-import { HERO, FACTS, BUILD, TOOLS, WORKPLACE, FRAC, PATH, PLANS, PLANS_HEAD, BRIDGE, IMPL_FAQ, RUN, Ico, useCycle, useStickyProgress, IMPL_BASE_CSS } from './ImplShared.jsx';
+import { HERO, FACTS, BUILD, TOOLS, WORKPLACE, FRAC, PATH, PLANS, PLANS_HEAD, BRIDGE, IMPL_FAQ, Ico, useStickyProgress, IMPL_BASE_CSS } from './ImplShared.jsx';
 
 const MINI = { agent: MiniAgent, flow: MiniFlow, crm: MiniCrm, hub: MiniHub, doc: MiniDoc, router: MiniRouter };
 
-/* ---------- hero: coral, live invoice run on the right ---------- */
-function RunCard() {
-  const rows = RUN();
-  const n = useCycle(rows.length);
-  const pct = Math.min(n / rows.length, 1) * 100;
-  return (
-    <div className="ir-card" aria-hidden="true">
-      <div className="ir-top"><span className="hx-mono"><i />{tx('AGENT · INVOICES', 'AGENT · FACTUREN')}</span><span className="hx-mono ir-n">{tx('LIVE', 'LIVE')}</span></div>
-      <div className="ir-bar"><i style={{ width: pct + '%' }} /></div>
-      <ul>
-        {rows.map(([t, m], i) => (
-          <li key={t} className={i < n ? 'done' : i === n ? 'run' : ''}>
-            <span className="ir-dot">{i < n ? <Ico k="check" /> : <i />}</span>
-            <div><b>{t}</b><span className="hx-mono">{m}</span></div>
-          </li>
-        ))}
-      </ul>
-      <div className={'ir-ok' + (n >= rows.length ? ' on' : '')}><span><Ico k="hand" /></span>{tx('Approved by Finance · booked', 'Goedgekeurd door Finance · geboekt')}</div>
-    </div>
-  );
-}
-function V1Hero({ onCta }) {
+/* ---------- hero: dark, a process strip where agents take over and one step stays human (from V2, Bing 2026-12-08) ---------- */
+const STRIP = () => [
+  [tx('Email comes in', 'Mail komt binnen'), 'ai'], [tx('Read the request', 'Vraag uitlezen'), 'ai'], [tx('Check the CRM', 'CRM checken'), 'ai'],
+  [tx('Draft the answer', 'Antwoord opstellen'), 'ai'], [tx('Approve', 'Goedkeuren'), 'human'], [tx('Send & log', 'Versturen & loggen'), 'ai'],
+];
+function ImplHero({ onCta }) {
   const ref = useRef(null);
   const h = HERO();
+  const S = STRIP();
+  const [n, setN] = useState(reduced() ? S.length : 0);
+  useEffect(() => {
+    if (reduced()) return undefined;
+    const t = setTimeout(() => setN((k) => (k >= S.length + 2 ? 0 : k + 1)), n === 0 ? 1400 : n >= S.length ? 3600 : 700);
+    return () => clearTimeout(t);
+  }, [n]);
   useGsap(ref, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    tl.from('.hx-h1 .hx-line', { yPercent: 110, duration: 1, stagger: .12 })
-      .from('.hx-scan-eyebrow', { y: 14, opacity: 0, duration: .6 }, .1)
-      .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
-      .from('.hx-hero-ctas .hx-btn', { y: 16, opacity: 0, duration: .7, stagger: .08 }, '-=.55')
-      .from('.ir-card', { y: 28, opacity: 0, filter: 'blur(8px)', duration: 1 }, .35)
-      .from('.ir-facts li', { y: 12, opacity: 0, duration: .6, stagger: .06 }, .7)
-      .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, .5);
+    tl.from('.ip2-h1 .hx-line', { yPercent: 110, duration: 1.1, stagger: .12 })
+      .from('.ip2-eyebrow', { y: 14, opacity: 0, duration: .6 }, .1)
+      .from('.ip2-lede, .ip2-ctas', { y: 22, opacity: 0, duration: .8, stagger: .08 }, '-=.7')
+      .from('.ip2-strip li', { y: 24, opacity: 0, duration: .7, stagger: .06 }, '-=.6')
+      .from('.ip2-legend', { opacity: 0, duration: .6 }, '-=.3');
   });
   const toBuild = (e) => { e.preventDefault(); scrollToId('ip-build'); };
   return (
-    <section className="hx-hero hx-hero--page ip1-hero" data-look="c" ref={ref}>
-      <NeuralCanvas />
-      <div className="hx-grid-bg" aria-hidden="true" />
-      {AGENT_SPOTS.slice(0, 5).map(([x, y, sc], i) => (
-        <span key={i} className={'hx-agent' + (i % 3 === 0 ? ' is-busy' : '')} aria-hidden="true"
-          style={{ left: x + '%', top: y + '%', '--s': sc, '--d': (-i * 1.3) + 's' }}><AgentGlyph /><i /></span>
-      ))}
-      <div className="container-wide hx-hero-inner">
-        <div className="hx-hero-copy">
-          <span className="hx-eyebrow hx-scan-eyebrow"><i />{h.eyebrow}</span>
-          <h1 className="hx-h1">
-            <span className="hx-mask"><span className="hx-line">{h.a}</span></span>
-            <span className="hx-mask"><span className="hx-line">{h.b}</span></span>
-          </h1>
-          <p className="hx-hero-lede">{h.lede}</p>
-          <div className="hx-hero-ctas">
+    <section className="ip2-hero" ref={ref}>
+      <div className="container-wide">
+        <span className="hx-eyebrow ip2-eyebrow"><i />{h.eyebrow}</span>
+        <h1 className="hx-h1 ip2-h1">
+          <span className="hx-mask"><span className="hx-line">{h.a}</span></span>
+          <span className="hx-mask"><span className="hx-line"><em>{h.b}</em></span></span>
+        </h1>
+        <div className="ip2-row">
+          <p className="ip2-lede">{h.lede}</p>
+          <div className="ip2-ctas">
             <a className="hx-btn hx-btn--glow" href="#ip-build" onClick={toBuild}>{h.primary} <Arrow /></a>
             <button type="button" className="hx-btn hx-btn--ghost" onClick={onCta}>{h.secondary}</button>
           </div>
         </div>
-        <div className="hx-hero-side">
-          <RunCard />
-          <ul className="hx-checks ir-facts">
-            {FACTS().map(([k, t]) => <li key={t}><span className="hx-checks-ico"><Ico k={k} /></span>{t}</li>)}
-          </ul>
+        <ol className="ip2-strip" aria-label={tx('Example: an incoming email handled by an agent, approved by a person', 'Voorbeeld: een binnenkomende mail, afgehandeld door een agent en goedgekeurd door een mens')}>
+          {S.map(([t, who], i) => (
+            <li key={t} className={'ip2-chip ip2-chip--' + who + (i < n ? ' on' : '') + (i === n - 1 ? ' now' : '')} style={{ '--i': i }}>
+              <span className="ip2-chip-ico" aria-hidden="true">{who === 'human' ? <Ico k="hand" /> : <Icon k="spark" />}</span>
+              <b>{t}</b>
+              <span className="hx-mono">{who === 'human' ? tx('person', 'mens') : tx('agent', 'agent')}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="ip2-legend hx-mono" aria-hidden="true">
+          <span><i className="a" />{tx('agent does the work', 'agent doet het werk')}</span>
+          <span><i className="h" />{tx('a person signs off', 'een mens keurt goed')}</span>
+          <span className="ip2-legend-facts">{FACTS().map(([, t]) => t).join(' · ')}</span>
         </div>
       </div>
       <HxStyles />
     </section>
   );
 }
+
 
 /* ---------- what we build: bento of live mini UIs ---------- */
 function V1Build() {
@@ -234,12 +226,12 @@ function V1Lead({ onCta }) {
   );
 }
 
-export function ImplV1({ onCta }) {
+export function ImplPage({ onCta }) {
   const ref = useRef(null);
   useHeadingReveal(ref, '.hx-split');
   return (
     <>
-      <V1Hero onCta={onCta} />
+      <ImplHero onCta={onCta} />
       <div className="hx-root hx-root--ip" ref={ref}>
         <V1Build />
         <V1Path />
@@ -253,33 +245,39 @@ export function ImplV1({ onCta }) {
 }
 
 const V1_CSS = `
-/* hero */
-.ip1-hero .hx-h1 { font-size: clamp(44px, 5.4vw, 96px); }
-@media (min-width: 1101px) { .ip1-hero .hx-hero-side { align-self: center; margin-top: 0; transform: translateY(-30px); } }
-.ir-card { position: relative; z-index: 2; width: min(420px, 100%); padding: 22px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(80,20,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color: #fcf7eb; }
-.ir-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .12em; margin-bottom: 14px; }
-.ir-top i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #fcf7eb; box-shadow: 0 0 10px #fff; animation: hxPulse 1.8s ease-in-out infinite; }
-.ir-n { padding: 3px 8px; border-radius: 999px; background: rgba(252,247,235,.18); }
-.ir-bar { height: 4px; border-radius: 4px; background: rgba(252,247,235,.2); overflow: hidden; margin-bottom: 14px; }
-.ir-bar i { display: block; height: 100%; border-radius: 4px; background: #fcf7eb; box-shadow: 0 0 10px rgba(255,255,255,.8); transition: width 1.1s cubic-bezier(.16,1,.3,1); }
-.ir-card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.ir-card li { display: grid; grid-template-columns: 26px 1fr; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(252,247,235,.06); opacity: .62; transition: background .5s ease, opacity .5s ease; }
-.ir-card li b { display: block; font-weight: 500; font-size: 15px; }
-.ir-card li .hx-mono { font-size: 11px; letter-spacing: .06em; opacity: .8; }
-.ir-card li.run { background: rgba(252,247,235,.2); opacity: 1; }
-.ir-card li.done { opacity: 1; }
-.ir-dot { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid rgba(252,247,235,.4); }
-.ir-dot i { width: 6px; height: 6px; border-radius: 50%; background: rgba(252,247,235,.6); }
-.ir-card li.run .ir-dot i { background: #fcf7eb; animation: hxPulse 1.1s ease-in-out infinite; }
-.ir-card li.done .ir-dot { background: #fcf7eb; border-color: #fcf7eb; color: var(--intigris-coral); }
-.ir-dot svg { width: 15px; height: 15px; }
-.ir-ok { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px; border-radius: 14px; font-size: 14px; font-weight: 500; background: #fcf7eb; color: var(--hx-ink); opacity: .35; transform: translateY(4px); transition: opacity .5s ease, transform .5s cubic-bezier(.16,1,.3,1); }
-.ir-ok span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--intigris-coral); color: #fff; }
-.ir-ok svg { width: 15px; height: 15px; }
-.ir-ok.on { opacity: 1; transform: none; }
-.hx-checks.ir-facts { margin-top: 22px; display: grid; grid-template-columns: repeat(2, max-content); gap: 14px 28px; }
-.ir-facts .hx-checks-ico svg { width: 18px; height: 18px; }
-@media (max-width: 420px) { .hx-checks.ir-facts { grid-template-columns: 1fr 1fr; gap: 12px 14px; } .hx-checks.ir-facts li { font-size: 14px; } }
+/* hero: dark, editorial (the overlay header is light, so the hero must be dark or coral) */
+.ip2-hero { --hx-night: #0e0804; --hx-coral: #ff5f36; --hx-paper: #fbf8f2; --hx-paper-2: #f3ede0; --hx-ink: #2a1708; --hx-muted: rgba(42,23,8,.66); --hx-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
+.ip2-hero { position: relative; z-index: 3; background: var(--hx-night); color: #fcf7eb; padding: clamp(150px, 15vw, 210px) 0 clamp(80px, 8vw, 120px); border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px); overflow: hidden; }
+.ip2-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at 92% 8%, rgba(255,95,54,.28), transparent 60%), radial-gradient(50% 60% at 0% 100%, rgba(255,95,54,.12), transparent 60%); pointer-events: none; }
+.ip2-hero .container-wide { position: relative; }
+.ip2-eyebrow { color: var(--intigris-coral); }
+.ip2-h1 { margin: 18px 0 0; font-size: clamp(46px, 7vw, 124px); line-height: .98; letter-spacing: -.04em; color: #fcf7eb; }
+.ip2-h1 em { font-style: normal; color: var(--intigris-coral); }
+.ip2-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-top: clamp(24px, 3vw, 40px); }
+.ip2-lede { margin: 0; max-width: 56ch; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.55; color: rgba(252,247,235,.72); }
+.ip2-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.ip2-strip { list-style: none; margin: clamp(48px, 6vw, 80px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; position: relative; }
+.ip2-strip::before { content: ''; position: absolute; left: 4%; right: 4%; top: 32px; height: 1px; background: repeating-linear-gradient(90deg, rgba(252,247,235,.25) 0 6px, transparent 6px 12px); }
+.ip2-chip { position: relative; display: grid; gap: 6px; justify-items: start; align-content: start; padding: 16px; border-radius: 18px; background: #1a110b; border: 1px solid rgba(252,247,235,.12); transition: background .6s cubic-bezier(.16,1,.3,1), border-color .6s ease, color .6s ease, transform .6s cubic-bezier(.16,1,.3,1); }
+.ip2-chip b { font-weight: 500; font-size: 15px; line-height: 1.3; }
+.ip2-chip .hx-mono { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(252,247,235,.5); transition: color .6s ease; }
+.ip2-chip-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: rgba(252,247,235,.08); color: rgba(252,247,235,.6); transition: background .6s ease, color .6s ease; }
+.ip2-chip-ico svg { width: 17px; height: 17px; }
+.ip2-chip--ai.on { background: var(--intigris-coral); border-color: var(--intigris-coral); color: #1d0e05; }
+.ip2-chip--ai.on .hx-mono { color: rgba(29,14,5,.7); }
+.ip2-chip--ai.on .ip2-chip-ico { background: rgba(255,255,255,.28); color: #1d0e05; }
+.ip2-chip--human.on { background: #fcf7eb; border-color: #fcf7eb; color: var(--hx-ink); }
+.ip2-chip--human.on .hx-mono { color: var(--hx-muted); }
+.ip2-chip--human.on .ip2-chip-ico { background: var(--hx-ink); color: #fcf7eb; }
+.ip2-chip.now { transform: translateY(-6px); }
+.ip2-legend { position: relative; display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 30px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: rgba(252,247,235,.6); }
+.ip2-legend i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 3px; vertical-align: -1px; }
+.ip2-legend i.a { background: var(--intigris-coral); } .ip2-legend i.h { background: #fcf7eb; }
+.ip2-legend-facts { margin-left: auto; }
+@media (max-width: 700px) { .ip2-h1 { font-size: clamp(40px, 11.5vw, 64px); line-height: 1.02; } .ip2-h1 .hx-line { white-space: normal; } .ip2-hero { padding-top: 130px; } }
+@media (max-width: 1000px) { .ip2-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ip2-strip::before { display: none; } .ip2-legend-facts { margin-left: 0; } }
+@media (max-width: 560px) { .ip2-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
 
 /* build */
 .ip1-build .hx-head { max-width: none; } .ip1-build .hx-h2 em { display: block; }
