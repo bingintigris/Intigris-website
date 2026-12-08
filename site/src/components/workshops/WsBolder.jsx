@@ -230,7 +230,7 @@ const WB_CSS = `
 
 .wb-lab { background: var(--hx-night); color: #fcf7eb; }
 /* Bing 2026-12-08: dark (not cream) behind the hero's rounded bottom corners */
-.wb-hero { z-index: 3; } .wb-root > .wb-lab:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
+.wb-hero { z-index: 3; } .wb-root .wb-sec.wb-lab { border-radius: 0; }
 .wb-lab .wb-h2 { color: #fcf7eb; } .wb-lab .wb-h2 em { color: var(--hx-coral); }
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
 .wb-eyebrow { display: inline-flex; margin-bottom: 18px; }

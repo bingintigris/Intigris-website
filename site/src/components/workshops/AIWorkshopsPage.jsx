@@ -172,10 +172,10 @@ function usePinnedLab(pinRef, inV) {
       setPinned(true); lastRef.current = -1;
       const el = pinRef.current;
       const st = ScrollTrigger.create({
-        trigger: el, start: () => (el.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'), end: '+=150%', pin: true, pinSpacing: true, invalidateOnRefresh: true,
+        trigger: el, start: () => (el.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'), end: '+=120%', pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: (self) => {
           if (manualRef.current) return;
-          const q = self.progress, n = q > .7 ? 3 : q > .42 ? 2 : q > .14 ? 1 : 0;
+          const q = self.progress, n = q > .78 ? 3 : q > .5 ? 2 : q > .22 ? 1 : 0; /* format at ~78%, then the page moves on shortly after */
           if (n !== lastRef.current) { lastRef.current = n; setRef.current(n); }
         },
       });
@@ -415,6 +415,10 @@ const WS_CSS = `
 /* Bing 2026-12-08: 'From the basics' / 'to a full programme.' on two rows */
 .wp .hx-head { max-width: none; } .wp .hx-h2 em { display: block; }
 @media (min-width: 700px) { .wp .hx-h2 { white-space: nowrap; } }
+#ws-lab { border-radius: 0; } /* Bing 2026-12-08: square top corners, no cream peeking through */
+/* smoother switches while the lab is pinned */
+.pl-chip { transition: background .6s cubic-bezier(.22,.61,.36,1), border-color .6s ease, color .6s ease, transform .3s ease; }
+.pl-meter i { transition: width .9s cubic-bezier(.22,.61,.36,1) !important; }
 .pl .hx-head { max-width: none; } /* Bing 2026-12-08: title on one row, subtitle across the full width */
 .pl .hx-head .hx-lede { max-width: none; }
 @media (min-width: 900px) { .pl .hx-head .hx-h2 { white-space: nowrap; } }
@@ -436,10 +440,10 @@ const WS_CSS = `
 .pl-meter { height: 8px; border-radius: 8px; background: rgba(42,23,8,.08); overflow: hidden; }
 .pl-meter i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffb08f, var(--intigris-coral)); transition: width .8s cubic-bezier(.22,.61,.36,1); }
 .pl-prompt { margin: 0; min-height: 150px; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.38; letter-spacing: -.01em; color: #fcf7eb; }
-.pl-tok { display: inline; padding: 1px 4px; margin-right: 2px; border-radius: 6px; color: #fcf7eb; animation: plIn .5s cubic-bezier(.22,.61,.36,1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pl-tok { display: inline; padding: 1px 4px; margin-right: 2px; border-radius: 6px; color: #fcf7eb; animation: plIn .7s ease-out; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* Bing 2026-12-08: solid colours, no shades */
 .pl-tok--role { background: var(--hx-coral); color: #1d0e05; } .pl-tok--goal { background: #9ab8e2; color: #10203a; } .pl-tok--format { background: #fcf7eb; color: var(--hx-ink); }
-@keyframes plIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
+@keyframes plIn { from { opacity: 0; } to { opacity: 1; } }
 .pl-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -.15em; background: var(--intigris-coral); animation: plBlink 1s steps(1) infinite; }
 @keyframes plBlink { 50% { opacity: 0; } }
 .pl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; }
