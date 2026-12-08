@@ -106,7 +106,8 @@ function V1Build() {
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
   useGsap(ref, ({ gsap }) => {
-    gsap.from('.hx-bento-card', { y: 70, opacity: 0, scale: .96, duration: 1, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.hx-bento', start: 'top 82%' } });
+    /* fromTo with explicit end values + clearProps: the cards always land in place (a plain from() could stay stuck at y 70 / scale .96) */
+    gsap.fromTo('.hx-bento-card', { y: 70, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: .08, ease: 'power3.out', clearProps: 'transform,translate,scale,opacity', scrollTrigger: { trigger: '.hx-bento', start: 'top 82%', once: true } });
   });
   return (
     <section id="ip-build" className="hx-sheet hx-light hx-build ip1-build" ref={ref}>
