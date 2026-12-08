@@ -86,12 +86,12 @@ function WsHero({ onCta }) {
         </div>
         <div className="hx-hero-side">
           <WsDay />
-          {/* Bing 2026-12-08: the four facts under the card, two rows of two, each with an icon */}
-          <ul className="wh-facts">
-            <li><span className="wh-fi"><People /></span>{tx('Up to 12 people', 'Max. 12 deelnemers')}</li>
-            <li><span className="wh-fi"><FiPlace /></span>{tx('On site or online', 'Op locatie of online')}</li>
-            <li><span className="wh-fi"><FiLang /></span>{tx('Dutch or English', 'Nederlands of Engels')}</li>
-            <li><span className="wh-fi"><FiShield /></span>{tx('AI Act Art. 4', 'AI Act art. 4')}</li>
+          {/* Bing 2026-12-08: the four facts under the card, in the AI Solutions hero style (icon tile + text) */}
+          <ul className="hx-checks wh-facts">
+            <li><span className="hx-checks-ico"><People /></span>{tx('Up to 12 people', 'Max. 12 deelnemers')}</li>
+            <li><span className="hx-checks-ico"><FiPlace /></span>{tx('On site or online', 'Op locatie of online')}</li>
+            <li><span className="hx-checks-ico"><FiLang /></span>{tx('Dutch or English', 'Nederlands of Engels')}</li>
+            <li><span className="hx-checks-ico"><FiShield /></span>{tx('AI Act Art. 4', 'AI Act art. 4')}</li>
           </ul>
         </div>
       </div>
@@ -386,10 +386,8 @@ const WS_CSS = `
 /* ---------- hero ---------- */
 .hx-hero.wh .hx-h1 { font-size: clamp(44px, 5.6vw, 100px); }
 @media (min-width: 1101px) { .hx-hero.wh .hx-hero-side { align-self: center; margin-top: 0; transform: translateY(-36px); } }
-.wh-facts { list-style: none; margin: 14px 0 0; padding: 0; width: min(420px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.wh-facts li { display: flex; align-items: center; gap: 10px; padding: 11px 14px 11px 11px; border-radius: 16px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fcf7eb; font-size: 14.5px; font-weight: 500; line-height: 1.25; }
-.wh-fi { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); }
-.wh-fi svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wh-facts { margin-top: 22px; }
+.wh-facts .hx-checks-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wh-card { position: relative; z-index: 2; width: min(420px, 100%); padding: 22px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(80,20,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color: #fcf7eb; }
 .wh-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .12em; margin-bottom: 14px; }
 .wh-top i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #fcf7eb; box-shadow: 0 0 10px #fff; animation: hxPulse 1.8s ease-in-out infinite; }
