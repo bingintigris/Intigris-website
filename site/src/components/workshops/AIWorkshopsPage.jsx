@@ -339,7 +339,8 @@ function SiteAIWorkshopsPage({ onCta }) {
     </>
   );
 }
-export { SiteAIWorkshopsPage, DAY, LAB, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People };
+export { SiteAIWorkshopsPage, DAY, LAB, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, WsDay };
+export const wsCss = () => WS_CSS;
 
 const WS_CSS = `
 /* ---------- hero ---------- */

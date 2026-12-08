@@ -6,28 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, HxStyles, AiFaq, SvList, AgentGlyph } from '../home/HomeAI.jsx';
-import { DAY, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People } from './AIWorkshopsPage.jsx';
-
-function DayStrip() {
-  const rows = DAY();
-  const [n, setN] = useState(reduced() ? rows.length : 0);
-  useEffect(() => {
-    if (reduced()) return undefined;
-    const t = setTimeout(() => setN((k) => (k >= rows.length + 1 ? 0 : k + 1)), n >= rows.length ? 3200 : 1500);
-    return () => clearTimeout(t);
-  }, [n]);
-  return (
-    <div className="wb-strip" aria-hidden="true">
-      <div className="wb-strip-fill" style={{ width: (Math.min(n, rows.length) / rows.length) * 100 + '%' }} />
-      {rows.map(([time, t], i) => (
-        <div key={time} className={'wb-slot' + (i < n ? ' done' : i === n ? ' run' : '')}>
-          <span className="hx-mono">{time}</span><b>{t}</b>
-        </div>
-      ))}
-      <div className={'wb-slot wb-slot--rec' + (n >= rows.length ? ' run' : '')}><span className="hx-mono">12:45</span><b>{tx('AI literacy record ✓', 'AI-geletterdheidsdossier ✓')}</b></div>
-    </div>
-  );
-}
+import { PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, WsDay, wsCss } from './AIWorkshopsPage.jsx';
 
 function Hero({ onCta }) {
   const H = HERO();
@@ -36,15 +15,15 @@ function Hero({ onCta }) {
     <section className="hx-hero hx-hero--page wb-hero" data-look="c">
       <NeuralCanvas />
       <div className="container-wide wb-hero-in">
-        <h1 className="wb-h1"><span>{H.a}</span> <em>{H.b}</em></h1>
-        <div className="wb-hero-row">
+        <div className="wb-hero-copy">
+          <h1 className="wb-h1"><span>{H.a}</span> <em>{H.b}</em></h1>
           <p className="wb-lede">{H.lede}</p>
           <div className="wb-ctas">
             <a className="hx-btn hx-btn--glow" href="#wb-packages" onClick={toPk}>{H.find} <Arrow /></a>
             <button type="button" className="hx-btn hx-btn--ghost" onClick={onCta}>{H.call}</button>
           </div>
         </div>
-        <DayStrip />
+        <div className="wb-hero-side"><WsDay /></div>
       </div>
       <HxStyles />
     </section>
@@ -60,29 +39,35 @@ function Lab() {
         <h2 className="hx-h2 hx-split wb-h2">{tx('Better prompts,', 'Betere prompts,')} <em>{tx('better work.', 'beter werk.')}</em></h2>
         <p className="wb-sub">{tx('Prompting essentials, one of the topics of the Basic workshop. Give AI a role, a goal and a format, and watch the answer change. Try it: click the ingredients.',
           'Prompting essentials, een van de onderwerpen van de Basis-workshop. Geef AI een rol, een doel en een vorm, en zie het antwoord veranderen. Probeer het: klik op de ingrediënten.')}</p>
-        <div className="wb-lab-grid">
-          <div>
-            <p className="wb-prompt">
-              {on.role && <mark className="wb-tok wb-tok--role">{L.chips[0].t}</mark>}{on.role && ' '}
+        {/* Bing 2026-12-08: the current two-card lab (prompt card lights up on hover), with V1's bigger type */}
+        <div className="pl-lab pl--big">
+          <div className="pl-in hx-spot" onPointerMove={spot}>
+            <div className="pl-bar hx-mono"><span><i /><i /><i /></span>{tx('your prompt', 'jouw prompt')}</div>
+            <p className="pl-prompt">
+              {on.role && <mark className="pl-tok pl-tok--role">{L.chips[0].t}</mark>}{on.role && ' '}
               <span>{L.base}</span>
-              {L.chips.slice(1).map((c) => on[c.k] && <React.Fragment key={c.k}>{' '}<mark className={'wb-tok wb-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
+              {L.chips.slice(1).map((c) => on[c.k] && <React.Fragment key={c.k}>{' '}<mark className={'pl-tok pl-tok--' + c.k}>{c.t}</mark></React.Fragment>)}
+              <i className="pl-caret" aria-hidden="true" />
             </p>
-            <div className="wb-chips">
+            <div className="pl-chips">
+              <span className="hx-mono">{tx('Add', 'Voeg toe')}</span>
               {L.chips.map((c) => (
-                <button key={c.k} type="button" className={'wb-chip wb-chip--' + c.k + (on[c.k] ? ' on' : '')} aria-pressed={on[c.k]} onClick={() => flip(c.k)}>
+                <button key={c.k} type="button" className={'pl-chip pl-chip--' + c.k + (on[c.k] ? ' on' : '')} aria-pressed={on[c.k]} onClick={() => flip(c.k)}>
                   <b aria-hidden="true">{on[c.k] ? '✓' : '+'}</b>{c.l}
                 </button>
               ))}
             </div>
           </div>
-          <div className="wb-ans" aria-live="polite">
-            <div className="wb-score"><b key={score}>{score}</b><span>/10</span><em className="hx-mono">{L.verdict[count]}</em></div>
-            <div className="wb-mail">
-              <span className="wb-ai"><AgentGlyph /></span>
-              <p className={on.role ? 'hit' : ''} key={'o' + on.role}>{L.out.open[on.role ? 1 : 0]}</p>
-              <p className={on.goal ? 'hit' : ''} key={'b' + on.goal}>{L.out.body[on.goal ? 1 : 0]}</p>
-              <p className={on.format ? 'hit' : ''} key={'c' + on.format}>{L.out.close[on.format ? 1 : 0]}</p>
+          <div className="pl-out" aria-live="polite">
+            <div className="pl-bar hx-mono"><span className="pl-ai"><AgentGlyph /></span>{tx('answer', 'antwoord')}
+              <span className={'pl-score' + (count === 3 ? ' top' : '')}><b key={score}>{score}</b>/10</span></div>
+            <div className="pl-meter"><i style={{ width: score * 10 + '%' }} /></div>
+            <div className="pl-mail">
+              <p key={'o' + on.role} className={on.role ? 'hit' : ''}>{L.out.open[on.role ? 1 : 0]}</p>
+              <p key={'b' + on.goal} className={on.goal ? 'hit' : ''}>{L.out.body[on.goal ? 1 : 0]}</p>
+              <p key={'c' + on.format} className={on.format ? 'hit' : ''}>{L.out.close[on.format ? 1 : 0]}</p>
             </div>
+            <div className="pl-verdict hx-mono"><i />{L.verdict[count]}</div>
           </div>
         </div>
       </div>
@@ -171,7 +156,7 @@ export function WsBolder({ onCta }) {
         <How />
         <Literacy />
         <AiFaq onCta={onCta} id="ws-faq" items={WS_FAQ()} a={tx('Good to', 'Goed om')} b={tx('know.', 'te weten.')} />
-        <style dangerouslySetInnerHTML={{ __html: WB_CSS }} />
+        <style dangerouslySetInnerHTML={{ __html: wsCss() + WB_CSS }} />
       </div>
     </>
   );
@@ -183,7 +168,19 @@ const WB_CSS = `
 .wb-hero-in { position: relative; z-index: 2; padding-top: clamp(150px, 20vh, 200px); }
 .wb-h1 { margin: 0; font-size: clamp(52px, 8.6vw, 96px); font-weight: 500; letter-spacing: -.04em; line-height: .96; color: #fcf7eb; max-width: 14ch; }
 .wb-h1 em { font-style: normal; color: var(--intigris-dark-brown, #402301); }
-.wb-hero-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px 48px; margin-top: 34px; }
+.wb-hero-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 40px 56px; }
+.wb-hero-copy .wb-lede { margin-top: 30px; }
+.wb-hero-copy .wb-ctas { margin-top: 30px; }
+.wb-hero-side { padding-bottom: 6px; }
+@media (max-width: 1100px) { .wb-hero-in { grid-template-columns: 1fr; } .wb-hero-side { justify-self: start; width: 100%; } .wb-hero-side .wh-card { width: min(460px, 100%); } }
+/* bigger type inside the current two-card lab */
+.pl--big .pl-prompt { font-size: clamp(26px, 2.5vw, 38px); line-height: 1.22; letter-spacing: -.025em; min-height: 250px; }
+.pl--big .pl-chip { padding: 14px 22px 14px 14px; font-size: 18px; border-radius: 16px; }
+.pl--big .pl-chip b { width: 26px; height: 26px; font-size: 14px; }
+.pl--big .pl-score b { font-size: 56px; letter-spacing: -.05em; }
+.pl--big .pl-mail p { font-size: 18px; line-height: 1.5; }
+.pl--big .pl-verdict { font-size: 13px; }
+@media (max-width: 899px) { .pl--big .pl-prompt { min-height: 0; font-size: 24px; } .pl--big .pl-chip { font-size: 16px; padding: 12px 16px 12px 12px; } .pl--big .pl-score b { font-size: 40px; } }
 .wb-lede { margin: 0; max-width: 56ch; font-size: clamp(17px, 1.4vw, 20px); line-height: 1.55; color: #fff; }
 .wb-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
 .wb-strip { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(40px, 6vh, 64px); border-radius: 22px; overflow: hidden; background: rgba(64,35,1,.28); box-shadow: inset 0 0 0 1px rgba(252,247,235,.28); }
@@ -208,6 +205,8 @@ const WB_CSS = `
 .wb-lab { background: var(--hx-night); color: #fcf7eb; }
 .wb-lab .wb-h2 { color: #fcf7eb; } .wb-lab .wb-h2 em { color: var(--hx-coral); }
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
+/* Bing 2026-12-08: 'Better prompts, better work.' on one row, subtitle below */
+@media (min-width: 900px) { .wb-lab .wb-h2 { max-width: none; white-space: nowrap; font-size: clamp(44px, 5.4vw, 80px); } .wb-lab .wb-sub { max-width: 80ch; } }
 .wb-lab-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(44px, 5vw, 72px); align-items: start; }
 .wb-prompt { margin: 0; font-size: clamp(28px, 3.2vw, 48px); line-height: 1.18; letter-spacing: -.03em; font-weight: 500; min-height: 4.8em; }
 .wb-tok { color: #fcf7eb; border-radius: 10px; padding: 0 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: wbIn .6s cubic-bezier(.16,1,.3,1); }
@@ -236,6 +235,9 @@ const WB_CSS = `
 .wb-pks { background: var(--hx-paper); color: var(--hx-ink); }
 .wb-pks .wb-h2 { color: var(--hx-ink); } .wb-pks .wb-h2 em { color: #d8431d; }
 .wb-pks .wb-sub { color: var(--hx-muted); }
+/* Bing 2026-12-08: 'From the basics' / 'to a full programme.' on two rows */
+.wb-pks .wb-h2 { max-width: none; } .wb-pks .wb-h2 em { display: block; }
+@media (min-width: 700px) { .wb-pks .wb-h2 span, .wb-pks .wb-h2 em { white-space: nowrap; } .wb-pks .wb-h2 { font-size: clamp(42px, 5.6vw, 88px); } }
 .wb-pk { position: relative; overflow: hidden; display: flex; flex-direction: column; border-radius: 32px; padding: clamp(26px, 3vw, 44px) clamp(26px, 3vw, 44px) 0; }
 .wb-pk--big { margin-top: clamp(44px, 5vw, 72px); }
 .wb-pk--paper { background: #fff; box-shadow: 0 30px 70px -40px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.08); --ln: rgba(42,23,8,.12); --acc: #d8431d; }
