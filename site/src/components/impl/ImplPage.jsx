@@ -22,8 +22,30 @@ const STRIP = () => [
   [tx('Email comes in', 'Mail komt binnen'), 'ai'], [tx('Read the request', 'Vraag uitlezen'), 'ai'], [tx('Check the CRM', 'CRM checken'), 'ai'],
   [tx('Draft the answer', 'Antwoord opstellen'), 'ai'], [tx('Approve', 'Goedkeuren'), 'human'], [tx('Send & log', 'Versturen & loggen'), 'ai'],
 ];
+/* Bing 2026-12-08: the hero's coral glow rests top-right and follows the mouse with a soft lag */
+function useHeroGlow(ref) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
+    const home = { x: 92, y: 8 };
+    const cur = { ...home }, to = { ...home };
+    let raf = 0;
+    const tick = () => {
+      cur.x += (to.x - cur.x) * .06; cur.y += (to.y - cur.y) * .06;
+      el.style.setProperty('--gx', cur.x.toFixed(2) + '%'); el.style.setProperty('--gy', cur.y.toFixed(2) + '%');
+      raf = Math.abs(to.x - cur.x) + Math.abs(to.y - cur.y) > .05 ? requestAnimationFrame(tick) : 0;
+    };
+    const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    const move = (e) => { const r = el.getBoundingClientRect(); to.x = (e.clientX - r.left) / r.width * 100; to.y = (e.clientY - r.top) / r.height * 100; go(); };
+    const leave = () => { to.x = home.x; to.y = home.y; go(); };
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerleave', leave);
+    return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', leave); cancelAnimationFrame(raf); };
+  }, []);
+}
 function ImplHero({ onCta }) {
   const ref = useRef(null);
+  useHeroGlow(ref);
   const h = HERO();
   const S = STRIP();
   const [n, setN] = useState(reduced() ? S.length : 0);
@@ -109,11 +131,9 @@ function V1Build() {
       </div>
       <div className="hx-marquee">
         <span className="hx-mono hx-marquee-label">{tx('We work with what you already use', 'We werken met wat je al gebruikt')}</span>
-        {[0, 1].map((row) => (
-          <div key={row} className={'hx-marquee-row' + (row ? ' rev' : '')} aria-hidden="true">
-            <div>{[...TOOLS(), ...TOOLS()].map((t, i) => <em key={i}>{t}</em>)}</div>
-          </div>
-        ))}
+        <div className="hx-marquee-row" aria-hidden="true">
+          <div>{[...TOOLS(), ...TOOLS()].map((t, i) => <em key={i}>{t}</em>)}</div>
+        </div>
       </div>
     </section>
   );
@@ -248,7 +268,7 @@ const V1_CSS = `
 /* hero: dark, editorial (the overlay header is light, so the hero must be dark or coral) */
 .ip2-hero { --hx-night: #0e0804; --hx-coral: #ff5f36; --hx-paper: #fbf8f2; --hx-paper-2: #f3ede0; --hx-ink: #2a1708; --hx-muted: rgba(42,23,8,.66); --hx-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); }
 .ip2-hero { position: relative; z-index: 3; background: var(--hx-night); color: #fcf7eb; padding: clamp(150px, 15vw, 210px) 0 clamp(80px, 8vw, 120px); border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px); overflow: hidden; }
-.ip2-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at 92% 8%, rgba(255,95,54,.28), transparent 60%), radial-gradient(50% 60% at 0% 100%, rgba(255,95,54,.12), transparent 60%); pointer-events: none; }
+.ip2-hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(60% 70% at var(--gx, 92%) var(--gy, 8%), rgba(255,95,54,.28), transparent 60%), radial-gradient(50% 60% at 0% 100%, rgba(255,95,54,.12), transparent 60%); pointer-events: none; }
 .ip2-hero .container-wide { position: relative; }
 .ip2-eyebrow { color: var(--intigris-coral); }
 .ip2-h1 { margin: 18px 0 0; font-size: clamp(46px, 7vw, 124px); line-height: .98; letter-spacing: -.04em; color: #fcf7eb; }
@@ -281,6 +301,12 @@ const V1_CSS = `
 
 /* build */
 .ip1-build .hx-head { max-width: none; } .ip1-build .hx-h2 em { display: block; }
+/* Bing 2026-12-08: subtitle closer to the title and on one row, cards closer, one marquee row with more air above */
+.ip1-build .hx-head { gap: 10px; margin-bottom: 32px; }
+.ip1-build .hx-head .hx-eyebrow { margin-bottom: 8px; }
+.ip1-build .hx-head .hx-lede { max-width: none; margin-top: 0; }
+@media (min-width: 900px) { .ip1-build .hx-head .hx-lede { white-space: nowrap; } }
+.ip1-build .hx-marquee { margin-top: clamp(80px, 8vw, 120px); }
 
 /* path: sticky stop */
 .ip1-path { border-radius: 0; }
