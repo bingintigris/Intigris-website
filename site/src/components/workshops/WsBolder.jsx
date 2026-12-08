@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, HxStyles, AiFaq, SvList, AgentGlyph } from '../home/HomeAI.jsx';
-import { DAY, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, wsCss } from './AIWorkshopsPage.jsx';
+import { DAY, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, wsCss, usePinnedLab } from './AIWorkshopsPage.jsx';
 
 function DayStrip() {
   const rows = DAY();
@@ -53,10 +53,11 @@ function Hero({ onCta }) {
 
 function Lab() {
   const [ref, inV] = useIn(.3);
-  const { L, on, flip, count, score } = useLab(inV);
+  const pinRef = useRef(null);
+  const { L, on, flip, count, score } = usePinnedLab(pinRef, inV);
   return (
-    <section className={'wb-sec wb-lab' + (inV ? ' in' : '')} ref={ref}>
-      <div className="container-wide">
+    <section className={'wb-sec wb-lab' + (inV ? ' in' : '')} ref={pinRef}>
+      <div className="container-wide" ref={ref}>
         <span className="hx-eyebrow wb-eyebrow"><i />{tx('A TASTE OF THE WORKSHOP', 'EEN VOORPROEFJE')}</span>
         <h2 className="hx-h2 hx-split wb-h2">{tx('Better prompts,', 'Betere prompts,')} <em>{tx('better work.', 'beter werk.')}</em></h2>
         <p className="wb-sub">{tx('Prompting essentials, one of the topics of the Basic workshop. Give AI a role, a goal and a format, and watch the answer change. Try it: click the ingredients.',
@@ -228,6 +229,8 @@ const WB_CSS = `
 .wb-sub--c { margin-left: auto; margin-right: auto; text-align: center; }
 
 .wb-lab { background: var(--hx-night); color: #fcf7eb; }
+/* Bing 2026-12-08: dark (not cream) behind the hero's rounded bottom corners */
+.wb-hero { z-index: 3; } .wb-root > .wb-lab:first-child { border-top-left-radius: 0; border-top-right-radius: 0; }
 .wb-lab .wb-h2 { color: #fcf7eb; } .wb-lab .wb-h2 em { color: var(--hx-coral); }
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
 .wb-eyebrow { display: inline-flex; margin-bottom: 18px; }

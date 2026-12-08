@@ -57,7 +57,7 @@ function WsHero({ onCta }) {
       .from('.hx-scan-eyebrow', { y: 14, opacity: 0, duration: .6 }, .1)
       .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
       .from('.hx-hero-ctas .hx-btn', { y: 16, opacity: 0, duration: .7, stagger: .08 }, '-=.55')
-      .from('.wh-facts span', { y: 12, opacity: 0, duration: .6, stagger: .06 }, '-=.5')
+      .from('.wh-facts li', { y: 12, opacity: 0, duration: .6, stagger: .06 }, .7)
       .from('.wh-card', { y: 28, opacity: 0, duration: 1 }, .35)
       .from('.hx-agent', { scale: 0, opacity: 0, duration: .7, stagger: .06, ease: 'back.out(2)' }, .5);
   });
@@ -83,11 +83,17 @@ function WsHero({ onCta }) {
             <a className="hx-btn hx-btn--glow" href="#ws-packages" onClick={toPk}>{tx('Find your workshop', 'Vind je workshop')} <Arrow /></a>
             <button type="button" className="hx-btn hx-btn--ghost" onClick={onCta}>{tx('Plan a call', 'Plan een kennismaking')}</button>
           </div>
-          <div className="wh-facts hx-mono">
-            <span>{tx('Up to 12 people', 'Max. 12 deelnemers')}</span><span>{tx('On site or online', 'Op locatie of online')}</span><span>NL · EN</span><span>{tx('AI Act Art. 4', 'AI Act art. 4')}</span>
-          </div>
         </div>
-        <div className="hx-hero-side"><WsDay /></div>
+        <div className="hx-hero-side">
+          <WsDay />
+          {/* Bing 2026-12-08: the four facts under the card, two rows of two, each with an icon */}
+          <ul className="wh-facts">
+            <li><span className="wh-fi"><People /></span>{tx('Up to 12 people', 'Max. 12 deelnemers')}</li>
+            <li><span className="wh-fi"><FiPlace /></span>{tx('On site or online', 'Op locatie of online')}</li>
+            <li><span className="wh-fi"><FiLang /></span>{tx('Dutch or English', 'Nederlands of Engels')}</li>
+            <li><span className="wh-fi"><FiShield /></span>{tx('AI Act Art. 4', 'AI Act art. 4')}</li>
+          </ul>
+        </div>
       </div>
       <HxStyles />
     </section>
@@ -150,12 +156,42 @@ function useLab(inV, drive = true) {
   const count = Object.values(on).filter(Boolean).length;
   return { L, on, flip, count, score: 3 + count * 2, manual, setCount };
 }
+
+/* Bing 2026-12-08: on wide screens the lab stops while you scroll; Role, Goal and Format switch on one by one, then the page moves on.
+   A click on an ingredient hands control to the visitor. */
+function usePinnedLab(pinRef, inV) {
+  const [pinned, setPinned] = useState(false);
+  const lab = useLab(inV, !pinned);
+  const manualRef = useRef(false); manualRef.current = lab.manual;
+  const lastRef = useRef(-1);
+  const setRef = useRef(lab.setCount); setRef.current = lab.setCount;
+  useGsap(pinRef, ({ gsap, ScrollTrigger }) => {
+    if (reduced()) return undefined;
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1000px) and (min-height: 700px)', () => {
+      setPinned(true); lastRef.current = -1;
+      const el = pinRef.current;
+      const st = ScrollTrigger.create({
+        trigger: el, start: () => (el.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'), end: '+=150%', pin: true, pinSpacing: true, invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          if (manualRef.current) return;
+          const q = self.progress, n = q > .7 ? 3 : q > .42 ? 2 : q > .14 ? 1 : 0;
+          if (n !== lastRef.current) { lastRef.current = n; setRef.current(n); }
+        },
+      });
+      return () => { st.kill(); setPinned(false); };
+    });
+    return () => mm.revert();
+  });
+  return lab;
+}
 function PromptLab() {
   const [ref, inV] = useIn(.35);
-  const { L, on, flip, count, score } = useLab(inV);
+  const pinRef = useRef(null);
+  const { L, on, flip, count, score } = usePinnedLab(pinRef, inV);
   return (
-    <section id="ws-lab" className={'hx-sheet hx-dark pl' + (inV ? ' in' : '')} ref={ref}>
-      <div className="container-wide">
+    <section id="ws-lab" className={'hx-sheet hx-dark pl' + (inV ? ' in' : '')} ref={pinRef}>
+      <div className="container-wide" ref={ref}>
         <Head eyebrow={tx('A TASTE OF THE WORKSHOP', 'EEN VOORPROEFJE')} a={tx('Better prompts,', 'Betere prompts,')} b={tx('better work.', 'beter werk.')}
           lede={tx('Prompting essentials, one of the topics of the Basic workshop. Give AI a role, a goal and a format, and watch the answer change. Try it: click the ingredients.',
             'Prompting essentials, een van de onderwerpen van de Basis-workshop. Geef AI een rol, een doel en een vorm, en zie het antwoord veranderen. Probeer het: klik op de ingrediënten.')} />
@@ -215,6 +251,9 @@ const PKGS = () => [
       tx('Your first use case live (proof of concept)', 'Eerste use case live (PoC)'), tx('Training AI champions', 'AI-champions opleiden'), tx('AI policy and your AI Act obligations', 'AI-beleid en invulling AI Act-verplichtingen')],
     b: tx('Discuss your programme', 'Bespreek je traject') },
 ];
+const FiPlace = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>;
+const FiLang = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.4 3.4 5.3 3.4 8.5s-1 6.1-3.4 8.5c-2.4-2.4-3.4-5.3-3.4-8.5s1-6.1 3.4-8.5z" /></svg>;
+const FiShield = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 3 7.9 7 9.4 4-1.5 7-5.1 7-9.4V6z" /><path d="m9 12 2.2 2.2L15.2 10" /></svg>;
 const Clock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;
 const People = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><circle cx="16.5" cy="8" r="2.6" /><path d="M15.5 13.2c2.6-.3 4.5 1.2 5 4" /></svg>;
 function WsPackages({ onCta }) {
@@ -341,13 +380,16 @@ function SiteAIWorkshopsPage({ onCta }) {
 }
 export { SiteAIWorkshopsPage, DAY, LAB, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People, WsDay };
 export const wsCss = () => WS_CSS;
+export { usePinnedLab };
 
 const WS_CSS = `
 /* ---------- hero ---------- */
 .hx-hero.wh .hx-h1 { font-size: clamp(44px, 5.6vw, 100px); }
 @media (min-width: 1101px) { .hx-hero.wh .hx-hero-side { align-self: center; margin-top: 0; transform: translateY(-36px); } }
-.wh-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #fcf7eb; }
-.wh-facts span { padding: 7px 12px; border-radius: 999px; border: 1px solid rgba(252,247,235,.4); background: rgba(252,247,235,.1); }
+.wh-facts { list-style: none; margin: 14px 0 0; padding: 0; width: min(420px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wh-facts li { display: flex; align-items: center; gap: 10px; padding: 11px 14px 11px 11px; border-radius: 16px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fcf7eb; font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+.wh-fi { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); }
+.wh-fi svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wh-card { position: relative; z-index: 2; width: min(420px, 100%); padding: 22px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(80,20,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color: #fcf7eb; }
 .wh-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .12em; margin-bottom: 14px; }
 .wh-top i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #fcf7eb; box-shadow: 0 0 10px #fff; animation: hxPulse 1.8s ease-in-out infinite; }
@@ -368,6 +410,12 @@ const WS_CSS = `
 
 /* ---------- prompt lab ---------- */
 .hx-root--ws > .hx-sheet.hx-dark:first-child { background: var(--hx-night); } /* the home makes the first sheet off-white */
+/* Bing 2026-12-08: dark (not cream) behind the hero's rounded bottom corners */
+.hx-hero.wh { z-index: 3; }
+.hx-root--ws::before { content: ''; display: block; height: 56px; margin-top: -56px; background: var(--hx-night); }
+/* Bing 2026-12-08: 'From the basics' / 'to a full programme.' on two rows */
+.wp .hx-head { max-width: none; } .wp .hx-h2 em { display: block; }
+@media (min-width: 700px) { .wp .hx-h2 { white-space: nowrap; } }
 .pl .hx-head { max-width: none; } /* Bing 2026-12-08: title on one row, subtitle across the full width */
 .pl .hx-head .hx-lede { max-width: none; }
 @media (min-width: 900px) { .pl .hx-head .hx-h2 { white-space: nowrap; } }
@@ -379,6 +427,8 @@ const WS_CSS = `
 .pl-bar { display: flex; align-items: center; gap: 12px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
 .pl-bar > span:first-child { display: inline-flex; gap: 5px; } .pl-bar > span:first-child i { width: 9px; height: 9px; border-radius: 50%; background: rgba(252,247,235,.28); }
 .pl-out .pl-bar { opacity: 1; color: var(--hx-muted); }
+/* Bing 2026-12-08: dots, 'your prompt' and 'add' in coral */
+.pl-in .pl-bar, .pl-in .pl-chips > span { opacity: 1; color: var(--hx-coral); } .pl-in .pl-bar > span:first-child i { background: var(--hx-coral); }
 .pl-ai { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--intigris-coral); color: #fff; }
 .pl-ai svg { width: 18px; height: 18px; }
 .pl-score { margin-left: auto; font-size: 13px; letter-spacing: .04em; color: var(--hx-ink); }
