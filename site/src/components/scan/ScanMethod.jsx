@@ -38,15 +38,15 @@ const PART = () => [
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
 
 /* facts as a flip board: one fact at a time, flipping up (Bing picked S3 on 2026-12-08) */
-const FLIP_T = 2.4;
+const FLIP_T = 4;
 function FlipBoard({ items }) {
   const n = items.length;
   return (
-    <div className="sl3">
+    <div className="sl3-wrap"><div className="sl3">
       <div className="sl3-win"><div className="sl3-list" style={{ animation: `slFlip${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite` }}>
         {[...items, items[0]].map((x, i) => <div key={i} aria-hidden={i === n || undefined}><b>{x.v}</b><span>{x.l}</span></div>)}
-      </div></div>
-      <div className="sl3-dots" aria-hidden="true">{items.map((x, i) => <i key={i} style={{ animation: `slDot${n} ${n * FLIP_T}s ease infinite`, animationDelay: `${(i - n) * FLIP_T}s` }} />)}</div>
+      </div></div></div>
+      <div className="sl3-dots" aria-hidden="true">{items.map((x, i) => <i key={i} style={{ animation: `slDot${n} ${n * FLIP_T}s cubic-bezier(.7,0,.3,1) infinite`, animationDelay: `${(i - n) * FLIP_T}s` }} />)}</div>
     </div>);
 }
 /* label on top: split badge, e.g. SCAN | STEPS 1–4 (Bing picked T3 on 2026-12-08) */
@@ -130,6 +130,7 @@ const BT_CSS = `
 /* part 1 · bento: tile + 2x2 cards */
 .bt1-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .bt1-grid > .bt-tile { grid-column: 1 / 3; grid-row: 1 / 3; }
+@media (min-width: 900px) { .bt1-grid { grid-auto-rows: minmax(340px, auto); } .bt1-grid .bt-card { padding: 30px; gap: 14px; } .bt1-grid .bt-card h3 { margin-top: 10px; } .bt1-grid .bt-v4 { gap: 28px; justify-content: space-between; } .bt1-grid .bt-v4 .sl3-wrap { margin-top: 0; } .bt1-grid .bt-v4 .v4-track { margin: 6px 0; } }
 /* part 2 · dark sheet: tile + row cards */
 .bt2-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 16px; align-items: stretch; }
 .bt2-list { display: grid; gap: 12px; }
@@ -168,12 +169,13 @@ const TV_CSS = `
 .v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(252,247,235,.7); background: #1d130d; transition: border-color .35s ease calc(.5s + var(--i) * .8s), background-color .35s ease calc(.5s + var(--i) * .8s), box-shadow .35s ease calc(.5s + var(--i) * .8s); }
 .v4-track.go .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
 .v4-nodes span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+@media (max-width: 520px) { .v4-nodes span { font-size: 9px; letter-spacing: .04em; } }
 .bt-v4 .bt-btn { margin-top: 0; }
 
 /* part 2 · W4 poster */
 .w4 { gap: 22px; padding-bottom: 0; }
-.w4 h3 { font-size: clamp(46px, 4.8vw, 80px); line-height: .95; letter-spacing: -.05em; max-width: 9ch; }
-.w4 p { max-width: 38ch; }
+.w4 h3 { font-size: clamp(46px, 4.8vw, 80px); line-height: .95; letter-spacing: -.05em; max-width: none; text-wrap: pretty; }
+.w4 p { max-width: none; }
 .w4-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 calc(-1 * clamp(28px, 3vw, 40px)); padding: 22px clamp(28px, 3vw, 40px); border: 0; background: transparent; color: #fff; font: inherit; font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; text-align: left; cursor: pointer; transition: background-color .3s ease, color .3s ease; }
 .w4-btn i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); transition: transform .4s cubic-bezier(.22,.61,.36,1); }
 .w4-btn:hover { background: #fcf7eb; color: var(--hx-ink); } .w4-btn:hover i { transform: rotate(-45deg); background: var(--intigris-coral); color: #fff; }
@@ -183,18 +185,20 @@ const TV_CSS = `
 
 /* facts flip board + split label */
 const SLTG_CSS = `
-.bt-v4 .sl3, .w4 .sl3 { margin-top: auto; }
+.bt-v4 .sl3-wrap, .w4 .sl3-wrap { margin-top: auto; }
+.sl3-wrap { display: flex; flex-direction: column; gap: 14px; }
 .sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
 .bt-tile--coral .sl3 { background: rgba(0,0,0,.1); }
 .sl3-win { --h: 66px; height: var(--h); overflow: hidden; }
 .sl3-list > div { height: var(--h); display: flex; flex-direction: column; justify-content: center; }
 .sl3 b { font-size: clamp(28px, 2.6vw, 38px); font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--acc); white-space: nowrap; }
 .sl3-list span { margin-top: 5px; font-size: 13px; opacity: .75; }
-.sl3-dots { display: flex; gap: 6px; }
+.sl3-dots { display: flex; gap: 6px; padding-left: 4px; }
 .sl3-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--acc); opacity: .35; }
+.bt-tile--coral .sl3-dots i { background: #fff; }
 @keyframes slFlip3 { 0.00%, 26.00% { transform: translateY(calc(0 * var(--h))); } 33.33%, 59.33% { transform: translateY(calc(-1 * var(--h))); } 66.67%, 92.67% { transform: translateY(calc(-2 * var(--h))); } 100% { transform: translateY(calc(-3 * var(--h))); } }
-@keyframes slDot3 { 0%, 28.33% { width: 20px; opacity: 1; } 33.33%, 100% { width: 6px; opacity: .35; } }
-.w4 .sl3 + .w4-btn { margin-top: 4px; }
+@keyframes slDot3 { 0%, 26% { width: 24px; opacity: 1; } 33.33%, 92.67% { width: 6px; opacity: .35; } 100% { width: 24px; opacity: 1; } }
+.w4 .sl3-wrap + .w4-btn { margin-top: 4px; }
 .tg3 { align-self: flex-start; display: inline-flex; border-radius: 10px; overflow: hidden; border: 1px solid var(--acc); font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; }
 .tg3 span { padding: 7px 12px; color: var(--acc); }
 .tg3 b { padding: 7px 12px; font-weight: 600; background: var(--acc); color: #1d130d; }
