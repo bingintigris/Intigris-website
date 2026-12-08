@@ -8,6 +8,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
+import { WsBolder } from './WsBolder.jsx';
+import { WsQuieter } from './WsQuieter.jsx';
+import { WsDayPage } from './WsDayPage.jsx';
 import {
   Head, useGsap, useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph,
   HxStyles, AiFaq, SvList,
@@ -91,6 +94,26 @@ function WsHero({ onCta }) {
   );
 }
 
+/* shared copy for the TEMP ?wv= variants (Bing 2026-12-08) */
+const HERO = () => ({
+  a: tx('Get your team', 'Zet je team'), b: tx('working with AI.', 'aan het werk met AI.'),
+  lede: tx('Safe, practical and useful the next morning. Three packages, from AI basics to a tailored programme. On site or online via Google Meet, in Dutch or English.',
+    'Veilig, praktisch en de volgende ochtend al bruikbaar. Drie pakketten, van AI-basiskennis tot een traject op maat. Op locatie of online via Google Meet, in het Nederlands of Engels.'),
+  find: tx('Find your workshop', 'Vind je workshop'), call: tx('Plan a call', 'Plan een kennismaking'),
+  facts: [tx('Up to 12 people', 'Max. 12 deelnemers'), tx('On site or online', 'Op locatie of online'), 'NL · EN', tx('AI Act Art. 4', 'AI Act art. 4')],
+});
+const LIT = () => ({
+  a: tx('Make AI literacy', 'Maak AI-geletterdheid'), b: tx('demonstrable.', 'aantoonbaar.'),
+  p1: tx('Organisations that use AI systems take measures to support the AI literacy of their staff (Art. 4 AI Act, as amended by Regulation (EU) 2026/1744). That includes business use of ChatGPT or Copilot.',
+    'Organisaties die AI-systemen inzetten, nemen maatregelen om de AI-geletterdheid van hun medewerkers te ondersteunen (art. 4 AI Act, zoals gewijzigd bij Verordening (EU) 2026/1744). Dat geldt ook voor zakelijk gebruik van ChatGPT of Copilot.'),
+  p2: tx('A certificate isn’t required, but recording what you do is wise. That’s why every workshop delivers a record for your own files.',
+    'Een certificaat is niet vereist, maar vastleggen wat je doet is wel verstandig. Elke workshop levert daarom een dossier op voor je eigen administratie.'),
+  fine: tx('The record supports your measures under Art. 4 AI Act; it is not an official certification or quality mark.', 'Het dossier ondersteunt je maatregelen onder art. 4 AI Act; het is geen officiële certificering of keurmerk.'),
+  doc: tx('AI literacy record', 'AI-geletterdheidsdossier'), docSub: tx('included with every workshop', 'bij elke workshop inbegrepen'),
+  rows: [tx('Programme and topics covered', 'Programma en behandelde onderwerpen'), tx('Attendance list', 'Presentielijst'), tx('Proof of attendance per employee', 'Bewijs van deelname per medewerker')],
+  stamp: tx('Record complete', 'Dossier compleet'),
+});
+
 /* ---------- 2 · prompt lab: a taste of the workshop, click role / goal / format ---------- */
 const LAB = () => ({
   base: tx('Write an email to a customer about a late delivery.', 'Schrijf een mail aan een klant over een late levering.'),
@@ -107,14 +130,13 @@ const LAB = () => ({
   },
   verdict: [tx('Generic', 'Algemeen'), tx('Better', 'Beter'), tx('Good', 'Goed'), tx('Ready to send', 'Klaar om te versturen')],
 });
-function PromptLab() {
+/* the lab's state: demo mode snaps the ingredients in one by one until someone clicks */
+function useLab(inV, drive = true) {
   const L = LAB();
   const [on, setOn] = useState({ role: false, goal: false, format: false });
   const [manual, setManual] = useState(false);
-  const [ref, inV] = useIn(.35);
-  /* demo mode: the three ingredients snap in one by one, until someone clicks */
   useEffect(() => {
-    if (!inV || manual || reduced()) return undefined;
+    if (!drive || !inV || manual || reduced()) return undefined;
     const order = ['role', 'goal', 'format'];
     const cnt = order.filter((k) => on[k]).length;
     const t = setTimeout(() => {
@@ -122,10 +144,15 @@ function PromptLab() {
       else setOn({ role: false, goal: false, format: false });
     }, cnt === 0 ? 1400 : cnt === 3 ? 3600 : 1700);
     return () => clearTimeout(t);
-  }, [inV, manual, on]);
+  }, [inV, manual, on, drive]);
   const flip = (k) => { setManual(true); setOn((o) => ({ ...o, [k]: !o[k] })); };
+  const setCount = (n) => setOn({ role: n > 0, goal: n > 1, format: n > 2 });
   const count = Object.values(on).filter(Boolean).length;
-  const score = 3 + count * 2;
+  return { L, on, flip, count, score: 3 + count * 2, manual, setCount };
+}
+function PromptLab() {
+  const [ref, inV] = useIn(.35);
+  const { L, on, flip, count, score } = useLab(inV);
   return (
     <section id="ws-lab" className={'hx-sheet hx-dark pl' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
@@ -294,6 +321,10 @@ const WS_FAQ = () => [
 function SiteAIWorkshopsPage({ onCta }) {
   const ref = useRef(null);
   useHeadingReveal(ref, '.hx-split');
+  /* TEMP (Bing 2026-12-08): ?wv=1 bolder, 2 quieter, 3 overdrive 'workshop day'; no param = current page */
+  const [wv, setWv] = useState(0);
+  useEffect(() => { const n = +new URLSearchParams(location.search).get('wv'); if (n >= 1 && n <= 3) setWv(n); }, []);
+  if (wv) { const V = [WsBolder, WsQuieter, WsDayPage][wv - 1]; return <V onCta={onCta} />; }
   return (
     <>
       <WsHero onCta={onCta} />
@@ -308,7 +339,7 @@ function SiteAIWorkshopsPage({ onCta }) {
     </>
   );
 }
-export { SiteAIWorkshopsPage };
+export { SiteAIWorkshopsPage, DAY, LAB, PKGS, HOW, WS_FAQ, HERO, LIT, useLab, Clock, People };
 
 const WS_CSS = `
 /* ---------- hero ---------- */
