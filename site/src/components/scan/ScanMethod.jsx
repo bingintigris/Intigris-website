@@ -39,12 +39,13 @@ const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={
 
 function BtTile({ k, tone, onCta }) {
   const d = TILE()[k];
+  const [trRef, trIn] = useIn(.9); /* the track crosses once, when it is properly in view */
   const tag = <span className="bt-tile-tag hx-mono">{d.tag}</span>;
   const wrap = (cls, inner) => <div className={'bt-tile bt-tile--' + tone + ' ' + cls + ' hx-spot'} onPointerMove={spot}>{inner}</div>;
   /* part 1 · 'track': steps as connected nodes that light up, stats as pills */
   if (k === 'scan') return wrap('bt-v4', <>
     {tag}<h3>{d.t}</h3>
-    <div className="v4-track"><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
+    <div className={'v4-track' + (trIn ? ' go' : '')} ref={trRef}><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
       <ol className="v4-nodes">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><b /><span className="hx-mono">{x}</span></li>)}</ol></div>
     <p>{d.p}</p>
     <div className="v4-pills">{d.stats.map(([val, l]) => <span key={l}><b>{val}</b>{l}</span>)}</div>
@@ -89,6 +90,9 @@ const CORAL = 'linear-gradient(135deg, #ff9166 0%, var(--intigris-coral) 50%, #c
 const NIGHT = 'radial-gradient(90% 80% at 85% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night)';
 const BT_CSS = `
 .bt .hx-head { margin-bottom: 40px; } .bt .hx-h2 { font-size: clamp(36px, 4.4vw, 64px); }
+/* part 1: subtitle stretches across the section, one row on wide screens (Bing 2026-12-08) */
+#ai-method .hx-head { max-width: none; } #ai-method .hx-lede { max-width: none; }
+@media (min-width: 1200px) { #ai-method .hx-lede { white-space: nowrap; } }
 /* part 2: title and subtitle each on one row (Bing 2026-12-08) */
 @media (min-width: 1100px) { #ai-upgrade .hx-head { max-width: none; } #ai-upgrade .hx-h2, #ai-upgrade .hx-lede { max-width: none; white-space: nowrap; } #ai-upgrade .hx-h2 { font-size: clamp(36px, 3.6vw, 60px); } }
 .bt-tile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: clamp(28px, 3vw, 40px); border-radius: 28px; color: #fcf7eb; opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
@@ -142,15 +146,17 @@ const TV_CSS = `
 .bt-v4 { gap: 20px; }
 .bt-v4 h3 { font-size: clamp(30px, 2.8vw, 42px); }
 .v4-track { position: relative; padding: 6px 0 2px; }
-.v4-line { position: absolute; left: 12.5%; right: 12.5%; top: 14px; height: 2px; border-radius: 2px; background: var(--line); }
-.v4-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(.5,0,.2,1) .4s; }
-.bt.in .v4-fill { transform: scaleX(1); }
-.v4-dot { position: absolute; top: 50%; left: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(255,255,255,.8); animation: v4Run 3.4s ease-in-out 2.4s infinite both; opacity: 0; }
-@keyframes v4Run { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.v4-line { position: absolute; left: 12.5%; right: 12.5%; top: 14px; height: 3px; border-radius: 3px; background: rgba(252,247,235,.7); }
+.v4-fill { position: absolute; inset: 0; border-radius: 3px; background: var(--intigris-coral); box-shadow: 0 0 10px rgba(255,95,54,.6); transform: scaleX(0); transform-origin: left; transition: transform 2.4s cubic-bezier(.45,0,.55,1) .5s; }
+.v4-track.go .v4-fill { transform: scaleX(1); }
+.v4-dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255,95,54,.55), 0 0 16px 4px rgba(255,255,255,.7); opacity: 0; }
+.v4-track.go .v4-dot { animation: v4Once 2.4s cubic-bezier(.45,0,.55,1) .5s 1 both, v4Out .4s ease 2.9s 1 both; }
+@keyframes v4Once { from { left: 0; opacity: 1; } to { left: 100%; opacity: 1; } }
+@keyframes v4Out { from { opacity: 1; } to { opacity: 0; } }
 .v4-nodes { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .v4-nodes li { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: #1d130d; transition: border-color .4s ease calc(.5s + var(--i) * .45s), background-color .4s ease calc(.5s + var(--i) * .45s), box-shadow .4s ease calc(.5s + var(--i) * .45s); }
-.bt.in .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
+.v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(252,247,235,.7); background: #1d130d; transition: border-color .35s ease calc(.5s + var(--i) * .8s), background-color .35s ease calc(.5s + var(--i) * .8s), box-shadow .35s ease calc(.5s + var(--i) * .8s); }
+.v4-track.go .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
 .v4-nodes span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 .v4-pills { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .v4-pills span { display: inline-flex; align-items: baseline; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: rgba(252,247,235,.8); }
@@ -172,5 +178,5 @@ const TV_CSS = `
 .w4-btn i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); transition: transform .4s cubic-bezier(.22,.61,.36,1); }
 .w4-btn:hover { background: #fcf7eb; color: var(--hx-ink); } .w4-btn:hover i { transform: rotate(-45deg); background: var(--intigris-coral); color: #fff; }
 
-@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot, .w4-belt { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot { animation: none !important; opacity: 0 !important; } .w4-belt { animation: none !important; } }
 `;
