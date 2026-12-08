@@ -51,7 +51,7 @@ function ScanHero({ onCta }) {
   useGsap(ref, ({ gsap }) => {
     const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
     tl.from('.hx-h1 .hx-line', { yPercent: 110, duration: 1, stagger: .12 })
-      .from('.sh-crumbs, .hx-scan-eyebrow', { y: 14, opacity: 0, duration: .6, stagger: .06 }, .1)
+      .from('.hx-scan-eyebrow', { y: 14, opacity: 0, duration: .6, stagger: .06 }, .1)
       .from('.hx-hero-lede', { y: 22, opacity: 0, duration: .8 }, '-=.6')
       .from('.hx-hero-ctas .hx-btn', { y: 16, opacity: 0, duration: .7, stagger: .08 }, '-=.55')
       .from('.sh-card', { y: 28, opacity: 0, duration: 1 }, .35)
@@ -68,7 +68,6 @@ function ScanHero({ onCta }) {
       ))}
       <div className="container-wide hx-hero-inner">
         <div className="hx-hero-copy">
-          <nav className="sh-crumbs hx-mono" aria-label={tx('Breadcrumb', 'Kruimelpad')}><a href={lp('/')}>Home</a><span>/</span>{tx('AI-ify scan & upgrade', 'AI-ify-scan & upgrade')}</nav>
           <span className="hx-eyebrow hx-scan-eyebrow"><i />{tx('AI-IFY · UPGRADE YOUR PROCESSES WITH AI', 'AI-IFY · JE PROCESSEN UPGRADEN MET AI')}</span>
           <h1 className="hx-h1">
             <span className="hx-mask"><span className="hx-line">{tx('Know exactly where', 'Weet precies waar')}</span></span>
@@ -195,9 +194,9 @@ export { SiteAIifyScanPage };
 
 const SCAN_CSS = `
 /* hero */
-.sh-crumbs { display: flex; gap: 8px; align-items: center; margin-bottom: 18px; font-size: 12px; letter-spacing: .08em; color: rgba(252,247,235,.75); }
-.sh-crumbs a { color: inherit; text-decoration: none; border-bottom: 1px solid rgba(252,247,235,.35); transition: border-color .3s, color .3s; }
-.sh-crumbs a:hover { color: #fff; border-color: #fff; }
+/* hero tweaks (Bing 2026-12-08): breadcrumb removed, title a bit smaller, scan card higher */
+.hx-hero.sh .hx-h1 { font-size: clamp(44px, 5.6vw, 100px); }
+@media (min-width: 1101px) { .hx-hero.sh .hx-hero-side { align-self: center; margin-top: 0; transform: translateY(-36px); } }
 .sh-card { position: relative; z-index: 2; width: min(400px, 100%); padding: 22px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(80,20,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color: #fcf7eb; }
 .sh-card-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .12em; margin-bottom: 14px; }
 .sh-card-top i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: #fcf7eb; box-shadow: 0 0 10px #fff; animation: hxPulse 1.8s ease-in-out infinite; }
