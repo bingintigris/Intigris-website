@@ -186,14 +186,14 @@ const TV_CSS = `
 /* facts flip board + split label */
 const SLTG_CSS = `
 .bt-v4 .sl3-wrap, .w4 .sl3-wrap { margin-top: auto; }
-.sl3-wrap { display: flex; flex-direction: column; gap: 14px; }
-.sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; border-radius: 18px; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
+.sl3-wrap { display: flex; flex-direction: row; align-items: center; gap: 18px; }
+.sl3 { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 22px; border-radius: 16px; flex: 0 0 auto; background: rgba(252,247,235,.06); border: 1px solid var(--line); }
 .bt-tile--coral .sl3 { background: rgba(0,0,0,.1); }
-.sl3-win { --h: 66px; height: var(--h); overflow: hidden; }
+.sl3-win { --h: 56px; height: var(--h); overflow: hidden; }
 .sl3-list > div { height: var(--h); display: flex; flex-direction: column; justify-content: center; }
-.sl3 b { font-size: clamp(28px, 2.6vw, 38px); font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--acc); white-space: nowrap; }
+.sl3 b { font-size: clamp(24px, 2.1vw, 30px); font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--acc); white-space: nowrap; }
 .sl3-list span { margin-top: 5px; font-size: 13px; opacity: .75; }
-.sl3-dots { display: flex; gap: 6px; padding-left: 4px; }
+.sl3-dots { display: flex; gap: 6px; }
 .sl3-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--acc); opacity: .35; }
 .bt-tile--coral .sl3-dots i { background: #fff; }
 @keyframes slFlip3 { 0.00%, 26.00% { transform: translateY(calc(0 * var(--h))); } 33.33%, 59.33% { transform: translateY(calc(-1 * var(--h))); } 66.67%, 92.67% { transform: translateY(calc(-2 * var(--h))); } 100% { transform: translateY(calc(-3 * var(--h))); } }
