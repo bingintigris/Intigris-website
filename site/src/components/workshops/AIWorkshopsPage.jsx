@@ -11,7 +11,6 @@ import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { WsBolder } from './WsBolder.jsx';
 import { WsQuieter } from './WsQuieter.jsx';
 import { WsDayPage } from './WsDayPage.jsx';
-import { WsHowVariant } from './WsHowVariants.jsx';
 import {
   Head, useGsap, useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph,
   HxStyles, AiFaq, SvList,
@@ -299,7 +298,7 @@ const HOW = () => [
 function WsHow() {
   const [ref, inV] = useIn(.3);
   return (
-    <section id="ws-how" className={'hx-sheet hx-light hx-light--2 hw' + (inV ? ' in' : '')} ref={ref}>
+    <section id="ws-how" className={'hx-sheet hw' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
         <Head eyebrow={tx('HOW IT WORKS', 'ZO WERKT HET')} a={tx('Three steps,', 'Drie stappen,')} b={tx('no surprises.', 'geen verrassingen.')} />
         <ol className="hw-track">
@@ -367,9 +366,6 @@ function SiteAIWorkshopsPage({ onCta }) {
   /* TEMP (Bing 2026-12-08): ?wv=1 bolder, 2 quieter, 3 overdrive 'workshop day'; no param = current page */
   const [wv, setWv] = useState(0);
   useEffect(() => { const n = +new URLSearchParams(location.search).get('wv'); if (n >= 1 && n <= 3) setWv(n); }, []);
-  /* TEMP (Bing 2026-12-08): ?hw=1..3 orange redesigns of 'How it works' */
-  const [hw, setHw] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(location.search).get('hw'); if (n >= 1 && n <= 5) setHw(n); }, []);
   if (wv) { const V = [WsBolder, WsQuieter, WsDayPage][wv - 1]; return <V onCta={onCta} />; }
   return (
     <>
@@ -377,7 +373,7 @@ function SiteAIWorkshopsPage({ onCta }) {
       <div className="hx-root hx-root--ws" ref={ref}>
         <PromptLab />
         <WsPackages onCta={onCta} />
-        {hw ? <WsHowVariant v={hw} onCta={onCta} /> : <WsHow />}
+        <WsHow />
         <WsLiteracy />
         <AiFaq onCta={onCta} id="ws-faq" items={WS_FAQ()} a={tx('Good to', 'Goed om')} b={tx('know.', 'te weten.')} />
         <style dangerouslySetInnerHTML={{ __html: WS_CSS }} />
@@ -510,19 +506,23 @@ const WS_CSS = `
 @media (max-width: 1099px) { .wp-grid { grid-template-columns: 1fr; max-width: 640px; margin-left: auto; margin-right: auto; } }
 
 /* ---------- how it works ---------- */
+/* Bing 2026-12-08: 'How it works' on brand coral, the glass track (H1) */
+.hx-root .hx-sheet.hw { background: linear-gradient(120deg, var(--intigris-coral) 0%, #f2582f 40%, var(--intigris-coral-700, #d9481f) 85%, #b23a14 100%); color: #fcf7eb; box-shadow: 0 -30px 60px -30px rgba(80,20,0,.45); }
+.hw .hx-eyebrow { color: var(--intigris-dark-brown, #402301); } .hw .hx-eyebrow i { background: var(--intigris-dark-brown, #402301); }
+.hw .hx-h2 { color: #fcf7eb; } .hw .hx-h2 em { color: var(--intigris-dark-brown, #402301); }
 .hw-track { position: relative; list-style: none; margin: clamp(40px, 5vw, 64px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.hw-line { position: absolute; left: calc(100% / 6); right: calc(100% / 6); top: 27px; height: 3px; border-radius: 3px; background: rgba(42,23,8,.12); }
-.hw-line i { position: absolute; inset: 0; border-radius: 3px; background: var(--intigris-coral); box-shadow: 0 0 10px rgba(255,95,54,.5); transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(.45,0,.55,1) .3s; }
+.hw-line { position: absolute; left: calc(100% / 6); right: calc(100% / 6); top: 27px; height: 3px; border-radius: 3px; background: rgba(255,255,255,.24); }
+.hw-line i { position: absolute; inset: 0; border-radius: 3px; background: #fcf7eb; box-shadow: 0 0 14px rgba(255,255,255,.6); transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(.45,0,.55,1) .3s; }
 .hw.in .hw-line i { transform: scaleX(1); }
 .hw-step { display: flex; flex-direction: column; align-items: center; gap: 22px; }
-.hw-node { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font-size: 13px; letter-spacing: .06em; background: #fff; color: var(--hx-ink); box-shadow: 0 0 0 1px rgba(42,23,8,.12); transition: background .4s ease calc(.3s + var(--i) * .8s), color .4s ease calc(.3s + var(--i) * .8s), box-shadow .4s ease calc(.3s + var(--i) * .8s); }
-.hw.in .hw-node { background: var(--intigris-coral); color: #fff; box-shadow: 0 0 0 7px rgba(255,95,54,.16), 0 10px 24px -8px rgba(255,95,54,.7); }
-.hw-card { position: relative; overflow: hidden; align-self: stretch; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; background: #fff; box-shadow: 0 20px 50px -34px rgba(42,23,8,.4), 0 0 0 1px rgba(42,23,8,.07); opacity: 0; transform: translateY(20px); transition: opacity .6s ease calc(.3s + var(--i) * .8s), transform .7s cubic-bezier(.22,.61,.36,1) calc(.3s + var(--i) * .8s); }
+.hw-node { position: relative; z-index: 1; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font-size: 13px; letter-spacing: .06em; background: rgba(255,255,255,.18); color: #fcf7eb; box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); transition: background .4s ease calc(.3s + var(--i) * .8s), color .4s ease calc(.3s + var(--i) * .8s), box-shadow .4s ease calc(.3s + var(--i) * .8s); }
+.hw.in .hw-node { background: #fcf7eb; color: var(--intigris-coral); box-shadow: 0 0 0 7px rgba(255,255,255,.18), 0 10px 24px -8px rgba(80,20,0,.5); }
+.hw-card { position: relative; overflow: hidden; align-self: stretch; flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.34); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -36px rgba(80,20,0,.6), inset 0 1px 0 rgba(255,255,255,.3); opacity: 0; transform: translateY(20px); transition: opacity .6s ease calc(.3s + var(--i) * .8s), transform .7s cubic-bezier(.22,.61,.36,1) calc(.3s + var(--i) * .8s); }
 .hw.in .hw-card { opacity: 1; transform: none; }
-.hw-card.hx-spot::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.1), transparent 60%); }
-.hw-m { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--intigris-coral); }
-.hw-card h3 { margin: 0; font-size: clamp(24px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; color: var(--hx-ink); }
-.hw-card p { margin: 0; font-size: 15px; line-height: 1.55; color: var(--hx-muted); }
+.hw-card.hx-spot::before { background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.2), transparent 60%); }
+.hw-m { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--intigris-dark-brown, #402301); }
+.hw-card h3 { margin: 0; font-size: clamp(24px, 2vw, 30px); font-weight: 500; letter-spacing: -.03em; color: #fcf7eb; }
+.hw-card p { margin: 0; font-size: 15.5px; line-height: 1.55; color: rgba(252,247,235,.95); }
 @media (max-width: 899px) { .hw-track { grid-template-columns: 1fr; gap: 14px; } .hw-line { left: 27px; right: auto; top: 28px; bottom: 28px; width: 3px; height: auto; } .hw-line i { transform: scaleY(0); transform-origin: top; } .hw.in .hw-line i { transform: scaleY(1); }
   .hw-step { flex-direction: row; align-items: flex-start; gap: 16px; } .hw-node { flex: none; } }
 
