@@ -38,45 +38,69 @@ const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={
 
 function BtTile({ k, tone, onCta, v = 0 }) {
   const d = TILE()[k];
-  const off = k === 'scan' ? 0 : 4;
   const tag = <span className="bt-tile-tag hx-mono">{d.tag}</span>;
   const btn = <button type="button" className="bt-btn" onClick={onCta}>{d.b} <Arrow /></button>;
-  const wrap = (inner) => <div className={'bt-tile bt-tile--' + tone + (v ? ' bt-v' + v : '') + ' hx-spot'} onPointerMove={spot}>{inner}</div>;
-  /* temporary redesigns of this card (?tv=1..5, Bing 2026-12-08) */
-  if (v === 1) return wrap(<>
-    <div className="v1-top">{tag}<span className="v1-num" aria-hidden="true">{k === 'scan' ? '01–04' : '05–08'}</span></div>
-    <h3>{d.t}</h3><p>{d.p}</p>
-    <div className="v1-flow hx-mono">{d.segs.map((x) => <span key={x}>{x}</span>)}</div>
-    <div className="v1-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>
-    {btn}</>);
-  if (v === 2) return wrap(<>
-    {tag}<h3>{d.t}</h3><p>{d.p}</p>
-    <dl className="v2-spec">
-      <div><dt className="hx-mono">{tx('Steps', 'Stappen')}</dt><dd>{d.segs.join(' · ')}</dd></div>
-      {d.stats.map(([val, l]) => <div key={l}><dt className="hx-mono">{l}</dt><dd>{val}</dd></div>)}
-    </dl>
-    {btn}</>);
-  if (v === 3) return wrap(<>
-    {tag}
-    <div className="v3-big"><b>{d.stats[0][0]}</b><span>{d.stats[0][1]}</span></div>
-    <h3>{d.t}</h3><p>{d.p}</p>
-    <ol className="v3-steps">{d.segs.map((x, i) => <li key={x}><span className="hx-mono">{pad(i + off + 1)}</span>{x}</li>)}</ol>
-    <div className="v3-foot"><div className="v3-mini">{d.stats.slice(1).map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>{btn}</div></>);
-  if (v === 4) return wrap(<>
+  const wrap = (cls, inner) => <div className={'bt-tile bt-tile--' + tone + ' ' + cls + ' hx-spot'} onPointerMove={spot}>{inner}</div>;
+  /* part 1 · 'track' (Bing picked V4 on 2026-12-08): steps as connected nodes that light up, stats as pills */
+  if (k === 'scan') return wrap('bt-v4', <>
     {tag}<h3>{d.t}</h3>
     <div className="v4-track"><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
       <ol className="v4-nodes">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><b /><span className="hx-mono">{x}</span></li>)}</ol></div>
     <p>{d.p}</p>
     <div className="v4-pills">{d.stats.map(([val, l]) => <span key={l}><b>{val}</b>{l}</span>)}</div>
     {btn}</>);
-  if (v === 5) return wrap(<>
-    <span className="v5-eyebrow hx-mono"><i />{d.tag}</span><h3>{d.t}</h3><p>{d.p}</p>
-    <div className="v5-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>
-    <div className="v5-chips">{d.segs.map((x, i) => <span key={x}><em className="hx-mono">{i + off + 1}</em>{x}</span>)}</div>
+  /* part 2 · temporary alternatives (?tv=1..4, Bing 2026-12-08) */
+  if (v === 1) return wrap('w1', <>
+    <div className="w1-main">{tag}<h3>{d.t}</h3><p>{d.p}</p></div>
+    <div className="w1-perf" aria-hidden="true" />
+    <div className="w1-stub">
+      <div className="w1-route">
+        <div><span className="hx-mono">{tx('From', 'Van')}</span><b>{d.segs[0]}</b></div>
+        <div className="w1-path" aria-hidden="true"><i /></div>
+        <div className="w1-to"><span className="hx-mono">{tx('To', 'Naar')}</span><b>{d.segs[3]}</b></div>
+      </div>
+      <div className="w1-via hx-mono">via {d.segs[1]} · {d.segs[2]}</div>
+      <div className="w1-fields">{d.stats.map(([val, l]) => <div key={l}><span className="hx-mono">{l}</span><b>{val}</b></div>)}</div>
+      <div className="w1-foot"><span className="w1-code" aria-hidden="true" />{btn}</div>
+    </div></>);
+  if (v === 2) return wrap('w2', <>
+    {tag}
+    <div className="w2-top">
+      <div className="w2-ring">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="50" className="w2-track" />
+          {d.segs.map((x, i) => <circle key={x} cx="60" cy="60" r="50" pathLength="100" className="w2-arc" style={{ '--i': i, strokeDashoffset: -25 * i }} />)}
+          <g className="w2-orbit"><circle cx="60" cy="10" r="3.2" /></g>
+        </svg>
+        <div className="w2-mid"><b>{d.stats[0][0]}</b><span>{d.stats[0][1]}</span></div>
+      </div>
+      <ol className="w2-legend">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><span className="hx-mono">{pad(i + 5)}</span>{x}</li>)}</ol>
+    </div>
+    <h3>{d.t}</h3><p>{d.p}</p>
+    <div className="w2-foot"><div className="w2-mini">{d.stats.slice(1).map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>{btn}</div></>);
+  if (v === 3) return wrap('w3', <>
+    {tag}<h3>{d.t}</h3><p>{d.p}</p>
+    <div className="w3-term">
+      <div className="w3-bar" aria-hidden="true"><i /><i /><i /><span className="hx-mono">ai-ify-upgrade · pilot.log</span></div>
+      <div className="w3-log hx-mono">
+        <div className="w3-cmd" style={{ '--d': '0s' }}>$ ai-ify upgrade --use-case best</div>
+        {d.segs.map((x, i) => <div key={x} className="w3-step" style={{ '--d': (0.6 + i * 0.6) + 's' }}><em>✓</em><span>{x}</span><i /><b>{tx('done', 'klaar')}</b></div>)}
+        {d.stats.map(([val, l], i) => <div key={l} className="w3-kv" style={{ '--d': (3.2 + i * 0.35) + 's' }}><span>{l}</span><b>{val}</b></div>)}
+        <div className="w3-cur" style={{ '--d': '4.4s' }}>$ <u /></div>
+      </div>
+    </div>
     {btn}</>);
+  if (v === 4) {
+    const items = [...d.stats.map(([val, l]) => val + ' ' + l), ...d.segs];
+    const row = (hide) => <div className="w4-row" aria-hidden={hide || undefined}>{items.map((x) => <span key={x}>{x}<i>✦</i></span>)}</div>;
+    return wrap('w4', <>
+      {tag}<h3>{d.t}</h3><p>{d.p}</p>
+      <div className="w4-tick hx-mono"><div className="w4-belt">{row(false)}{row(true)}</div></div>
+      <button type="button" className="w4-btn" onClick={onCta}><span>{d.b}</span><i><Arrow /></i></button></>);
+  }
   const segs = <div className="bt-segs">{d.segs.map((x, i) => <div key={x} style={{ '--i': i }}><i /><span className="hx-mono">{x}</span></div>)}</div>;
   const stats = <div className="bt-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>;
-  return wrap(<>{tag}<h3>{d.t}</h3>{segs}<p>{d.p}</p>{stats}{btn}</>);
+  return wrap('', <>{tag}<h3>{d.t}</h3>{segs}<p>{d.p}</p>{stats}{btn}</>);
 }
 function BtCard({ i, row }) {
   const S = STEPS();
@@ -92,14 +116,14 @@ function BtCard({ i, row }) {
   );
 }
 export function ScanMethod({ onCta }) {
-  /* temporary: ?tv=1..5 previews redesigns of the two left cards (Bing 2026-12-08) */
+  /* temporary: ?tv=1..4 previews alternatives for the part 2 card (Bing 2026-12-08) */
   const [tv, setTv] = useState(0);
-  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('tv'); if (v >= 1 && v <= 5) setTv(v); }, []);
+  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('tv'); if (v >= 1 && v <= 4) setTv(v); }, []);
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
   return (
     <>
       <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} v={tv} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
+        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
         <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} v={tv} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
@@ -170,45 +194,12 @@ const BT_CSS = `
 @media (prefers-reduced-motion: reduce) { .bt-tile, .bt-card { opacity: 1; transform: none; transition: none; } .bt-segs i::after { transform: scaleX(1); transition: none; } }
 `;
 
-/* temporary: redesigns of the left cards (?tv=1..5) */
+/* left cards: part 1 'track' (V4) + temporary part 2 alternatives (?tv=1..4) */
 const TV_CSS = `
-.bt-v1, .bt-v2, .bt-v3, .bt-v4, .bt-v5 { gap: 20px; }
 .bt-tile--night { --acc: #ff9166; --line: rgba(252,247,235,.16); }
 .bt-tile--coral { --acc: #fff; --line: rgba(252,247,235,.32); }
-/* stats + button sit together at the bottom of the card */
-.bt-v1 .v1-stats, .bt-v2 .v2-spec, .bt-v4 .v4-pills, .bt-v5 .v5-stats { margin-top: auto; }
-.bt-v1 .bt-btn, .bt-v2 .bt-btn, .bt-v4 .bt-btn, .bt-v5 .bt-btn { margin-top: 0; }
-/* V1 · editorial */
-.v1-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.v1-num { white-space: nowrap; font-size: clamp(56px, 6.4vw, 104px); font-weight: 500; letter-spacing: -.05em; line-height: .8; color: transparent; -webkit-text-stroke: 1.3px var(--acc); opacity: .7; }
-.bt-v1 h3 { font-size: clamp(30px, 2.8vw, 42px); max-width: 16ch; }
-.v1-flow { display: flex; flex-wrap: wrap; row-gap: 6px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); }
-.v1-flow span + span::before { content: '→'; margin: 0 10px; opacity: .55; }
-.v1-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 18px; }
-.v1-stats div { display: flex; flex-direction: column; gap: 4px; padding-right: 12px; }
-.v1-stats div + div { padding-left: 16px; border-left: 1px solid var(--line); }
-.v1-stats b { font-size: clamp(19px, 1.7vw, 26px); font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
-.v1-stats span { font-size: 12.5px; opacity: .7; }
-/* V2 · spec sheet */
-.bt-v2 h3 { font-size: clamp(30px, 2.8vw, 42px); }
-.v2-spec { margin: 0; border-top: 1px solid var(--line); }
-.v2-spec div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.v2-spec dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; white-space: nowrap; }
-.v2-spec dd { margin: 0; text-align: right; font-size: 15.5px; font-weight: 500; }
-.bt-tile--night .v2-spec dd { color: #fcf7eb; } .bt-tile--night .v2-spec div:first-child dd { color: var(--acc); }
-.bt-v2 .bt-btn { align-self: stretch; justify-content: space-between; padding: 18px 22px; }
-/* V3 · big number */
-.v3-big { display: flex; align-items: baseline; gap: 14px; }
-.v3-big b { font-size: clamp(64px, 6.6vw, 108px); font-weight: 500; letter-spacing: -.06em; line-height: .85; color: var(--acc); white-space: nowrap; }
-.v3-big span { font-size: 14px; opacity: .75; }
-.v3-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
-.v3-steps li { display: flex; align-items: baseline; gap: 10px; font-size: 16px; font-weight: 500; }
-.v3-steps li span { font-size: 11px; letter-spacing: .1em; color: var(--acc); opacity: .85; }
-.v3-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
-.v3-mini { display: flex; gap: 24px; }
-.v3-mini b { display: block; font-size: 17px; font-weight: 500; white-space: nowrap; } .v3-mini span { font-size: 12.5px; opacity: .7; }
-.bt-v3 .bt-btn { margin-top: 0; }
-/* V4 · track */
+/* part 1 · track */
+.bt-v4 { gap: 20px; }
 .bt-v4 h3 { font-size: clamp(30px, 2.8vw, 42px); }
 .v4-track { position: relative; padding: 6px 0 2px; }
 .v4-line { position: absolute; left: 12.5%; right: 12.5%; top: 14px; height: 2px; border-radius: 2px; background: var(--line); }
@@ -218,35 +209,104 @@ const TV_CSS = `
 @keyframes v4Run { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 .v4-nodes { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .v4-nodes li { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-.v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--node-bg, #1d130d); transition: border-color .4s ease calc(.5s + var(--i) * .45s), background-color .4s ease calc(.5s + var(--i) * .45s), box-shadow .4s ease calc(.5s + var(--i) * .45s); }
-.bt-tile--coral .v4-nodes b { --node-bg: #f0612f; }
+.v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: #1d130d; transition: border-color .4s ease calc(.5s + var(--i) * .45s), background-color .4s ease calc(.5s + var(--i) * .45s), box-shadow .4s ease calc(.5s + var(--i) * .45s); }
 .bt.in .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
 .v4-nodes span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
-.v4-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.v4-pills { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
 .v4-pills span { display: inline-flex; align-items: baseline; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: rgba(252,247,235,.8); }
 .v4-pills b { font-size: 14.5px; font-weight: 600; color: var(--acc); white-space: nowrap; }
-/* V5 · outline */
-.bt-v5.bt-tile--night { background: #fff; color: var(--hx-ink); box-shadow: 0 0 0 1.5px rgba(255,95,54,.55), 0 34px 70px -40px rgba(255,95,54,.55); --acc: var(--intigris-coral); --line: rgba(42,23,8,.1); }
-.bt-v5.bt-tile--night h3 { color: var(--hx-ink); } .bt-v5.bt-tile--night p { color: var(--hx-muted); }
-.bt-v5.bt-tile--coral { background: radial-gradient(110% 70% at 0% 0%, rgba(255,95,54,.26), transparent 62%), rgba(252,247,235,.03); box-shadow: 0 0 0 1.5px rgba(255,95,54,.65), 0 40px 90px -46px rgba(255,95,54,.7); --acc: #ff7a50; --line: rgba(252,247,235,.14); }
-.bt-v5.bt-tile--coral.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.18), transparent 60%); }
-.v5-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .14em; color: var(--acc); }
-.v5-eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--acc); box-shadow: 0 0 12px var(--acc); }
-.bt-v5 h3 { font-size: clamp(30px, 2.8vw, 42px); }
-.v5-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.v5-stats div { display: flex; flex-direction: column; gap: 4px; padding-right: 12px; }
-.v5-stats div + div { padding-left: 18px; border-left: 1px solid var(--line); }
-.v5-stats b { font-size: clamp(22px, 2.1vw, 32px); font-weight: 500; letter-spacing: -.04em; color: var(--acc); white-space: nowrap; }
-.v5-stats span { font-size: 12.5px; opacity: .7; }
-.v5-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.v5-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
-.v5-chips em { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 11px; background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
-.bt-v5 .bt-btn { background: var(--intigris-coral); color: #fff; } .bt-v5 .bt-btn:hover { background: var(--hx-ink); color: #fff; }
-.bt-v5.bt-tile--coral .bt-btn:hover { background: #fff; color: var(--intigris-coral); }
+.bt-v4 .bt-btn { margin-top: 0; }
+
+/* part 2 · W1 pilot ticket */
+.w1 { --pad: clamp(28px, 3vw, 40px); gap: 0; padding: 0; }
+.w1-main { display: flex; flex-direction: column; gap: 16px; padding: var(--pad) var(--pad) 26px; }
+.w1 h3 { font-size: clamp(30px, 2.8vw, 42px); }
+.w1-perf { position: relative; height: 0; border-top: 2px dashed rgba(255,255,255,.5); margin: 0 18px; }
+.w1-perf::before, .w1-perf::after { content: ''; position: absolute; top: -15px; width: 28px; height: 28px; border-radius: 50%; background: var(--hx-night, #120c08); }
+.w1-perf::before { left: -33px; } .w1-perf::after { right: -33px; }
+.w1-stub { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 24px var(--pad) var(--pad); background: rgba(0,0,0,.08); }
+.w1-route { display: flex; align-items: flex-end; gap: 14px; }
+.w1-route > div:not(.w1-path) { display: flex; flex-direction: column; gap: 4px; }
+.w1-route span { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
+.w1-route b { font-size: clamp(26px, 2.6vw, 38px); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+.w1-to { text-align: right; align-items: flex-end; }
+.w1-path { position: relative; flex: 1; height: 2px; margin-bottom: 14px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.7) 0 6px, transparent 6px 12px); }
+.w1-path::after { content: '→'; position: absolute; right: -4px; top: -11px; font-size: 16px; }
+.w1-path i { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px #fff; animation: w1Fly 3s ease-in-out infinite; }
+@keyframes w1Fly { 0% { left: 0; opacity: 0; } 15%, 80% { opacity: 1; } 100% { left: calc(100% - 10px); opacity: 0; } }
+.w1-via { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.w1-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border-radius: 14px; overflow: hidden; background: rgba(255,255,255,.28); }
+.w1-fields div { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: #f26a3b; }
+.w1-fields span { font-size: 10px; letter-spacing: .12em; text-transform: uppercase; opacity: .8; }
+.w1-fields b { font-size: clamp(16px, 1.4vw, 20px); font-weight: 500; white-space: nowrap; }
+.w1-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.w1-code { width: 132px; height: 38px; opacity: .85; background: repeating-linear-gradient(90deg, #fff 0 2px, transparent 2px 4px, #fff 4px 5px, transparent 5px 8px, #fff 8px 11px, transparent 11px 13px, #fff 13px 14px, transparent 14px 17px); }
+.w1 .bt-btn { margin-top: 0; }
+
+/* part 2 · W2 progress ring */
+.w2 { gap: 20px; }
+.w2-top { display: flex; align-items: center; gap: clamp(20px, 2.6vw, 36px); }
+.w2-ring { position: relative; flex: none; width: clamp(150px, 13vw, 200px); aspect-ratio: 1; }
+.w2-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.w2-track { fill: none; stroke: rgba(255,255,255,.22); stroke-width: 7; }
+.w2-arc { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .7s cubic-bezier(.5,0,.2,1) calc(.5s + var(--i) * .55s); }
+.bt.in .w2-arc { stroke-dasharray: 21 79; }
+.w2-ring svg .w2-orbit { transform-box: view-box; transform-origin: 60px 60px; animation: w2Orb 6s linear infinite; fill: #fff; filter: drop-shadow(0 0 4px #fff); }
+@keyframes w2Orb { to { transform: rotate(360deg); } }
+.w2-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.w2-mid b { font-size: clamp(28px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.04em; line-height: 1; white-space: nowrap; }
+.w2-mid span { margin-top: 4px; font-size: 12.5px; opacity: .8; }
+.w2-legend { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.w2-legend li { display: flex; align-items: baseline; gap: 12px; font-size: clamp(17px, 1.5vw, 21px); font-weight: 500; letter-spacing: -.02em; opacity: .4; transition: opacity .5s ease calc(.7s + var(--i) * .55s); }
+.bt.in .w2-legend li { opacity: 1; }
+.w2-legend span { font-size: 11px; letter-spacing: .1em; opacity: .8; }
+.w2 h3 { font-size: clamp(28px, 2.6vw, 38px); }
+.w2-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+.w2-mini { display: flex; gap: 26px; }
+.w2-mini b { display: block; font-size: 18px; font-weight: 500; white-space: nowrap; } .w2-mini span { font-size: 12.5px; opacity: .8; }
+.w2 .bt-btn { margin-top: 0; }
+
+/* part 2 · W3 console */
+.w3 { gap: 18px; }
+.w3 h3 { font-size: clamp(30px, 2.8vw, 42px); }
+.w3-term { margin-top: auto; border-radius: 18px; overflow: hidden; background: #160d08; box-shadow: 0 24px 50px -26px rgba(60,15,0,.8), inset 0 0 0 1px rgba(255,255,255,.08); }
+.w3-bar { display: flex; align-items: center; gap: 7px; padding: 11px 14px; background: rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.06); }
+.w3-bar i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.18); } .w3-bar i:first-child { background: var(--intigris-coral); }
+.w3-bar span { margin-left: 8px; font-size: 11px; letter-spacing: .06em; color: rgba(252,247,235,.5); }
+.w3-log { display: grid; gap: 7px; padding: 16px 18px 18px; font-size: 13px; color: rgba(252,247,235,.85); }
+.w3-log > div { animation: w3Line 9s ease var(--d) infinite both; }
+@keyframes w3Line { 0% { opacity: 0; transform: translateY(4px); } 4%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+.w3-cmd { color: #ff9166; }
+.w3-step { display: flex; align-items: center; gap: 10px; }
+.w3-step em { font-style: normal; color: #7fd49b; }
+.w3-step i { flex: 1; height: 1px; background: repeating-linear-gradient(90deg, rgba(252,247,235,.3) 0 2px, transparent 2px 6px); }
+.w3-step b { font-weight: 400; color: #7fd49b; }
+.w3-kv { display: flex; justify-content: space-between; gap: 16px; } .w3-kv:first-of-type { margin-top: 6px; }
+.w3-kv span { color: rgba(252,247,235,.55); } .w3-kv b { font-weight: 500; color: #ff9166; }
+.w3-cur u { display: inline-block; width: 8px; height: 15px; vertical-align: -2px; background: #fcf7eb; text-decoration: none; animation: w3Blink 1s steps(1) infinite; }
+@keyframes w3Blink { 50% { opacity: 0; } }
+.w3 .bt-btn { margin-top: 0; }
+
+/* part 2 · W4 poster */
+.w4 { gap: 22px; padding-bottom: 0; }
+.w4 h3 { font-size: clamp(46px, 4.8vw, 80px); line-height: .95; letter-spacing: -.05em; max-width: 9ch; }
+.w4 p { max-width: 38ch; }
+.w4-tick { margin: auto calc(-1 * clamp(28px, 3vw, 40px)) 0; overflow: hidden; border-top: 1px solid rgba(255,255,255,.35); border-bottom: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.08); }
+.w4-belt { display: flex; width: max-content; animation: w4Roll 26s linear infinite; }
+.w4-row { display: flex; }
+.w4-row span { display: inline-flex; align-items: center; gap: 18px; padding: 14px 0 14px 18px; font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+.w4-row i { font-style: normal; opacity: .6; }
+@keyframes w4Roll { to { transform: translateX(-50%); } }
+.w4:hover .w4-belt { animation-play-state: paused; }
+.w4-btn { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0 calc(-1 * clamp(28px, 3vw, 40px)); padding: 22px clamp(28px, 3vw, 40px); border: 0; background: transparent; color: #fff; font: inherit; font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; text-align: left; cursor: pointer; transition: background-color .3s ease, color .3s ease; }
+.w4-btn i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #fcf7eb; color: var(--intigris-coral); transition: transform .4s cubic-bezier(.22,.61,.36,1); }
+.w4-btn:hover { background: #fcf7eb; color: var(--hx-ink); } .w4-btn:hover i { transform: rotate(-45deg); background: var(--intigris-coral); color: #fff; }
+
 @media (max-width: 599px) {
-  .v1-num { font-size: 44px; white-space: nowrap; }
-  .v1-stats, .v5-stats { grid-template-columns: 1fr 1fr; row-gap: 14px; } .v1-stats div:nth-child(3), .v5-stats div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .v3-steps { grid-template-columns: 1fr; }
+  .w1-fields { grid-template-columns: 1fr 1fr; } .w1-code { display: none; }
+  .w1-fields div:nth-child(3) { grid-column: span 2; }
+  .w3-log { font-size: 11.5px; padding: 14px; }
+  .w2-top { flex-direction: column; align-items: flex-start; }
 }
-@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot, .w1-path i, .w2-orbit, .w4-belt, .w3-log > div { animation: none !important; opacity: 1; } .w2-arc { stroke-dasharray: 21 79; transition: none; } }
 `;
