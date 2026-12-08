@@ -368,7 +368,9 @@ const WS_CSS = `
 
 /* ---------- prompt lab ---------- */
 .hx-root--ws > .hx-sheet.hx-dark:first-child { background: var(--hx-night); } /* the home makes the first sheet off-white */
-.pl .hx-head { max-width: 860px; }
+.pl .hx-head { max-width: none; } /* Bing 2026-12-08: title on one row, subtitle across the full width */
+.pl .hx-head .hx-lede { max-width: none; }
+@media (min-width: 900px) { .pl .hx-head .hx-h2 { white-space: nowrap; } }
 .pl-lab { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-top: clamp(36px, 4vw, 56px); }
 .pl-in, .pl-out { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(22px, 2.4vw, 32px); display: flex; flex-direction: column; gap: 20px; }
 .pl-in { background: rgba(252,247,235,.05); box-shadow: 0 0 0 1px rgba(252,247,235,.1); }
@@ -384,9 +386,10 @@ const WS_CSS = `
 @keyframes plPop { from { transform: translateY(8px) scale(.8); opacity: 0; } to { transform: none; opacity: 1; } }
 .pl-meter { height: 8px; border-radius: 8px; background: rgba(42,23,8,.08); overflow: hidden; }
 .pl-meter i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #ffb08f, var(--intigris-coral)); transition: width .8s cubic-bezier(.22,.61,.36,1); }
-.pl-prompt { margin: 0; min-height: 150px; font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -.01em; color: #fcf7eb; }
+.pl-prompt { margin: 0; min-height: 150px; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.38; letter-spacing: -.01em; color: #fcf7eb; }
 .pl-tok { display: inline; padding: 1px 4px; margin-right: 2px; border-radius: 6px; color: #fcf7eb; animation: plIn .5s cubic-bezier(.22,.61,.36,1); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
-.pl-tok--role { background: rgba(255,95,54,.32); } .pl-tok--goal { background: rgba(154,184,226,.3); } .pl-tok--format { background: rgba(252,247,235,.2); }
+/* Bing 2026-12-08: solid colours, no shades */
+.pl-tok--role { background: var(--hx-coral); color: #1d0e05; } .pl-tok--goal { background: #9ab8e2; color: #10203a; } .pl-tok--format { background: #fcf7eb; color: var(--hx-ink); }
 @keyframes plIn { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 .pl-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -.15em; background: var(--intigris-coral); animation: plBlink 1s steps(1) infinite; }
 @keyframes plBlink { 50% { opacity: 0; } }
@@ -395,10 +398,10 @@ const WS_CSS = `
 .pl-chip { display: inline-flex; align-items: center; gap: 8px; padding: 11px 16px 11px 12px; border-radius: 14px; border: 1px solid rgba(252,247,235,.28); background: transparent; color: #fcf7eb; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; transition: background .3s ease, border-color .3s ease, transform .3s ease; }
 .pl-chip b { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(252,247,235,.14); font-size: 13px; }
 .pl-chip:hover { transform: translateY(-2px); border-color: rgba(252,247,235,.6); }
-.pl-chip--role.on { background: rgba(255,95,54,.32); border-color: var(--intigris-coral); }
-.pl-chip--goal.on { background: rgba(154,184,226,.3); border-color: #9ab8e2; }
-.pl-chip--format.on { background: rgba(252,247,235,.2); border-color: #fcf7eb; }
-.pl-chip.on b { background: #fcf7eb; color: var(--hx-ink); }
+.pl-chip--role.on { background: var(--hx-coral); border-color: var(--hx-coral); color: #1d0e05; }
+.pl-chip--goal.on { background: #9ab8e2; border-color: #9ab8e2; color: #10203a; }
+.pl-chip--format.on { background: #fcf7eb; border-color: #fcf7eb; color: var(--hx-ink); }
+.pl-chip.on b { background: rgba(0,0,0,.14); color: inherit; }
 .pl-chip:focus-visible { outline: 2px solid var(--intigris-coral); outline-offset: 2px; }
 .pl-mail { display: grid; gap: 12px; padding: 20px 22px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px rgba(42,23,8,.07); font-size: 16px; line-height: 1.5; min-height: 210px; align-content: start; }
 .pl-mail p { margin: 0; color: var(--hx-muted); animation: plIn .6s cubic-bezier(.22,.61,.36,1); }

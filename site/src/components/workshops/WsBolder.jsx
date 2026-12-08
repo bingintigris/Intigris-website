@@ -199,7 +199,7 @@ const WB_CSS = `
 .pl--big .pl-chip--goal.on { background: #9ab8e2; border-color: #9ab8e2; color: #10203a; }
 .pl--big .pl-chip--format.on { background: #fcf7eb; border-color: #fcf7eb; color: var(--hx-ink); }
 .pl--big .pl-chip.on b { background: rgba(0,0,0,.14); color: inherit; }
-.pl--big .pl-prompt { font-size: clamp(26px, 2.5vw, 38px); line-height: 1.22; letter-spacing: -.025em; min-height: 250px; }
+.pl--big .pl-prompt { font-size: clamp(28px, 2.8vw, 42px); line-height: 1.22; letter-spacing: -.025em; min-height: 250px; }
 .pl--big .pl-chip { padding: 14px 22px 14px 14px; font-size: 18px; border-radius: 16px; }
 .pl--big .pl-chip b { width: 26px; height: 26px; font-size: 14px; }
 .pl--big .pl-score b { font-size: 56px; letter-spacing: -.05em; }
@@ -232,7 +232,8 @@ const WB_CSS = `
 .wb-lab .wb-sub { color: rgba(252,247,235,.74); }
 .wb-eyebrow { display: inline-flex; margin-bottom: 18px; }
 /* Bing 2026-12-08: 'Better prompts, better work.' on one row, subtitle below */
-@media (min-width: 900px) { .wb-lab .wb-h2 { max-width: none; white-space: nowrap; font-size: clamp(44px, 5.4vw, 80px); } .wb-lab .wb-sub { max-width: 80ch; } }
+@media (min-width: 900px) { .wb-lab .wb-h2 { max-width: none; white-space: nowrap; font-size: clamp(44px, 5.4vw, 80px); } }
+.wb-lab .wb-sub { max-width: none; }
 .wb-lab-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); margin-top: clamp(44px, 5vw, 72px); align-items: start; }
 .wb-prompt { margin: 0; font-size: clamp(28px, 3.2vw, 48px); line-height: 1.18; letter-spacing: -.03em; font-weight: 500; min-height: 4.8em; }
 .wb-tok { color: #fcf7eb; border-radius: 10px; padding: 0 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; animation: wbIn .6s cubic-bezier(.16,1,.3,1); }
