@@ -28,6 +28,14 @@ function AIifyGlyph() {
     </svg>
   );
 }
+function WorkshopGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="3.5" width="18" height="11" rx="2" /><path d="M7 11l3-3 2.5 2L17 6.5" />
+      <circle cx="8" cy="19" r="1.6" /><circle cx="16" cy="19" r="1.6" /><path d="M12 14.5v3" />
+    </svg>
+  );
+}
 function AIScanGlyph() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -110,6 +118,17 @@ function ServicesMega({ onNav, tx, onEnter, onLeave, theme = 'brown' }) {
                     <span className="svc-mega-arrow" aria-hidden>→</span>
                   </div>
                   <div className="svc-mega-desc">{tx('Map, score and upgrade your processes with AI.', 'Breng je processen in kaart, scoor ze en upgrade ze met AI.')}</div>
+                </div>
+              </a>
+              {/* Workshops (Bing 2026-12-08): the new /ai-workshops page */}
+              <a className="svc-mega-item" href={lp("/ai-workshops")}>
+                <div className="svc-mega-icon"><WorkshopGlyph /></div>
+                <div className="svc-mega-copy">
+                  <div className="svc-mega-name">
+                    {tx('Workshops', 'Workshops')}
+                    <span className="svc-mega-arrow" aria-hidden>→</span>
+                  </div>
+                  <div className="svc-mega-desc">{tx('Get your team working with AI, safely and practically.', 'Zet je team aan het werk met AI, veilig en praktisch.')}</div>
                 </div>
               </a>
             </div>

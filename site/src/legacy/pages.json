@@ -151,6 +151,14 @@
     "head": "",
     "body": ""
   },
+  "AIWorkshops": {
+    "route": "/ai-workshops",
+    "title": "AI workshops | Intigris",
+    "description": "AI workshops for teams: AI foundations & AI literacy, AI process automation or a custom programme. On site or online, in Dutch or English.",
+    "robots": "",
+    "head": "",
+    "body": ""
+  },
   "Privacy": {
     "route": "/privacy",
     "title": "Privacy notice | Intigris",
