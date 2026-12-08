@@ -265,17 +265,20 @@ function WsPackages({ onCta }) {
           lede={tx('Three packages that build on each other. Max. 12 participants per group, can be extended to 20.', 'Drie pakketten die op elkaar voortbouwen. Max. 12 deelnemers per groep, uit te breiden tot 20.')} />
         <div className="wp-grid">
           {PKGS().map((p, i) => (
-            <article key={p.k} className={'wp-card wp-card--' + p.tone + ' hx-spot'} style={{ '--i': i }} onPointerMove={spot}>
+            <div key={p.k} className="wp-cell" style={{ '--i': i }}>
+            {/* Bing 2026-12-08: badge on the card's top edge, right-aligned (outside the card so overflow doesn't clip it) */}
+            {p.badge && <span className="wp-badge hx-mono">{p.badge}</span>}
+            <article className={'wp-card wp-card--' + p.tone + ' hx-spot'} style={{ '--i': i }} onPointerMove={spot}>
               <div className="wp-top">
                 <span className="wp-lvl" aria-label={tx(`Level ${p.lvl} of 3`, `Niveau ${p.lvl} van 3`)}>{[1, 2, 3].map((x) => <i key={x} className={x <= p.lvl ? 'on' : ''} style={{ '--j': x }} />)}</span>
                 <span className="hx-mono wp-tag">{p.tag}</span>
-                {p.badge && <span className="wp-badge">{p.badge}</span>}
               </div>
               <h3>{p.t}</h3>
               <div className="wp-facts"><span><Clock />{p.facts[0]}</span><span><People />{p.facts[1]}</span></div>
               <SvList li={p.li} />
               <button type="button" className="wp-bar" onClick={onCta}><span>{p.b}</span><i><Arrow /></i></button>
             </article>
+            </div>
           ))}
         </div>
       </div>
@@ -474,7 +477,8 @@ const WS_CSS = `
 .wp-card--paper.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.1), transparent 60%); }
 .wp-card--coral.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.24), transparent 60%); }
 .wp-card--night.hx-spot::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.22), transparent 60%); }
-@media (min-width: 1100px) { .wp-card--coral { transform: translateY(28px); } .wp.in .wp-card--coral { transform: translateY(-14px); } }
+/* Bing 2026-12-08: all three cards on one line (the middle one is no longer raised) */
+.wp-cell { position: relative; display: flex; } .wp-cell > .wp-card { flex: 1; }
 .wp-top { display: flex; align-items: center; gap: 12px; min-height: 34px; }
 .wp-lvl { display: inline-flex; gap: 4px; }
 .wp-lvl i { width: 18px; height: 6px; border-radius: 3px; background: var(--ln); }
@@ -482,7 +486,8 @@ const WS_CSS = `
 .wp.in .wp-lvl i.on { animation: wpLvl .5s ease both; animation-delay: calc(.4s + var(--i) * .12s + var(--j) * .12s); }
 @keyframes wpLvl { from { transform: scaleX(0); transform-origin: left; } to { transform: none; } }
 .wp-tag { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
-.wp-badge { margin-left: auto; padding: 7px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 500; background: rgba(252,247,235,.2); border: 1px solid rgba(255,255,255,.45); }
+.wp-badge { position: absolute; z-index: 2; top: 0; right: clamp(26px, 2.6vw, 36px); transform: translateY(-50%); padding: 7px 14px; border-radius: 999px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; background: var(--hx-ink); color: #fcf7eb; box-shadow: 0 8px 20px -8px rgba(42,23,8,.5); opacity: 0; transition: opacity .6s ease .5s; }
+.wp.in .wp-badge { opacity: 1; }
 .wp-card h3 { margin: 0; font-size: clamp(28px, 2.5vw, 38px); font-weight: 500; letter-spacing: -.035em; line-height: 1.05; color: inherit; text-wrap: balance; }
 .wp-facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); }
 .wp-facts span { display: flex; align-items: center; gap: 9px; padding: 13px 0; font-size: 14px; }
