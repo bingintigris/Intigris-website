@@ -156,8 +156,8 @@
     "title": "AI workshops | Intigris",
     "description": "AI workshops for teams: AI foundations & AI literacy, AI process automation or a custom programme. On site or online, in Dutch or English.",
     "robots": "",
-    "head": "",
-    "body": ""
+    "head": "<link rel=\"stylesheet\" href=\"https://unpkg.com/lenis@1.1.20/dist/lenis.css\">",
+    "body": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js\"></script>\n<script src=\"https://unpkg.com/lenis@1.1.20/dist/lenis.min.js\"></script>\n<script src=\"/components/SmoothScroll.js?v=1789080000000\"></script>"
   },
   "Privacy": {
     "route": "/privacy",

@@ -256,41 +256,18 @@ const FiLang = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12"
 const FiShield = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 5 6v5.4c0 4.3 3 7.9 7 9.4 4-1.5 7-5.1 7-9.4V6z" /><path d="m9 12 2.2 2.2L15.2 10" /></svg>;
 const Clock = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>;
 const People = () => <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6" /><circle cx="16.5" cy="8" r="2.6" /><path d="M15.5 13.2c2.6-.3 4.5 1.2 5 4" /></svg>;
-/* the 'Recommended' badge: current pill, or a TEMP variant (?rb=1..4) */
-const Star = () => <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.6l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.4l-3.8 2 .7-4.3-3.1-3 4.3-.6z" /></svg>;
-function Badge({ v, t }) {
-  if (v === 1) return <span className="rb-pill"><Star />{t}</span>;
-  if (v === 2) return <span className="rb-tab">{t}</span>;
-  if (v === 3) return <span className="rb-band"><Star />{t}</span>;
-  if (v === 4) {
-    const word = (t + ' · ').toUpperCase();
-    return (
-      <span className="rb-seal" aria-label={t}>
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <defs><path id="rbc" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1 -72 0" /></defs>
-          <g className="rb-spin"><text><textPath href="#rbc" textLength="224">{word + word}</textPath></text></g>
-        </svg>
-        <i><Star /></i>
-      </span>
-    );
-  }
-  return <span className="wp-badge hx-mono">{t}</span>;
-}
 function WsPackages({ onCta }) {
-  /* TEMP (Bing 2026-12-08): ?rb=1..4 variants of the 'Recommended' badge */
-  const [rb, setRb] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(location.search).get('rb'); if (n >= 1 && n <= 4) setRb(n); }, []);
   const [ref, inV] = useIn(.15);
   return (
     <section id="ws-packages" className={'hx-sheet hx-light wp' + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">
         <Head center eyebrow={tx('THE WORKSHOPS', 'DE WORKSHOPS')} a={tx('From the basics', 'Van de basis')} b={tx('to a full programme.', 'tot een heel traject.')}
           lede={tx('Three packages that build on each other. Max. 12 participants per group, can be extended to 20.', 'Drie pakketten die op elkaar voortbouwen. Max. 12 deelnemers per groep, uit te breiden tot 20.')} />
-        <div className={'wp-grid' + (rb ? ' rb' + rb : '')}>
+        <div className="wp-grid">
           {PKGS().map((p, i) => (
             <div key={p.k} className="wp-cell" style={{ '--i': i }}>
             {/* Bing 2026-12-08: badge on the card's top edge, right-aligned (outside the card so overflow doesn't clip it) */}
-            {p.badge && <Badge v={rb} t={p.badge} />}
+            {p.badge && <span className="wp-badge hx-mono">{p.badge}</span>}
             <article className={'wp-card wp-card--' + p.tone + ' hx-spot'} style={{ '--i': i }} onPointerMove={spot}>
               <div className="wp-top">
                 <span className="wp-lvl" aria-label={tx(`Level ${p.lvl} of 3`, `Niveau ${p.lvl} van 3`)}>{[1, 2, 3].map((x) => <i key={x} className={x <= p.lvl ? 'on' : ''} style={{ '--j': x }} />)}</span>
@@ -511,35 +488,6 @@ const WS_CSS = `
 .wp-tag { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
 .wp-badge { position: absolute; z-index: 2; top: 0; right: clamp(26px, 2.6vw, 36px); transform: translateY(-50%); padding: 7px 14px; border-radius: 999px; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; background: var(--hx-ink); color: #fcf7eb; box-shadow: 0 8px 20px -8px rgba(42,23,8,.5); opacity: 0; transition: opacity .6s ease .5s; }
 .wp.in .wp-badge { opacity: 1; }
-/* TEMP badge variants (?rb=1..4) */
-.rb-pill, .rb-tab, .rb-band, .rb-seal { position: absolute; z-index: 2; opacity: 0; transition: opacity .6s ease .5s, transform .6s cubic-bezier(.16,1,.3,1) .5s; }
-.wp.in .rb-pill, .wp.in .rb-tab, .wp.in .rb-band, .wp.in .rb-seal { opacity: 1; }
-/* R1 cream star pill on the edge */
-.rb-pill { top: 0; right: clamp(26px, 2.6vw, 36px); transform: translateY(-50%); display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px 9px 13px; border-radius: 999px; background: #fcf7eb; color: #c2401a; font-size: 14px; font-weight: 600; letter-spacing: -.005em; box-shadow: 0 10px 24px -10px rgba(120,35,5,.55), 0 0 0 4px rgba(255,95,54,.18); }
-.rb-pill svg { width: 15px; height: 15px; fill: var(--intigris-coral); }
-/* R2 folder tab growing out of the card's top-right */
-.rb1, .rb2, .rb3, .rb4 { }
-.rb2 .wp-cell:nth-child(2) { margin-top: 0; }
-.rb-tab { bottom: calc(100% - 2px); right: 30px; padding: 10px 20px 9px; border-radius: 14px 14px 0 0; background: #ff8a5f; color: #fff; font-size: 14px; font-weight: 600; box-shadow: 0 -6px 18px -10px rgba(120,35,5,.5); }
-.rb2 .wp-cell:has(.rb-tab) .wp-card { border-top-right-radius: 30px; }
-/* R3 dark band attached across the top of the card */
-.rb-band { left: 0; right: 0; bottom: calc(100% - 30px); height: 72px; padding: 0 26px; border-radius: 30px 30px 0 0; display: flex; align-items: flex-start; justify-content: center; gap: 8px; padding-top: 12px; background: var(--intigris-dark-brown, #402301); color: #fcf7eb; font-size: 14px; font-weight: 600; z-index: 0; }
-.rb-band svg { width: 15px; height: 15px; fill: var(--intigris-coral); margin-top: 1px; }
-.rb3 .wp-cell:has(.rb-band) { margin-top: 0; }
-.rb3 .wp-cell:has(.rb-band) .wp-card { position: relative; z-index: 1; }
-@media (min-width: 1100px) { .rb3 .wp-grid, .wp-grid.rb3 { padding-top: 42px; } }
-@media (max-width: 1099px) { .wp-grid.rb3 .wp-cell:has(.rb-band) { margin-top: 42px; } }
-/* R4 round seal on the corner, text running around, slowly turning */
-.rb-seal { top: -34px; right: -18px; width: 96px; height: 96px; border-radius: 50%; background: #fcf7eb; box-shadow: 0 14px 30px -12px rgba(120,35,5,.6); display: grid; place-items: center; transform: rotate(-8deg) scale(.8); }
-.wp.in .rb-seal { transform: rotate(-8deg); }
-.rb-seal svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rb-seal text { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; fill: #c2401a; }
-.rb-spin { transform-origin: 50px 50px; animation: rbSpin 24s linear infinite; }
-@keyframes rbSpin { to { transform: rotate(360deg); } }
-.rb-seal i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--intigris-coral); }
-.rb-seal i svg { position: static; width: 20px; height: 20px; fill: #fcf7eb; }
-@media (max-width: 1099px) { .rb-seal { right: 6px; } }
-@media (prefers-reduced-motion: reduce) { .rb-spin { animation: none; } }
 .wp-card h3 { margin: 0; font-size: clamp(28px, 2.5vw, 38px); font-weight: 500; letter-spacing: -.035em; line-height: 1.05; color: inherit; text-wrap: balance; }
 .wp-facts { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ln); border-bottom: 1px solid var(--ln); }
 .wp-facts span { display: flex; align-items: center; gap: 9px; padding: 13px 0; font-size: 14px; }
