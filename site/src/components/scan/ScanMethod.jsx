@@ -6,7 +6,7 @@
 /*  + steps 5-8 as row cards with an animated icon (StepAnims.jsx). Variations M1-M5 /     */
 /*  B1-B3: git history. 2026-12-07: go/no-go pill and output labels removed (Bing).        */
 /* ==================================================================== */
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { tx } from '../../lib/i18n.js';
 import { Head, useIn, spot, STEPS, Icon, Arrow } from '../home/HomeAI.jsx';
 import { StepAnim, SA_CSS } from './StepAnims.jsx';
@@ -36,17 +36,47 @@ const PART = () => [
 ];
 const PartHead = ({ n, center }) => { const p = PART()[n]; return <Head center={center} eyebrow={p.e} a={p.a} b={p.b} lede={p.l} />; };
 
-function BtTile({ k, tone, onCta }) {
+function BtTile({ k, tone, onCta, v = 0 }) {
   const d = TILE()[k];
-  const head = <><span className="bt-tile-tag hx-mono">{d.tag}</span><h3>{d.t}</h3></>;
-  const segs = <div className="bt-segs">{d.segs.map((x, i) => <div key={x} style={{ '--i': i }}><i /><span className="hx-mono">{x}</span></div>)}</div>;
-  const stats = <div className="bt-stats">{d.stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</div>;
+  const off = k === 'scan' ? 0 : 4;
+  const tag = <span className="bt-tile-tag hx-mono">{d.tag}</span>;
   const btn = <button type="button" className="bt-btn" onClick={onCta}>{d.b} <Arrow /></button>;
-  return (
-    <div className={'bt-tile bt-tile--' + tone + ' hx-spot'} onPointerMove={spot}>
-      {head}{segs}<p>{d.p}</p>{stats}{btn}
-    </div>
-  );
+  const wrap = (inner) => <div className={'bt-tile bt-tile--' + tone + (v ? ' bt-v' + v : '') + ' hx-spot'} onPointerMove={spot}>{inner}</div>;
+  /* temporary redesigns of this card (?tv=1..5, Bing 2026-12-08) */
+  if (v === 1) return wrap(<>
+    <div className="v1-top">{tag}<span className="v1-num" aria-hidden="true">{k === 'scan' ? '01–04' : '05–08'}</span></div>
+    <h3>{d.t}</h3><p>{d.p}</p>
+    <div className="v1-flow hx-mono">{d.segs.map((x) => <span key={x}>{x}</span>)}</div>
+    <div className="v1-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>
+    {btn}</>);
+  if (v === 2) return wrap(<>
+    {tag}<h3>{d.t}</h3><p>{d.p}</p>
+    <dl className="v2-spec">
+      <div><dt className="hx-mono">{tx('Steps', 'Stappen')}</dt><dd>{d.segs.join(' · ')}</dd></div>
+      {d.stats.map(([val, l]) => <div key={l}><dt className="hx-mono">{l}</dt><dd>{val}</dd></div>)}
+    </dl>
+    {btn}</>);
+  if (v === 3) return wrap(<>
+    {tag}
+    <div className="v3-big"><b>{d.stats[0][0]}</b><span>{d.stats[0][1]}</span></div>
+    <h3>{d.t}</h3><p>{d.p}</p>
+    <ol className="v3-steps">{d.segs.map((x, i) => <li key={x}><span className="hx-mono">{pad(i + off + 1)}</span>{x}</li>)}</ol>
+    <div className="v3-foot"><div className="v3-mini">{d.stats.slice(1).map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>{btn}</div></>);
+  if (v === 4) return wrap(<>
+    {tag}<h3>{d.t}</h3>
+    <div className="v4-track"><div className="v4-line"><i className="v4-fill" /><i className="v4-dot" /></div>
+      <ol className="v4-nodes">{d.segs.map((x, i) => <li key={x} style={{ '--i': i }}><b /><span className="hx-mono">{x}</span></li>)}</ol></div>
+    <p>{d.p}</p>
+    <div className="v4-pills">{d.stats.map(([val, l]) => <span key={l}><b>{val}</b>{l}</span>)}</div>
+    {btn}</>);
+  if (v === 5) return wrap(<>
+    <span className="v5-eyebrow hx-mono"><i />{d.tag}</span><h3>{d.t}</h3><p>{d.p}</p>
+    <div className="v5-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>
+    <div className="v5-chips">{d.segs.map((x, i) => <span key={x}><em className="hx-mono">{i + off + 1}</em>{x}</span>)}</div>
+    {btn}</>);
+  const segs = <div className="bt-segs">{d.segs.map((x, i) => <div key={x} style={{ '--i': i }}><i /><span className="hx-mono">{x}</span></div>)}</div>;
+  const stats = <div className="bt-stats">{d.stats.map(([val, l]) => <div key={l}><b>{val}</b><span>{l}</span></div>)}</div>;
+  return wrap(<>{tag}<h3>{d.t}</h3>{segs}<p>{d.p}</p>{stats}{btn}</>);
 }
 function BtCard({ i, row }) {
   const S = STEPS();
@@ -62,16 +92,19 @@ function BtCard({ i, row }) {
   );
 }
 export function ScanMethod({ onCta }) {
+  /* temporary: ?tv=1..5 previews redesigns of the two left cards (Bing 2026-12-08) */
+  const [tv, setTv] = useState(0);
+  useEffect(() => { const v = +new URLSearchParams(window.location.search).get('tv'); if (v >= 1 && v <= 5) setTv(v); }, []);
   const [refA, inA] = useIn(.15); const [refB, inB] = useIn(.15);
   return (
     <>
       <section id="ai-method" className={'hx-sheet hx-light bt' + (inA ? ' in' : '')} ref={refA}><div className="container-wide">
-        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
+        <PartHead n={0} /><div className="bt1-grid"><BtTile k="scan" tone="night" onCta={onCta} v={tv} />{[0, 1, 2, 3].map((i) => <BtCard key={i} i={i} />)}</div>
       </div></section>
       <section id="ai-upgrade" className={'hx-sheet hx-dark bt bt--dark' + (inB ? ' in' : '')} ref={refB}><div className="container-wide">
-        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
+        <PartHead n={1} /><div className="bt2-grid"><BtTile k="up" tone="coral" onCta={onCta} v={tv} /><div className="bt2-list">{[4, 5, 6, 7].map((i) => <BtCard key={i} i={i} row />)}</div></div>
       </div></section>
-      <style dangerouslySetInnerHTML={{ __html: BT_CSS + SA_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: BT_CSS + TV_CSS + SA_CSS }} />
     </>
   );
 }
@@ -135,4 +168,85 @@ const BT_CSS = `
   .bt-card--row { gap: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .bt-tile, .bt-card { opacity: 1; transform: none; transition: none; } .bt-segs i::after { transform: scaleX(1); transition: none; } }
+`;
+
+/* temporary: redesigns of the left cards (?tv=1..5) */
+const TV_CSS = `
+.bt-v1, .bt-v2, .bt-v3, .bt-v4, .bt-v5 { gap: 20px; }
+.bt-tile--night { --acc: #ff9166; --line: rgba(252,247,235,.16); }
+.bt-tile--coral { --acc: #fff; --line: rgba(252,247,235,.32); }
+/* stats + button sit together at the bottom of the card */
+.bt-v1 .v1-stats, .bt-v2 .v2-spec, .bt-v4 .v4-pills, .bt-v5 .v5-stats { margin-top: auto; }
+.bt-v1 .bt-btn, .bt-v2 .bt-btn, .bt-v4 .bt-btn, .bt-v5 .bt-btn { margin-top: 0; }
+/* V1 · editorial */
+.v1-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.v1-num { white-space: nowrap; font-size: clamp(56px, 6.4vw, 104px); font-weight: 500; letter-spacing: -.05em; line-height: .8; color: transparent; -webkit-text-stroke: 1.3px var(--acc); opacity: .7; }
+.bt-v1 h3 { font-size: clamp(30px, 2.8vw, 42px); max-width: 16ch; }
+.v1-flow { display: flex; flex-wrap: wrap; row-gap: 6px; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); }
+.v1-flow span + span::before { content: '→'; margin: 0 10px; opacity: .55; }
+.v1-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding-top: 18px; }
+.v1-stats div { display: flex; flex-direction: column; gap: 4px; padding-right: 12px; }
+.v1-stats div + div { padding-left: 16px; border-left: 1px solid var(--line); }
+.v1-stats b { font-size: clamp(19px, 1.7vw, 26px); font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
+.v1-stats span { font-size: 12.5px; opacity: .7; }
+/* V2 · spec sheet */
+.bt-v2 h3 { font-size: clamp(30px, 2.8vw, 42px); }
+.v2-spec { margin: 0; border-top: 1px solid var(--line); }
+.v2-spec div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.v2-spec dt { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .7; white-space: nowrap; }
+.v2-spec dd { margin: 0; text-align: right; font-size: 15.5px; font-weight: 500; }
+.bt-tile--night .v2-spec dd { color: #fcf7eb; } .bt-tile--night .v2-spec div:first-child dd { color: var(--acc); }
+.bt-v2 .bt-btn { align-self: stretch; justify-content: space-between; padding: 18px 22px; }
+/* V3 · big number */
+.v3-big { display: flex; align-items: baseline; gap: 14px; }
+.v3-big b { font-size: clamp(64px, 6.6vw, 108px); font-weight: 500; letter-spacing: -.06em; line-height: .85; color: var(--acc); white-space: nowrap; }
+.v3-big span { font-size: 14px; opacity: .75; }
+.v3-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+.v3-steps li { display: flex; align-items: baseline; gap: 10px; font-size: 16px; font-weight: 500; }
+.v3-steps li span { font-size: 11px; letter-spacing: .1em; color: var(--acc); opacity: .85; }
+.v3-foot { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 20px; border-top: 1px solid var(--line); }
+.v3-mini { display: flex; gap: 24px; }
+.v3-mini b { display: block; font-size: 17px; font-weight: 500; white-space: nowrap; } .v3-mini span { font-size: 12.5px; opacity: .7; }
+.bt-v3 .bt-btn { margin-top: 0; }
+/* V4 · track */
+.bt-v4 h3 { font-size: clamp(30px, 2.8vw, 42px); }
+.v4-track { position: relative; padding: 6px 0 2px; }
+.v4-line { position: absolute; left: 12.5%; right: 12.5%; top: 14px; height: 2px; border-radius: 2px; background: var(--line); }
+.v4-fill { position: absolute; inset: 0; border-radius: 2px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform 1.8s cubic-bezier(.5,0,.2,1) .4s; }
+.bt.in .v4-fill { transform: scaleX(1); }
+.v4-dot { position: absolute; top: 50%; left: 0; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 3px rgba(255,255,255,.8); animation: v4Run 3.4s ease-in-out 2.4s infinite both; opacity: 0; }
+@keyframes v4Run { 0% { left: 0; opacity: 0; } 12%, 88% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+.v4-nodes { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.v4-nodes li { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.v4-nodes b { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); background: var(--node-bg, #1d130d); transition: border-color .4s ease calc(.5s + var(--i) * .45s), background-color .4s ease calc(.5s + var(--i) * .45s), box-shadow .4s ease calc(.5s + var(--i) * .45s); }
+.bt-tile--coral .v4-nodes b { --node-bg: #f0612f; }
+.bt.in .v4-nodes b { border-color: var(--acc); background: var(--acc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--acc) 22%, transparent); }
+.v4-nodes span { font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.v4-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.v4-pills span { display: inline-flex; align-items: baseline; gap: 7px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: rgba(252,247,235,.8); }
+.v4-pills b { font-size: 14.5px; font-weight: 600; color: var(--acc); white-space: nowrap; }
+/* V5 · outline */
+.bt-v5.bt-tile--night { background: #fff; color: var(--hx-ink); box-shadow: 0 0 0 1.5px rgba(255,95,54,.55), 0 34px 70px -40px rgba(255,95,54,.55); --acc: var(--intigris-coral); --line: rgba(42,23,8,.1); }
+.bt-v5.bt-tile--night h3 { color: var(--hx-ink); } .bt-v5.bt-tile--night p { color: var(--hx-muted); }
+.bt-v5.bt-tile--coral { background: radial-gradient(110% 70% at 0% 0%, rgba(255,95,54,.26), transparent 62%), rgba(252,247,235,.03); box-shadow: 0 0 0 1.5px rgba(255,95,54,.65), 0 40px 90px -46px rgba(255,95,54,.7); --acc: #ff7a50; --line: rgba(252,247,235,.14); }
+.bt-v5.bt-tile--coral.hx-spot::before { background: radial-gradient(460px circle at var(--mx, 50%) var(--my, 50%), rgba(255,95,54,.18), transparent 60%); }
+.v5-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .14em; color: var(--acc); }
+.v5-eyebrow i { width: 8px; height: 8px; border-radius: 2px; background: var(--acc); box-shadow: 0 0 12px var(--acc); }
+.bt-v5 h3 { font-size: clamp(30px, 2.8vw, 42px); }
+.v5-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.v5-stats div { display: flex; flex-direction: column; gap: 4px; padding-right: 12px; }
+.v5-stats div + div { padding-left: 18px; border-left: 1px solid var(--line); }
+.v5-stats b { font-size: clamp(22px, 2.1vw, 32px); font-weight: 500; letter-spacing: -.04em; color: var(--acc); white-space: nowrap; }
+.v5-stats span { font-size: 12.5px; opacity: .7; }
+.v5-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.v5-chips span { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 999px; border: 1px solid var(--line); font-size: 13.5px; font-weight: 500; }
+.v5-chips em { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-style: normal; font-size: 11px; background: color-mix(in srgb, var(--acc) 16%, transparent); color: var(--acc); }
+.bt-v5 .bt-btn { background: var(--intigris-coral); color: #fff; } .bt-v5 .bt-btn:hover { background: var(--hx-ink); color: #fff; }
+.bt-v5.bt-tile--coral .bt-btn:hover { background: #fff; color: var(--intigris-coral); }
+@media (max-width: 599px) {
+  .v1-num { font-size: 44px; white-space: nowrap; }
+  .v1-stats, .v5-stats { grid-template-columns: 1fr 1fr; row-gap: 14px; } .v1-stats div:nth-child(3), .v5-stats div:nth-child(3) { padding-left: 0; border-left: 0; }
+  .v3-steps { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .v4-fill { transform: scaleX(1); transition: none; } .v4-dot { animation: none; } }
 `;
