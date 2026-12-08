@@ -386,7 +386,8 @@ const WS_CSS = `
 /* ---------- hero ---------- */
 .hx-hero.wh .hx-h1 { font-size: clamp(44px, 5.6vw, 100px); }
 @media (min-width: 1101px) { .hx-hero.wh .hx-hero-side { align-self: center; margin-top: 0; transform: translateY(-36px); } }
-.wh-facts { margin-top: 22px; }
+.hx-checks.wh-facts { margin-top: 22px; display: grid; grid-template-columns: repeat(2, max-content); gap: 14px 28px; } /* Bing 2026-12-08: two columns, two rows */
+@media (max-width: 420px) { .hx-checks.wh-facts { grid-template-columns: 1fr 1fr; gap: 12px 14px; } .hx-checks.wh-facts li { font-size: 14px; } }
 .wh-facts .hx-checks-ico svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wh-card { position: relative; z-index: 2; width: min(420px, 100%); padding: 22px; border-radius: 24px; background: rgba(252,247,235,.14); border: 1px solid rgba(252,247,235,.32); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 30px 60px -30px rgba(80,20,0,.55), inset 0 1px 0 rgba(255,255,255,.35); color: #fcf7eb; }
 .wh-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; letter-spacing: .12em; margin-bottom: 14px; }
