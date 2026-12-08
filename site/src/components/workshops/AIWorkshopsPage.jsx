@@ -11,6 +11,7 @@ import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { WsBolder } from './WsBolder.jsx';
 import { WsQuieter } from './WsQuieter.jsx';
 import { WsDayPage } from './WsDayPage.jsx';
+import { WsHowVariant } from './WsHowVariants.jsx';
 import {
   Head, useGsap, useIn, spot, Arrow, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph,
   HxStyles, AiFaq, SvList,
@@ -174,7 +175,7 @@ function usePinnedLab(pinRef, inV) {
       const st = ScrollTrigger.create({
         trigger: el, start: () => (el.offsetHeight > window.innerHeight ? 'bottom bottom' : 'top top'), end: '+=120%', pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true,
         onUpdate: (self) => {
-          if (manualRef.current) return;
+          if (manualRef.current || lastRef.current === 3) return; /* Bing 2026-12-08: once complete, it stays complete */
           const q = self.progress, n = q > .78 ? 3 : q > .5 ? 2 : q > .22 ? 1 : 0; /* format at ~78%, then the page moves on shortly after */
           if (n !== lastRef.current) { lastRef.current = n; setRef.current(n); }
         },
@@ -366,6 +367,9 @@ function SiteAIWorkshopsPage({ onCta }) {
   /* TEMP (Bing 2026-12-08): ?wv=1 bolder, 2 quieter, 3 overdrive 'workshop day'; no param = current page */
   const [wv, setWv] = useState(0);
   useEffect(() => { const n = +new URLSearchParams(location.search).get('wv'); if (n >= 1 && n <= 3) setWv(n); }, []);
+  /* TEMP (Bing 2026-12-08): ?hw=1..3 orange redesigns of 'How it works' */
+  const [hw, setHw] = useState(0);
+  useEffect(() => { const n = +new URLSearchParams(location.search).get('hw'); if (n >= 1 && n <= 3) setHw(n); }, []);
   if (wv) { const V = [WsBolder, WsQuieter, WsDayPage][wv - 1]; return <V onCta={onCta} />; }
   return (
     <>
@@ -373,7 +377,7 @@ function SiteAIWorkshopsPage({ onCta }) {
       <div className="hx-root hx-root--ws" ref={ref}>
         <PromptLab />
         <WsPackages onCta={onCta} />
-        <WsHow />
+        {hw ? <WsHowVariant v={hw} /> : <WsHow />}
         <WsLiteracy />
         <AiFaq onCta={onCta} id="ws-faq" items={WS_FAQ()} a={tx('Good to', 'Goed om')} b={tx('know.', 'te weten.')} />
         <style dangerouslySetInnerHTML={{ __html: WS_CSS }} />
