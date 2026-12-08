@@ -36,6 +36,14 @@ function WorkshopGlyph() {
     </svg>
   );
 }
+/* Implementations (Bing 2026-12-08): a wrench, same stroke family as the other AI glyphs */
+function BuildGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
+    </svg>
+  );
+}
 function AIScanGlyph() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -129,6 +137,17 @@ function ServicesMega({ onNav, tx, onEnter, onLeave, theme = 'brown' }) {
                     <span className="svc-mega-arrow" aria-hidden>→</span>
                   </div>
                   <div className="svc-mega-desc">{tx('Get your team working with AI, safely and practically.', 'Zet je team aan het werk met AI, veilig en praktisch.')}</div>
+                </div>
+              </a>
+              {/* Implementations (Bing 2026-12-08): the new /ai-implementations page */}
+              <a className="svc-mega-item" href={lp("/ai-implementations")}>
+                <div className="svc-mega-icon"><BuildGlyph /></div>
+                <div className="svc-mega-copy">
+                  <div className="svc-mega-name">
+                    {tx('Implementations', 'Implementaties')}
+                    <span className="svc-mega-arrow" aria-hidden>→</span>
+                  </div>
+                  <div className="svc-mega-desc">{tx('From idea to an agent that runs every day.', 'Van idee naar een agent die elke dag meedraait.')}</div>
                 </div>
               </a>
             </div>

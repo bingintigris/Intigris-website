@@ -159,6 +159,14 @@
     "head": "<link rel=\"stylesheet\" href=\"https://unpkg.com/lenis@1.1.20/dist/lenis.css\">",
     "body": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js\"></script>\n<script src=\"https://unpkg.com/lenis@1.1.20/dist/lenis.min.js\"></script>\n<script src=\"/components/SmoothScroll.js?v=1789080000000\"></script>"
   },
+  "AIImplementations": {
+    "route": "/ai-implementations",
+    "title": "AI implementations | Intigris",
+    "description": "AI agents, workflow automation, AI in your existing systems, integrations and AI cost optimisation. From pilot to production, with run & improve plans you can cancel monthly.",
+    "robots": "",
+    "head": "<link rel=\"stylesheet\" href=\"https://unpkg.com/lenis@1.1.20/dist/lenis.css\">",
+    "body": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js\"></script>\n<script src=\"https://unpkg.com/lenis@1.1.20/dist/lenis.min.js\"></script>\n<script src=\"/components/SmoothScroll.js?v=1789080000000\"></script>"
+  },
   "Privacy": {
     "route": "/privacy",
     "title": "Privacy notice | Intigris",

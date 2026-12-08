@@ -1617,6 +1617,8 @@ const SVC_CSS = `
 export { SiteAIHome, AiHero, AI_FAQ, SiteAIifyScan };
 /* shared building blocks for the AI-ify scan page (components/scan/AIifyScanPage.jsx, 2026-12-07) */
 export { Head, useGsap, useIn, spot, Arrow, Icon, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph, HxStyles, AiFaq, SvList, SvsVis, AI_LINKS, STEPS };
+/* the implementations page reuses the live mini UIs (Bing 2026-12-08) */
+export { MiniAgent, MiniFlow, MiniCrm, MiniHub, MiniDoc, MiniRouter, MiniWorkplace };
 
 const LADDER_CSS = `
 
