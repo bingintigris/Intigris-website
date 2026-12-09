@@ -954,8 +954,8 @@ function AiWhy() {
       <div className="wy1 wyD">
         <div className="wy1-l"><WyHead />{list}</div>
         <div className="wyD-grid wyD-grid--9">
-          <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 50%" />
-          <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 60%" />
+          <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 62%" />
+          <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 70%" />
           <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyD-wide" pos="50% 60%" cap={OFFICE_CAP()} />
         </div>
       </div>
@@ -1616,8 +1616,10 @@ const WHY_CSS = `
 .wyD-grid { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: clamp(440px, 44vw, 600px); }
 .wyD-a { grid-row: 1 / 3; }
 /* 9 · two portraits on top, one wide landscape across the bottom */
-.wyD-grid--9 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr; height: clamp(520px, 50vw, 680px); }
-.wyD-wide { grid-column: 1 / -1; }
+/* (Bing 2026-12-09: the top two square, not portrait; cropped a little from the top) */
+.wyD-grid.wyD-grid--9 { grid-template-columns: 1fr 1fr; grid-template-rows: auto auto; height: auto; }
+.wyD-grid--9 > .hx-photo { aspect-ratio: 1 / 1; }
+.wyD-grid--9 > .hx-photo.wyD-wide { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
 .wyD-ex { margin-top: clamp(32px, 4vw, 56px); }
 .wyD-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); row-gap: 14px; align-items: center; }
 .wyD-ex .wy-tag, .wyD-ex h3, .wyD-ex .wy-flow { grid-column: 1; }
