@@ -11,7 +11,7 @@ import { useHeadingReveal } from '../../lib/headingReveal.js';
 import {
   Head, useGsap, useIn, spot, Arrow, Icon, reduced, scrollToId, HxStyles, AiFaq, SvList,
   MiniAgent, MiniFlow, MiniCrm, MiniHub, MiniDoc, MiniRouter, MiniWorkplace,
-  Photo, OFFICE_CAP, usePhotoParallax, usePreviewVariant,
+  Photo,
 } from '../home/HomeAI.jsx';
 import { wsCss } from '../workshops/AIWorkshopsPage.jsx';
 import { HERO, FACTS, BUILD, TOOLS, WORKPLACE, FRAC, PATH, PLANS, PLANS_HEAD, BRIDGE, IMPL_FAQ, Ico, useStickyProgress, IMPL_BASE_CSS } from './ImplShared.jsx';
@@ -212,71 +212,25 @@ function V1Plans({ onCta }) {
 }
 
 /* ---------- AI workplace + fractional AI lead + Salesforce bridge ---------- */
-/* Fractional AI lead. Photo variations (Bing 2026-12-09, TEMP switch ?frac=1..4; no switch = the current week strip):
-     1 · the meeting-room photo in place of the week strip, the stats as glass chips on it
-     2 · the whole card is a photo, the copy on a dark fade
-     3 · a photo on top of a slim week strip
-     4 · a tall photo next to the dark card */
+/* Fractional AI lead, final (Bing 2026-12-09, 'Frac 2'): the whole card is a photo of the team in our meeting
+   room (DSC06560), the copy on a dark fade, 'Wed · AI lead at the table' and the stats as glass chips. The photo
+   stays still; the card fades in once. The week-strip card and variations 1/3/4: git 3f7bc0b. */
 function FracBlock({ F, onCta }) {
-  const v = usePreviewVariant('frac', 4);
   const [ref, inV] = useIn(.2);
-  usePhotoParallax(ref, v);
-  const copy = (
-    <div className="hx-frac-copy">
-      <span className="hx-eyebrow"><i />{F.tag}</span>
-      <h3>{F.a} <em>{F.b}</em></h3>
-      <p>{F.p}</p>
-      <button type="button" className="hx-btn hx-btn--glow" onClick={onCta}>{F.b2} <Arrow /></button>
-    </div>
-  );
-  const days = (slim) => <div className={'hx-week-days' + (slim ? ' slim' : '')}>{F.days.map((d, i) => <div key={d} className={i === 2 ? 'on' : ''} style={{ '--i': i }}><span className="hx-mono">{d}</span>{i === 2 && <em>{tx('AI lead', 'AI-lead')}</em>}</div>)}</div>;
-  const stats = (cls = 'hx-week-stats') => <div className={cls}>{F.stats.map(([b, s]) => <div key={s}><b>{b}</b><span>{s}</span></div>)}</div>;
-  const chip = <span className="fr-chip hx-mono"><i />{F.days[2]} · {tx('AI lead at the table', 'AI-lead aan tafel')}</span>;
-  const meet = tx('A consultant and colleagues in conversation in our meeting room', 'Een consultant en collega’s in gesprek in onze vergaderruimte');
-  const cls = 'fr hx-reveal' + (inV ? ' in' : '');
-  if (v === 1) return (
-    <div ref={ref} className={cls}>
-      <div id="fractional-ai-lead" className="hx-frac frA" onPointerMove={spot}>
-        {copy}
-        <Photo src="asterweg-meeting-room" alt={meet} className="frA-ph" pos="55% 50%">{chip}{stats('fr-glass')}</Photo>
-      </div>
-    </div>
-  );
-  if (v === 2) return (
-    <div ref={ref} className={cls}>
+  return (
+    <div ref={ref} className={'fr' + (inV ? ' in' : '')}>
       <div id="fractional-ai-lead" className="hx-frac frB" onPointerMove={spot}>
         <Photo src="asterweg-office-team" alt={tx('The Intigris team around the table in our meeting room', 'Het Intigris-team aan tafel in onze vergaderruimte')} className="frB-ph" pos="85% 60%" />
-        {copy}
-        <div className="frB-r">{chip}{stats('fr-glass')}</div>
-      </div>
-    </div>
-  );
-  if (v === 3) return (
-    <div ref={ref} className={cls}>
-      <div id="fractional-ai-lead" className="hx-frac frC" onPointerMove={spot}>
-        {copy}
-        <div className="frC-r">
-          <Photo src="asterweg-meeting" alt={meet} className="frC-ph" pos="50% 52%" cap={OFFICE_CAP()} />
-          <div aria-hidden="true">{days(true)}</div>
-          {stats()}
+        <div className="hx-frac-copy">
+          <span className="hx-eyebrow"><i />{F.tag}</span>
+          <h3>{F.a} <em>{F.b}</em></h3>
+          <p>{F.p}</p>
+          <button type="button" className="hx-btn hx-btn--glow" onClick={onCta}>{F.b2} <Arrow /></button>
         </div>
-      </div>
-    </div>
-  );
-  if (v === 4) return (
-    <div ref={ref} className={cls + ' frD'}>
-      <Photo src="asterweg-team-table-2" alt={tx('The Intigris team around the table', 'Het Intigris-team aan tafel')} className="frD-ph" pos="50% 62%" cap={OFFICE_CAP()} />
-      <div id="fractional-ai-lead" className="hx-frac" onPointerMove={spot}>
-        {copy}
-        <div className="hx-week" aria-hidden="true">{days(true)}{stats()}</div>
-      </div>
-    </div>
-  );
-  return (
-    <div ref={ref} className={cls}>
-      <div id="fractional-ai-lead" className="hx-frac" onPointerMove={spot}>
-        {copy}
-        <div className="hx-week" aria-hidden="true">{days(false)}{stats()}</div>
+        <div className="frB-r">
+          <span className="fr-chip hx-mono"><i />{F.days[2]} · {tx('AI lead at the table', 'AI-lead aan tafel')}</span>
+          <div className="fr-glass">{F.stats.map(([b2, l]) => <div key={l}><b>{b2}</b><span>{l}</span></div>)}</div>
+        </div>
       </div>
     </div>
   );
@@ -403,48 +357,28 @@ const V1_CSS = `
 .ip1-wp li svg { width: 16px; height: 16px; }
 @media (max-width: 899px) { .ip1-wp { grid-template-columns: 1fr; } }
 
-/* fractional AI lead: CSS reveal (was a one-off GSAP tween) + photo variations (Bing 2026-12-09) */
+/* fractional AI lead, final ('Frac 2', Bing 2026-12-09): a photo card; CSS reveal (was a one-off GSAP tween) */
 .fr { margin-top: 18px; opacity: 0; transform: translateY(60px) scale(.98); transition: opacity 1s ease, transform 1.2s cubic-bezier(.22,.61,.36,1); }
 .fr.in { opacity: 1; transform: none; }
 .fr .hx-frac { margin-top: 0; }
-.fr .hx-week-days > div { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .7s cubic-bezier(.22,.61,.36,1); transition-delay: calc(var(--i) * 70ms + .35s); }
-.fr.in .hx-week-days > div { opacity: 1; transform: none; }
-.hx-week-days.slim div { height: 48px; flex-direction: row; align-items: center; gap: 6px; padding: 0 12px; overflow: hidden; white-space: nowrap; }
-.hx-week-days.slim em { font-size: 12px; }
-.fr-chip { position: absolute; top: 16px; left: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(255,95,54,.88); box-shadow: 0 0 34px -4px rgba(255,95,54,.75); }
+.frB { min-height: 560px; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: end; }
+.hx-photo.frB-ph { position: absolute; inset: 0; z-index: -2; border-radius: 0; box-shadow: none; }
+.frB::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(20,12,6,.95) 0%, rgba(20,12,6,.84) 36%, rgba(20,12,6,.28) 68%, rgba(20,12,6,.08) 100%), linear-gradient(0deg, rgba(20,12,6,.55), transparent 45%); }
+.frB-r { position: relative; align-self: stretch; min-height: 100%; }
+.fr-chip { position: absolute; top: 0; right: 0; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 8px 13px; border-radius: 999px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #fff; background: rgba(255,95,54,.88); box-shadow: 0 0 34px -4px rgba(255,95,54,.75); }
 .fr-chip i { width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: frPulse 1.8s ease-in-out infinite; }
 @keyframes frPulse { 50% { opacity: .35; } }
-.fr-glass { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fr-glass { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .fr-glass div { padding: 12px 14px; border-radius: 16px; background: rgba(20,12,6,.46); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(252,247,235,.18); }
 .fr-glass b { display: block; font-size: 22px; font-weight: 500; letter-spacing: -.02em; color: #ff8a6a; }
 .fr-glass span { font-size: 12.5px; color: rgba(252,247,235,.82); }
-/* 1 · photo in place of the week */
-.frA { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
-.frA-ph { aspect-ratio: 5 / 4; }
-/* 2 · the whole card is a photo */
-.frB { min-height: 560px; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr); align-items: end; }
-.hx-reveal .hx-photo.frB-ph, .hx-reveal.in .hx-photo.frB-ph { position: absolute; inset: 0; z-index: -2; border-radius: 0; box-shadow: none; clip-path: none; }
-.frB::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(90deg, rgba(20,12,6,.95) 0%, rgba(20,12,6,.84) 36%, rgba(20,12,6,.28) 68%, rgba(20,12,6,.08) 100%), linear-gradient(0deg, rgba(20,12,6,.55), transparent 45%); }
-.frB-r { position: relative; align-self: stretch; min-height: 100%; }
-.frB-r .fr-chip { top: 0; left: auto; right: 0; }
-.frB-r .fr-glass { left: 0; right: 0; bottom: 0; }
-/* 3 · photo above a slim week */
-.frC-r { display: grid; gap: 8px; }
-.frC-ph { aspect-ratio: 16 / 9; margin-bottom: 4px; }
-/* 4 · tall photo next to the card */
-.frD { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 18px; align-items: stretch; }
-.frD-ph { min-height: 100%; border-radius: 36px; }
-.frD .hx-frac { grid-template-columns: 1fr; gap: 32px; }
 @media (max-width: 960px) {
-  .frA, .frB, .frC { grid-template-columns: minmax(0, 1fr); }
-  .frB { min-height: 0; }
+  .frB { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .frB::after { background: linear-gradient(0deg, rgba(20,12,6,.96) 0%, rgba(20,12,6,.86) 55%, rgba(20,12,6,.3) 100%); }
   .frB-r { min-height: 0; display: grid; gap: 12px; }
-  .frB-r .fr-chip, .frB-r .fr-glass { position: relative; inset: auto; justify-self: start; }
-  .frB-r .fr-glass { justify-self: stretch; }
-  .frD { grid-template-columns: 1fr; }
-  .frD-ph { min-height: 0; aspect-ratio: 4 / 3; }
+  .fr-chip, .fr-glass { position: relative; inset: auto; }
+  .fr-chip { justify-self: start; }
 }
 @media (max-width: 560px) { .fr-glass b { font-size: 18px; } .fr-glass div { padding: 10px; } .fr-glass span { font-size: 11.5px; } }
-@media (prefers-reduced-motion: reduce) { .fr, .fr .hx-week-days > div { opacity: 1 !important; transform: none !important; } .fr-chip i { animation: none; } .hx-reveal .hx-photo { clip-path: none; } }
+@media (prefers-reduced-motion: reduce) { .fr { opacity: 1 !important; transform: none !important; } .fr-chip i { animation: none; } }
 `;
