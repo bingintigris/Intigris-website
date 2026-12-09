@@ -912,11 +912,12 @@ function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
      6 · as 3, with the example card on the left and the office caption on the right
      7 · as 6, with the team-in-the-meeting-box photo (DSC06560)
      8 · as 3, with the colleague-at-her-desk wide photo (DSC06541)
-     9 · as 4, mosaic of two portraits on top (DSC06542, DSC06529) and one landscape below (DSC06532) */
+     9 · as 4, mosaic of two portraits on top (DSC06542, DSC06529) and one landscape below (DSC06532)
+     10 · as 9, two landscapes stacked: DSC06579 on top, DSC06532 below */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  const v = usePreviewVariant('why', 9);
+  const v = usePreviewVariant('why', 10);
   usePhotoParallax(ref, v);
   const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
   const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
@@ -949,13 +950,17 @@ function AiWhy() {
       </div>
     </>
   );
-  else if (v === 9) body = (
+  else if (v === 9 || v === 10) body = (
     <>
       <div className="wy1 wyD">
         <div className="wy1-l"><WyHead />{list}</div>
         <div className="wyD-grid wyD-grid--9">
-          <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 62%" />
-          <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 70%" />
+          {v === 10
+            ? <Photo src="asterweg-office-desks" alt={tx('Colleagues at work in our office', 'Collega’s aan het werk in ons kantoor')} className="wyD-wide" pos="50% 60%" />
+            : <>
+              <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 62%" />
+              <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 70%" />
+            </>}
           <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyD-wide" pos="50% 60%" cap={OFFICE_CAP()} />
         </div>
       </div>
