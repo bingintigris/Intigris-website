@@ -412,10 +412,10 @@ const V1_CSS = `
 .tb-track span { display: inline-flex; align-items: center; white-space: nowrap; }
 .tb-track i { font-style: normal; }
 @keyframes tbSlide { to { transform: translateX(-50%); } }
-.tb .tb-band { position: relative; overflow: hidden; padding: clamp(22px, 2.6vw, 34px) 0; background: radial-gradient(60% 120% at 85% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 45%, #d9481f 100%); }
-.tb .tb-track b { font-size: clamp(34px, 4.6vw, 64px); font-weight: 500; letter-spacing: -.035em; color: #fcf7eb; }
-.tb .tb-track i { margin: 0 .7em; font-size: clamp(16px, 1.8vw, 24px); color: var(--intigris-dark-brown, #402301); }
-.tb .tb-tag { position: absolute; z-index: 2; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-50%); padding: 10px 16px; border-radius: 999px; background: var(--hx-night, #0e0804); color: #fcf7eb; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+.tb .tb-band { position: relative; overflow: hidden; padding: clamp(14px, 1.5vw, 20px) 0; background: radial-gradient(60% 120% at 85% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 45%, #d9481f 100%); }
+.tb .tb-track b { font-size: clamp(22px, 2.5vw, 36px); font-weight: 500; letter-spacing: -.035em; color: #fcf7eb; }
+.tb .tb-track i { margin: 0 .8em; font-size: clamp(11px, 1.1vw, 15px); color: var(--intigris-dark-brown, #402301); }
+.tb .tb-tag { position: absolute; z-index: 2; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-50%); padding: 8px 14px; border-radius: 999px; background: var(--hx-night, #0e0804); color: #fcf7eb; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
 /* the words slide in from under a coral fade behind the tag */
 .tb .tb-band::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(200px, 30vw, 460px); background: linear-gradient(90deg, #ff8a5c 0%, #ff8a5c 55%, rgba(255,138,92,0) 100%); pointer-events: none; }
 @media (max-width: 700px) { .tb .tb-tag { position: relative; left: auto; top: auto; transform: none; display: table; margin: 0 auto 14px; } .tb .tb-band::before { display: none; } }
