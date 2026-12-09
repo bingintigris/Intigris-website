@@ -907,11 +907,13 @@ function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
      1 · team photo in place of the example card, the card floats over it
      2 · tall portrait on the left, text + compact example on the right
      3 · heading + points side by side, a wide office band with the example over it
-     4 · three-photo mosaic next to the points, the example as a strip underneath */
+     4 · three-photo mosaic next to the points, the example as a strip underneath
+     5 · as 2, with the team-around-the-table photo (DSC06553)
+     6 · as 3, with the example card on the left and the office caption on the right */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  const v = usePreviewVariant('why', 4);
+  const v = usePreviewVariant('why', 6);
   usePhotoParallax(ref, v);
   const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
   const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
@@ -925,16 +927,18 @@ function AiWhy() {
       </div>
     </div>
   );
-  else if (v === 2) body = (
+  else if (v === 2 || v === 5) body = (
     <div className="wyB">
-      <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} className="wyB-ph" pos="40% 50%" cap={OFFICE_CAP()} />
+      {v === 5
+        ? <Photo src="asterweg-team-table" alt={team} className="wyB-ph" pos="50% 88%" cap={OFFICE_CAP()} />
+        : <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} className="wyB-ph" pos="40% 50%" cap={OFFICE_CAP()} />}
       <div className="wyB-r"><WyHead />{list}<WyExample ex={ex} lite flow={false} /></div>
     </div>
   );
-  else if (v === 3) body = (
+  else if (v === 3 || v === 6) body = (
     <>
       <div className="wyC-top"><WyHead />{list}</div>
-      <div className="wyC-band">
+      <div className={'wyC-band' + (v === 6 ? ' wyC-band--l' : '')}>
         <Photo src="asterweg-office-wide" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyC-ph" pos="50% 55%" cap={OFFICE_CAP()} />
         <WyExample ex={ex} lite />
       </div>
@@ -1587,6 +1591,9 @@ const WHY_CSS = `
 .wyC-band { position: relative; margin-top: clamp(40px, 5vw, 72px); }
 .wyC-ph { aspect-ratio: 21 / 9; }
 .wyC-band .wy-ex { position: absolute; right: clamp(20px, 3vw, 40px); top: 50%; transform: translateY(-50%); width: min(40%, 420px); background: radial-gradient(90% 70% at 90% 0%, rgba(255,95,54,.3), transparent 60%), rgba(20,12,6,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(252,247,235,.14); }
+/* 6 · card on the left, caption on the right */
+.wyC-band--l .wy-ex { right: auto; left: clamp(20px, 3vw, 40px); }
+.wyC-band--l .hx-photo-cap { left: auto; right: 16px; }
 /* 4 · mosaic */
 .wyD-grid { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: clamp(440px, 44vw, 600px); }
 .wyD-a { grid-row: 1 / 3; }
@@ -1607,6 +1614,7 @@ const WHY_CSS = `
   .wyB-ph { aspect-ratio: 4 / 3; }
   .wyC-ph { aspect-ratio: 4 / 3; }
   .wyC-band .wy-ex { position: relative; right: auto; top: auto; transform: none; width: auto; margin: -64px 14px 0; background: radial-gradient(90% 70% at 90% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); }
+  .wyC-band--l .wy-ex { left: auto; }
   .wyD-grid { height: 440px; }
   .wyD-ex .wy-ex { grid-template-columns: 1fr; }
   .wyD-ex .wy-stats { grid-column: 1; grid-row: auto; }
