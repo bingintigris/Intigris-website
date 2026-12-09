@@ -102,21 +102,12 @@ function ServicesMega({ onNav, tx, onEnter, onLeave, theme = 'brown' }) {
                 <div className="svc-mega-eyebrow">{tx('NEW', 'NIEUW')}</div>
                 <div className="svc-mega-title">{tx('Across the AI stack.', 'Op de hele AI-stack.')}</div>
               </div>
-              <a className="svc-mega-all" onClick={() => (win.location.href = lp("/ai-readiness-scan"))}>
+              {/* Bing 2026-12-09: the AI readiness scan left this menu; 'All services' now opens the AI Solutions home */}
+              <a className="svc-mega-all" href={lp("/")}>
                 {tx('All services', 'Alle diensten')} <span aria-hidden>→</span>
               </a>
             </div>
             <div className="svc-mega-ai">
-              <a className="svc-mega-item" onClick={() => (win.location.href = lp("/ai-readiness-scan"))}>
-                <div className="svc-mega-icon"><AIScanGlyph /></div>
-                <div className="svc-mega-copy">
-                  <div className="svc-mega-name">
-                    {tx('AI readiness scan', 'AI-readiness scan')}
-                    <span className="svc-mega-arrow" aria-hidden>→</span>
-                  </div>
-                  <div className="svc-mega-desc">{tx('See where AI can move the needle in your business.', 'Ontdek waar AI het verschil kan maken in je business.')}</div>
-                </div>
-              </a>
               {/* AI-ify scan (Bing 2026-12-01): the method page, steps 1-4 moved there from the AI home */}
               <a className="svc-mega-item" href={lp("/ai-ify-scan")}>
                 <div className="svc-mega-icon"><AIifyGlyph /></div>

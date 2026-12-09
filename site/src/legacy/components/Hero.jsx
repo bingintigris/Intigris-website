@@ -2,6 +2,7 @@
 import React from 'react';
 import { getLang, tx } from '../../lib/i18n.js';
 import { TrustedVelocity, TvStyles } from '../../components/home/TrustedVariants.jsx';
+import { useSfVariant, SfBg, SfSide, SF_HERO_CSS } from './SfHeroVariants.jsx'; /* TEMP ?sfh=1..8 (Bing 2026-12-09) */
 // Hero.jsx, Bold stacked headline + warm editorial composition right.
 // Exposes: window.SiteHero
 
@@ -117,18 +118,20 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
   ];
   const heroRef = React.useRef(null);
   useHeroDepth(heroRef);
+  const sv = useSfVariant();
   return (
     <>
-    <section ref={heroRef} className={'sf-hero' + (arrive ? ' hero-arriving' : '')} style={{
+    <section ref={heroRef} className={'sf-hero' + (arrive ? ' hero-arriving' : '') + (sv ? ' sfv sfv' + sv : '')} style={{
       position: 'relative',
       overflow: 'hidden',
-      background: dark
+      background: sv ? undefined : dark
         ? 'linear-gradient(120deg, #52300a 0%, var(--intigris-dark-brown) 52%, #2a1700 100%)'
         : 'linear-gradient(90deg, #ff9166 0%, var(--intigris-coral) 44%, var(--intigris-coral-700) 80%, #9e300d 100%)',
       borderBottomLeftRadius: 'clamp(24px, 4vw, 56px)',
       borderBottomRightRadius: 'clamp(24px, 4vw, 56px)',
       isolation: 'isolate',
     }}>
+      {sv ? <SfBg v={sv} /> : <>
       {/* Photo layer, warm silhouette emerging from the right */}
       <div aria-hidden className="hero-depth-photo" style={{
         position: 'absolute', inset: 0, zIndex: 0,
@@ -145,6 +148,8 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
         position: 'absolute', inset: 0, zIndex: 0,
         background: 'linear-gradient(180deg, rgba(64,35,1,0) 40%, rgba(64,35,1,0.28) 100%)',
       }} />
+
+      </>}
 
       <div className="container-wide" style={{
         position: 'relative', zIndex: 1,
@@ -190,17 +195,18 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
               <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>{tx('Smarten up', 'Maak je')}</span></span>
               <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>
                 {tx('your ', '')}
-                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
+                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark || [1, 3, 4].includes(sv) ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
               </span></span>
             </h1>
           </div>
 
           {/* Right, glassy credentials cell, bottom-aligned */}
           <div className="hero-depth-stats" style={{ justifySelf: 'end', paddingBottom: 8, width: '100%', maxWidth: 420 }}>
-            <HeroStats tx={tx} glass mode={mode} />
+            {sv && sv !== 8 ? <SfSide v={sv} tx={tx} idx={idx} /> : <HeroStats tx={tx} glass mode={mode} />}
           </div>
         </div>
       </div>
+      <style dangerouslySetInnerHTML={{ __html: SF_HERO_CSS }} />
 
       <style dangerouslySetInnerHTML={{ __html: `
         .btn-cine-primary {
