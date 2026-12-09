@@ -331,6 +331,8 @@ const V1_CSS = `
 
 
 /* build */
+/* section titles at the homepage size (Bing 2026-12-09: the default 80px felt too big here) */
+#ip-build .hx-h2, #ip-path .hx-h2, #manage .hx-h2, #ip-workplace .hx-h2 { font-size: clamp(34px, 4vw, 60px); }
 .ip1-build .hx-head { max-width: none; } .ip1-build .hx-h2 em { display: block; }
 /* Bing 2026-12-08: subtitle closer to the title and on one row, cards closer, one marquee row with more air above */
 .ip1-build .hx-head { gap: 10px; margin-bottom: 20px; }
