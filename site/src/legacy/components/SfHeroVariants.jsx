@@ -9,7 +9,8 @@
      6 · live CRM: an opportunity card whose stages advance to Closed Won, plus a Field Service toast
      7 · word-matched: a card that changes with the rotating word (what we do for Sales, Field Service, ...)
      8 · split screen: coral on the left, a tall office photo filling the right half
-     9 · as 1, the stats in one row under the headline; right: Summit Partner badge above the live CRM card (Bing) */
+     9 · as 1, the stats in one row under the headline; right: Summit Partner badge above the live CRM card (Bing)
+     10 · as 9 without the CRM card: stats lower, the badge level with the first line of the title (Bing) */
 import React from 'react';
 
 const { useState, useEffect, useRef } = React;
@@ -18,7 +19,7 @@ const PH = (n) => '/assets/photos/office/' + n + '.webp';
 /* ?sfh=n, read after mount so the server render stays the default */
 export function useSfVariant() {
   const [v, setV] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(window.location.search).get('sfh'); if (n >= 1 && n <= 9) setV(n); }, []);
+  useEffect(() => { const n = +new URLSearchParams(window.location.search).get('sfh'); if (n >= 1 && n <= 10) setV(n); }, []);
   return v;
 }
 
@@ -47,7 +48,7 @@ export function SfBg({ v }) {
   }, [v]);
   return (
     <div ref={ref} className="sfb" aria-hidden="true">
-      {(v === 1 || v === 9) && <><img src={PH('asterweg-office-team')} alt="" className="sfb1-ph" /><span className="sfb1-tint" /></>}
+      {(v === 1 || v >= 9) && <><img src={PH('asterweg-office-team')} alt="" className="sfb1-ph" /><span className="sfb1-tint" /></>}
       {v === 2 && <>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={'sfb2-cloud c' + i} />)}</>}
       {v === 3 && <><span className="sfb3-glow" /><span className="sfb3-word">salesforce</span></>}
       {v === 4 && <span className="sfb4-dots" />}
@@ -94,9 +95,29 @@ function CrmCard({ tx }) {
   );
 }
 
-/* 9: the three stats in one row under the headline */
-export function SfStatsRow({ tx }) {
-  return <div className="sfr">{STATS(tx).map(([n, l, star]) => <div key={l}><Num n={n} star={star} /><span>{l}</span></div>)}</div>;
+/* 9, 10: the three stats in one row under the headline */
+export function SfStatsRow({ tx, low = false }) {
+  return <div className={'sfr' + (low ? ' sfr--low' : '')}>{STATS(tx).map(([n, l, star]) => <div key={l}><Num n={n} star={star} /><span>{l}</span></div>)}</div>;
+}
+
+/* 10: the Summit badge, right-aligned and centred on the title's first line (measured, so it follows any screen size) */
+export function SfBadge({ tx }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const place = () => {
+      const box = el.parentElement, h1 = box && box.querySelector('h1');
+      const line = h1 && h1.querySelector('.hero-line-mask');
+      if (!line) return;
+      const b = box.getBoundingClientRect(), r = line.getBoundingClientRect();
+      el.style.top = (r.top - b.top + r.height / 2 - el.offsetHeight / 2) + 'px';
+    };
+    place();
+    const t = setTimeout(place, 900); /* after the title's rise-in */
+    window.addEventListener('resize', place);
+    return () => { clearTimeout(t); window.removeEventListener('resize', place); };
+  }, []);
+  return <img ref={ref} className="sfb10-badge" src="/assets/salesforce-summit-partner.webp" alt={tx('Salesforce Summit Partner', 'Salesforce Summit Partner')} />;
 }
 
 export function SfSide({ v, tx, idx = 0 }) {
@@ -252,6 +273,12 @@ export const SF_HERO_CSS = `
 .sfs9-badge { width: 112px; height: auto; filter: drop-shadow(0 12px 26px rgba(0,0,0,.5)); }
 .sfs9 .sfs6 { animation: none; max-width: none; }
 @media (max-width: 620px) { .sfr > div { padding: 0 12px; } .sfr b { font-size: 26px; } .sfr span { font-size: 11.5px; } .sfs9 { align-items: flex-start; } .sfs9-badge { width: 88px; } }
+/* 10 · as 9, no card: the stats lower, the badge level with the title's first line */
+.sf-hero.sfv10 { background: #2a1405; }
+.sfv10 .hero-cine-top { position: relative; }
+.sfr.sfr--low { margin-top: clamp(56px, 9vh, 104px); }
+.sfb10-badge { position: absolute; right: 0; top: 0; width: 112px; height: auto; filter: drop-shadow(0 12px 26px rgba(0,0,0,.5)); animation: sfIn .9s .3s cubic-bezier(.22,.61,.36,1) both; }
+@media (max-width: 860px) { .sfb10-badge { width: 80px; } }
 /* stars on coral: cream instead of coral */
 .sfs2-stats b i, .sfs5-t.t2 b i { color: #fcf7eb; }
 /* 4 on cream: the transparent header and the switcher go dark while this variation is shown */
