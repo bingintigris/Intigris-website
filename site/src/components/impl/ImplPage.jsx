@@ -100,25 +100,12 @@ function ImplHero({ onCta }) {
 }
 
 
-/* TEMP preview switch: ?<key>=1..n picks a variation (0 = the current design) */
-function usePreviewVariant(key, max) {
-  const [v, setV] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(window.location.search).get(key); if (n >= 1 && n <= max) setV(n); }, []);
-  return v;
-}
-
 /* ---------- what we build: bento of live mini UIs ---------- */
-/* Colourways (Bing 2026-12-09, TEMP switch ?wb=1..4; cream background stays; no switch = white cards, sand panels):
-     1 · dark cards, dark-brown panels, cream text
-     2 · white cards, coral panels
-     3 · soft peach: peach cards, deeper peach panels, dark icon tiles
-     4 · white cards, dark 'screen' panels with a coral glow
-     5 · as the current design, dark hero-brown cards · 6 · as 4, the same dark cards
-     7 · orange cards, dark panels · 8 · orange cards, cream panels */
+/* Colourway (Bing 2026-12-09, 'WB 2'): cream background, white cards, coral animation panels, coral icon tiles.
+   The other colourways (dark, peach, dark screens, hero-dark, orange cards): git d8319d6. */
 function V1Build() {
   const ref = useRef(null);
   const B = BUILD();
-  const v = usePreviewVariant('wb', 8);
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
   useGsap(ref, ({ gsap }) => {
@@ -126,7 +113,7 @@ function V1Build() {
     gsap.fromTo('.hx-bento-card', { y: 70, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: .08, ease: 'power3.out', clearProps: 'transform,translate,scale,opacity', scrollTrigger: { trigger: '.hx-bento', start: 'top 82%', once: true } });
   });
   return (
-    <section id="ip-build" className={'hx-sheet hx-light hx-build ip1-build' + (v ? ' wb wb' + v : '')} ref={ref}>
+    <section id="ip-build" className="hx-sheet hx-light hx-build ip1-build" ref={ref}>
       <div className="container-wide">
         <Head eyebrow={tx('WHAT WE BUILD', 'WAT WE BOUWEN')} a={tx('System-independent,', 'Systeemonafhankelijk,')} b={tx('built on what you have.', 'gebouwd op wat je hebt.')}
           lede={tx('Six things we build, in your own environment and with the tools you already pay for.', 'Zes dingen die we bouwen, in je eigen omgeving en met de tools waar je al voor betaalt.')} />
@@ -400,42 +387,12 @@ const V1_CSS = `
 @media (max-width: 560px) { .fr-glass b { font-size: 18px; } .fr-glass div { padding: 10px; } .fr-glass span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .fr { opacity: 1 !important; transform: none !important; } .fr-chip i { animation: none; } }
 
-/* ===== What we build: TEMP colourways ?wb=1..4 (Bing 2026-12-09), cream background stays ===== */
-/* 1 · dark cards */
-.wb1 .hx-bento-card { background: #1f150e; border-color: rgba(252,247,235,.06); box-shadow: 0 40px 70px -46px rgba(42,23,8,.8); }
-.wb1 .hx-bento-visual { background: radial-gradient(120% 90% at 85% 0%, rgba(255,95,54,.22), transparent 60%), #2c1d13; }
-.wb1 .hx-bento-text h3 { color: #fcf7eb; }
-.wb1 .hx-bento-text p { color: rgba(252,247,235,.66); }
-.wb1 .hx-ico { background: rgba(255,95,54,.16); color: #ff8a6a; }
-/* 2 · white cards, coral panels */
-.wb2 .hx-bento-visual { background: radial-gradient(90% 80% at 90% 0%, rgba(255,196,160,.55), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 50%, #e0501f 100%); }
-.wb2 .hx-ico { background: var(--intigris-coral); color: #fff; }
-/* 3 · soft peach */
-.wb3 .hx-bento-card { background: #fde6da; border-color: rgba(217,72,31,.12); box-shadow: 0 30px 60px -48px rgba(150,50,10,.55); }
-.wb3 .hx-bento-visual { background: linear-gradient(180deg, #fbd3bf, #f8c2a8); }
-.wb3 .hx-ico { background: var(--intigris-dark-brown, #402301); color: #ffb08f; }
-.wb3 .hx-bento-text p { color: #6e4a35; }
-/* 4 · white cards, dark screen panels */
-.wb4 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.35), transparent 65%), linear-gradient(rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, #1a120d; }
-.wb4 .hx-ico { background: #1a120d; color: #ff8a6a; }
-/* loose text inside dark panels (labels, orbit lines) stays readable */
-.wb1 .hx-bento-visual, .wb4 .hx-bento-visual { color: var(--hx-ink, #2a1708); }
-.wb1 .hx-router-note, .wb4 .hx-router-note { color: rgba(252,247,235,.6); }
-/* 5 · as the current design, dark cards in the hero colour (--hx-night) · 6 · as 4, the same dark cards */
-.wb5 .hx-bento-card, .wb6 .hx-bento-card { background: var(--hx-night, #0e0804); border-color: rgba(252,247,235,.08); box-shadow: 0 40px 70px -46px rgba(42,23,8,.8); }
-.wb5 .hx-bento-text h3, .wb6 .hx-bento-text h3 { color: #fcf7eb; }
-.wb5 .hx-bento-text p, .wb6 .hx-bento-text p { color: rgba(252,247,235,.7); }
-.wb5 .hx-ico { background: rgba(255,95,54,.2); color: #ff8a6a; }
-.wb6 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.35), transparent 65%), linear-gradient(rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, #1a120d; color: var(--hx-ink, #2a1708); }
-.wb6 .hx-router-note { color: rgba(252,247,235,.6); }
-.wb6 .hx-ico { background: rgba(255,95,54,.16); color: #ff8a6a; }
-/* 7 · orange cards, dark panels · 8 · orange cards, cream panels (as the current) */
-.wb7 .hx-bento-card, .wb8 .hx-bento-card { background: radial-gradient(90% 80% at 100% 0%, rgba(255,196,160,.4), transparent 60%), linear-gradient(150deg, #ff8a5c 0%, var(--intigris-coral) 50%, #e0501f 100%); border-color: transparent; box-shadow: 0 40px 70px -46px rgba(150,40,0,.75); }
-.wb7 .hx-bento-text h3, .wb8 .hx-bento-text h3 { color: #fff; }
-.wb7 .hx-bento-text p, .wb8 .hx-bento-text p { color: rgba(255,250,240,.9); }
-.wb7 .hx-ico, .wb8 .hx-ico { background: var(--hx-night, #0e0804); color: #ff8a6a; }
-.wb7 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.3), transparent 65%), var(--hx-night, #0e0804); color: var(--hx-ink, #2a1708); }
-.wb7 .hx-router-note { color: rgba(252,247,235,.6); }
+/* ===== What we build, colourway 'WB 2' (Bing 2026-12-09): white cards, coral animation panels ===== */
+.ip1-build .hx-bento-visual { background: radial-gradient(90% 80% at 90% 0%, rgba(255,196,160,.55), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 50%, #e0501f 100%); }
+.ip1-build .hx-ico { background: var(--intigris-coral); color: #fff; }
+/* items that were coral-on-coral: the AI step in the flow goes dark, the AI-policy chip goes solid */
+.ip1-build .hx-flow-nodes .ai { background: var(--hx-night, #0e0804); color: #ff8a6a; border-color: transparent; }
+.ip1-build .hx-skills .pol { background: #eef3e8; color: #3f5a2f; }
 
 /* ===== AI workplace on orange, final ('WP 1', Bing 2026-12-09) ===== */
 .hx-sheet.ipw { position: relative; isolation: isolate; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
