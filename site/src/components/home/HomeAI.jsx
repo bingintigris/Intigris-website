@@ -71,6 +71,39 @@ function useIn(threshold = 0.25) {
 /* cursor spotlight on cards: sets --mx / --my */
 const spot = (e) => { const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--mx', (e.clientX - r.left) + 'px'); e.currentTarget.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
 const Arrow = () => <span className="hx-arrow" aria-hidden="true">→</span>;
+/* office photos, Asterweg 71 (Bing 2026-12-09: a human touch in the AI sections). Web copies in
+   public/assets/photos/office; the masters are on the shared drive (03 Brand & Templates/Photos). */
+const OFFICE_CAP = () => tx('Our office · Asterweg 71', 'Ons kantoor · Asterweg 71');
+const Photo = ({ src, alt = '', className = '', pos, cap, children }) => (
+  <figure className={'hx-photo ' + className}>
+    <img src={'/assets/photos/office/' + src + '.webp'} alt={alt} loading="lazy" decoding="async" data-par="" style={pos ? { objectPosition: pos } : undefined} />
+    {cap && <figcaption className="hx-photo-cap hx-mono"><i />{cap}</figcaption>}
+    {children}
+  </figure>
+);
+/* soft parallax on every photo inside ref (scroll events, so it works with Lenis and after a variant switch) */
+function usePhotoParallax(ref, dep) {
+  useEffect(() => {
+    const root = ref.current; if (!root || reduced()) return undefined;
+    const imgs = [...root.querySelectorAll('img[data-par]')]; if (!imgs.length) return undefined;
+    let raf = 0;
+    const run = () => {
+      raf = 0; const vh = window.innerHeight;
+      imgs.forEach((im) => { const r = im.parentElement.getBoundingClientRect(); if (r.bottom < -50 || r.top > vh + 50) return;
+        const p = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2)));
+        im.style.transform = 'translate3d(0,' + (p * 6).toFixed(2) + '%,0) scale(1.14)'; });
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(run); };
+    run(); window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on);
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(raf); };
+  }, [dep]);
+}
+/* TEMP preview switch: ?<key>=1..n picks a variation (0 = the current design) */
+function usePreviewVariant(key, max) {
+  const [v, setV] = useState(0);
+  useEffect(() => { const n = +new URLSearchParams(window.location.search).get(key); if (n >= 1 && n <= max) setV(n); }, []);
+  return v;
+}
 const scrollToId = (id) => { const el = document.getElementById(id); if (!el) return; if (window.lenis) window.lenis.scrollTo(el, { offset: -20 }); else el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); };
 
 /* ---------- icons ---------- */
@@ -858,32 +891,77 @@ const WyHead = ({ center }) => (
     lede={tx('We apply our own method to ourselves first. What works for us, we bring to your organisation.', 'We passen onze eigen methode eerst toe op onszelf. Wat bij ons werkt, brengen we naar jouw organisatie.')} />
 );
 /* the example card: tag, title, a small flow that lights up step by step, text, three scores */
-function WyExample({ ex, tone = 'night', flow = true }) {
+function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
   return (
     <div className={'wy-ex wy-ex--' + tone + ' hx-spot'} onPointerMove={spot}>
       <span className="wy-tag hx-mono">{ex.tag}</span>
       <h3>{ex.t}</h3>
       {flow && <div className="wy-flow" aria-hidden="true">{ex.flow.map((f, i) => <span key={f} style={{ '--i': i }}><i />{f}</span>)}</div>}
-      <p>{ex.d}</p>
+      {!lite && <p>{ex.d}</p>}
       <div className="wy-stats">{ex.stats.map(([b, l]) => <div key={l}><b>{b}</b><span>{l}</span></div>)}</div>
       <small className="wy-fine">{ex.fine}</small>
     </div>
   );
 }
+/* Photo variations (Bing 2026-12-09, TEMP switch ?why=1..4; no switch = the current W1):
+     1 · team photo in place of the example card, the card floats over it
+     2 · tall portrait on the left, text + compact example on the right
+     3 · heading + points side by side, a wide office band with the example over it
+     4 · three-photo mosaic next to the points, the example as a strip underneath */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  return (
-    <section id="ai-why" className={'hx-sheet hx-light wy' + (inV ? ' in' : '')} ref={ref}>
-      <div className="container-wide">
-        <div className="wy1">
-          <div className="wy1-l">
-            <WyHead />
-            <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>
-          </div>
-          <WyExample ex={ex} />
+  const v = usePreviewVariant('why', 4);
+  usePhotoParallax(ref, v);
+  const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
+  const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
+  let body;
+  if (v === 1) body = (
+    <div className="wy1 wyA">
+      <div className="wy1-l"><WyHead />{list}</div>
+      <div className="wyA-r">
+        <Photo src="asterweg-team-table" alt={team} className="wyA-ph" pos="50% 88%" cap={OFFICE_CAP()} />
+        <WyExample ex={ex} lite />
+      </div>
+    </div>
+  );
+  else if (v === 2) body = (
+    <div className="wyB">
+      <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} className="wyB-ph" pos="40% 50%" cap={OFFICE_CAP()} />
+      <div className="wyB-r"><WyHead />{list}<WyExample ex={ex} lite flow={false} /></div>
+    </div>
+  );
+  else if (v === 3) body = (
+    <>
+      <div className="wyC-top"><WyHead />{list}</div>
+      <div className="wyC-band">
+        <Photo src="asterweg-office-wide" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyC-ph" pos="50% 55%" cap={OFFICE_CAP()} />
+        <WyExample ex={ex} lite />
+      </div>
+    </>
+  );
+  else if (v === 4) body = (
+    <>
+      <div className="wy1 wyD">
+        <div className="wy1-l"><WyHead />{list}</div>
+        <div className="wyD-grid">
+          <Photo src="asterweg-team-table-2" alt={team} className="wyD-a" pos="50% 60%" />
+          <Photo src="asterweg-meeting-room" alt={tx('A conversation in our meeting room', 'Een gesprek in onze vergaderruimte')} className="wyD-b" pos="60% 50%" />
+          <Photo src="asterweg-desk-2" alt={tx('A colleague at his desk', 'Een collega aan zijn bureau')} className="wyD-c" pos="60% 50%" cap={OFFICE_CAP()} />
         </div>
       </div>
+      <div className="wyD-ex"><WyExample ex={ex} lite /></div>
+    </>
+  );
+  else body = (
+    <div className="wy1">
+      <div className="wy1-l"><WyHead />{list}</div>
+      <WyExample ex={ex} />
+    </div>
+  );
+  return (
+    <section id="ai-why" className={'hx-sheet hx-light wy hx-reveal' + (inV ? ' in' : '')} ref={ref}>
+      <div className="container-wide">{body}</div>
     </section>
   );
 }
@@ -1483,9 +1561,55 @@ const WHY_CSS = `
 .wy-list li .wy-tick { margin-top: 2px; }
 .wy-list b { color: var(--hx-ink); font-weight: 500; }
 .wy.in .wy-list li { opacity: 1; transform: none; }
+/* ===== office photos (Bing 2026-12-09), shared with the implementations page ===== */
+.hx-photo { position: relative; margin: 0; overflow: hidden; border-radius: 28px; background: #2a1708; isolation: isolate; box-shadow: 0 40px 80px -50px rgba(42,23,8,.55); }
+.hx-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.14); will-change: transform; }
+.hx-photo-cap { position: absolute; left: 16px; bottom: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: #fcf7eb; background: rgba(20,12,6,.42); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid rgba(252,247,235,.2); }
+.hx-photo-cap i { width: 6px; height: 6px; border-radius: 50%; background: var(--intigris-coral); }
+.hx-reveal .hx-photo { clip-path: inset(7% 7% 7% 7% round 28px); transition: clip-path 1.2s cubic-bezier(.22,.61,.36,1); }
+.hx-reveal.in .hx-photo { clip-path: inset(0 round 28px); }
+.hx-reveal.in .hx-photo:nth-child(2) { transition-delay: .12s; } .hx-reveal.in .hx-photo:nth-child(3) { transition-delay: .24s; }
+/* 1 · photo with the example floating over it */
+.wyA-r { position: relative; padding-top: 56px; }
+.wyA-ph { aspect-ratio: 4 / 5; margin-left: 14%; }
+.wyA-ph .hx-photo-cap { left: auto; right: 16px; }
+/* the card sits over the windows at the top, so the team at the table stays in view */
+.wyA-r .wy-ex { position: absolute; left: 0; top: 0; width: min(72%, 420px); box-shadow: 0 40px 80px -30px rgba(14,8,4,.7); }
+/* 2 · portrait left */
+.wyB { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.wyB-ph { aspect-ratio: 4 / 5; }
+.wyB-r { display: grid; gap: 28px; }
+.wyB-r .hx-head { margin-bottom: 0; }
+.wyB-r .wy-ex { gap: 12px; }
+/* 3 · heading + points side by side, a wide band */
+.wyC-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: end; }
+.wyC-top .hx-head { margin-bottom: 0; }
+.wyC-band { position: relative; margin-top: clamp(40px, 5vw, 72px); }
+.wyC-ph { aspect-ratio: 21 / 9; }
+.wyC-band .wy-ex { position: absolute; right: clamp(20px, 3vw, 40px); top: 50%; transform: translateY(-50%); width: min(40%, 420px); background: radial-gradient(90% 70% at 90% 0%, rgba(255,95,54,.3), transparent 60%), rgba(20,12,6,.72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(252,247,235,.14); }
+/* 4 · mosaic */
+.wyD-grid { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: clamp(440px, 44vw, 600px); }
+.wyD-a { grid-row: 1 / 3; }
+.wyD-ex { margin-top: clamp(32px, 4vw, 56px); }
+.wyD-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); row-gap: 14px; align-items: center; }
+.wyD-ex .wy-tag, .wyD-ex h3, .wyD-ex .wy-flow { grid-column: 1; }
+.wyD-ex .wy-tag { justify-self: start; }
+.wyD-ex .wy-stats { grid-column: 2; grid-row: 1 / 4; margin: 0; }
+.wyD-ex .wy-fine { grid-column: 1 / -1; }
 @media (max-width: 960px) {
-  .wy1 { grid-template-columns: 1fr; }
+  .wy1 { grid-template-columns: minmax(0, 1fr); }
+  .wy-stats div { padding: 12px 10px; } .wy-stats span { font-size: 11.5px; overflow-wrap: anywhere; hyphens: auto; }
   .wy-flow { grid-template-columns: 1fr 1fr; }
+  .wyA-ph { margin-left: 0; }
+  .wyA-r { padding-top: 0; }
+  .wyA-r .wy-ex { position: relative; width: auto; margin: -64px 14px 0; }
+  .wyB, .wyC-top { grid-template-columns: minmax(0, 1fr); }
+  .wyB-ph { aspect-ratio: 4 / 3; }
+  .wyC-ph { aspect-ratio: 4 / 3; }
+  .wyC-band .wy-ex { position: relative; right: auto; top: auto; transform: none; width: auto; margin: -64px 14px 0; background: radial-gradient(90% 70% at 90% 0%, rgba(255,95,54,.28), transparent 60%), var(--hx-night); }
+  .wyD-grid { height: 440px; }
+  .wyD-ex .wy-ex { grid-template-columns: 1fr; }
+  .wyD-ex .wy-stats { grid-column: 1; grid-row: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .wy-list li { opacity: 1 !important; transform: none !important; } .wy-flow span { animation: none; } }
 `;
@@ -1619,6 +1743,7 @@ export { SiteAIHome, AiHero, AI_FAQ, SiteAIifyScan };
 export { Head, useGsap, useIn, spot, Arrow, Icon, reduced, scrollToId, NeuralCanvas, AGENT_SPOTS, AgentGlyph, HxStyles, AiFaq, SvList, SvsVis, AI_LINKS, STEPS };
 /* the implementations page reuses the live mini UIs (Bing 2026-12-08) */
 export { MiniAgent, MiniFlow, MiniCrm, MiniHub, MiniDoc, MiniRouter, MiniWorkplace };
+export { Photo, OFFICE_CAP, usePhotoParallax, usePreviewVariant };
 
 const LADDER_CSS = `
 
