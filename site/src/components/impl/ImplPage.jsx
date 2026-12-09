@@ -112,11 +112,12 @@ function usePreviewVariant(key, max) {
      1 · dark cards, dark-brown panels, cream text
      2 · white cards, coral panels
      3 · soft peach: peach cards, deeper peach panels, dark icon tiles
-     4 · white cards, dark 'screen' panels with a coral glow */
+     4 · white cards, dark 'screen' panels with a coral glow
+     5 · as the current design, dark hero-brown cards · 6 · as 4, the same dark cards */
 function V1Build() {
   const ref = useRef(null);
   const B = BUILD();
-  const v = usePreviewVariant('wb', 4);
+  const v = usePreviewVariant('wb', 6);
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
   useGsap(ref, ({ gsap }) => {
@@ -419,6 +420,14 @@ const V1_CSS = `
 /* loose text inside dark panels (labels, orbit lines) stays readable */
 .wb1 .hx-bento-visual, .wb4 .hx-bento-visual { color: var(--hx-ink, #2a1708); }
 .wb1 .hx-router-note, .wb4 .hx-router-note { color: rgba(252,247,235,.6); }
+/* 5 · as the current design, dark cards in the hero colour (--hx-night) · 6 · as 4, the same dark cards */
+.wb5 .hx-bento-card, .wb6 .hx-bento-card { background: var(--hx-night, #0e0804); border-color: rgba(252,247,235,.08); box-shadow: 0 40px 70px -46px rgba(42,23,8,.8); }
+.wb5 .hx-bento-text h3, .wb6 .hx-bento-text h3 { color: #fcf7eb; }
+.wb5 .hx-bento-text p, .wb6 .hx-bento-text p { color: rgba(252,247,235,.7); }
+.wb5 .hx-ico { background: rgba(255,95,54,.2); color: #ff8a6a; }
+.wb6 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.35), transparent 65%), linear-gradient(rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, #1a120d; color: var(--hx-ink, #2a1708); }
+.wb6 .hx-router-note { color: rgba(252,247,235,.6); }
+.wb6 .hx-ico { background: rgba(255,95,54,.16); color: #ff8a6a; }
 
 /* ===== AI workplace on orange, final ('WP 1', Bing 2026-12-09) ===== */
 .hx-sheet.ipw { position: relative; isolation: isolate; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
