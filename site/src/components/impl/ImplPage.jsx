@@ -108,6 +108,7 @@ function V1Build() {
   const B = BUILD();
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
+  const mq = usePreviewVariant('mq', 4);
   useGsap(ref, ({ gsap }) => {
     /* fromTo with explicit end values + clearProps: the cards always land in place (a plain from() could stay stuck at y 70 / scale .96) */
     gsap.fromTo('.hx-bento-card', { y: 70, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: .08, ease: 'power3.out', clearProps: 'transform,translate,scale,opacity', scrollTrigger: { trigger: '.hx-bento', start: 'top 82%', once: true } });
@@ -133,13 +134,54 @@ function V1Build() {
           </div>
         </div>
       </div>
+      {mq ? <ToolBanner v={mq} /> : (
       <div className="hx-marquee">
         <span className="hx-mono hx-marquee-label">{tx('We work with what you already use', 'We werken met wat je al gebruikt')}</span>
         <div className="hx-marquee-row" aria-hidden="true">
           <div>{[...TOOLS(), ...TOOLS()].map((t, i) => <em key={i}>{t}</em>)}</div>
         </div>
-      </div>
+      </div>)}
     </section>
+  );
+}
+
+/* TEMP preview switch: ?<key>=1..n picks a variation (0 = the current design) */
+function usePreviewVariant(key, max) {
+  const [v, setV] = useState(0);
+  useEffect(() => { const n = +new URLSearchParams(window.location.search).get(key); if (n >= 1 && n <= max) setV(n); }, []);
+  return v;
+}
+/* 'We work with what you already use' as a sliding banner. TEMP variations ?mq=1..4 (Bing 2026-12-09):
+     1 · coral band, big cream words, a dark label tag pinned on the left
+     2 · dark band, two rows in opposite directions (filled, then outlined)
+     3 · crossed ribbons: coral and dark, tilted, sliding in opposite directions
+     4 · editorial: huge ink and coral words on the cream between two thin lines */
+function ToolBanner({ v }) {
+  const label = tx('We work with what you already use', 'We werken met wat je al gebruikt');
+  const T = TOOLS();
+  /* two identical halves: the track slides -50% and loops without a seam */
+  const Track = ({ items, sep = '✦', cls = '' }) => (
+    <div className={'tb-track ' + cls} aria-hidden="true">
+      {[0, 1].map((h) => <div key={h}>{items.map((t, i) => <span key={i}><b>{t}</b><i>{sep}</i></span>)}</div>)}
+    </div>
+  );
+  const half = Math.ceil(T.length / 2);
+  return (
+    <div className={'tb tb' + v} role="note" aria-label={label + ': ' + T.join(', ')}>
+      {v === 1 && <div className="tb-band"><span className="tb-tag hx-mono">{label}</span><Track items={T} /></div>}
+      {v === 2 && <div className="tb-band"><span className="tb-label hx-mono">{label}</span><Track items={T} /><Track items={[...T.slice(half), ...T.slice(0, half)]} sep="·" cls="rev out" /></div>}
+      {v === 3 && <>
+        <span className="tb-label hx-mono">{label}</span>
+        <div className="tb-x">
+          <div className="tb-rib tb-rib--dark"><Track items={[...T].reverse()} sep="·" cls="rev" /></div>
+          <div className="tb-rib tb-rib--coral"><Track items={T} /></div>
+        </div>
+      </>}
+      {v === 4 && <>
+        <div className="container-wide"><span className="tb-label hx-mono">{label}</span></div>
+        <div className="tb-ed"><Track items={T} sep="●" /></div>
+      </>}
+    </div>
   );
 }
 
@@ -390,6 +432,48 @@ const V1_CSS = `
 /* ===== What we build, colourway 'WB 2' (Bing 2026-12-09): white cards, coral animation panels ===== */
 .ip1-build .hx-bento-visual { background: radial-gradient(90% 80% at 90% 0%, rgba(255,196,160,.55), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 50%, #e0501f 100%); }
 .ip1-build .hx-ico { background: var(--intigris-coral); color: #fff; }
+
+/* ===== tools banner: TEMP variations ?mq=1..4 (Bing 2026-12-09) ===== */
+.tb { margin-top: clamp(80px, 8vw, 120px); }
+.tb-track { display: flex; width: max-content; animation: tbSlide 48s linear infinite; }
+.tb-track.rev { animation-direction: reverse; animation-duration: 56s; }
+.tb-track > div { display: flex; flex: none; }
+.tb-track span { display: inline-flex; align-items: center; white-space: nowrap; }
+.tb-track i { font-style: normal; }
+@keyframes tbSlide { to { transform: translateX(-50%); } }
+.tb-label { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+/* 1 · coral band */
+.tb1 .tb-band { position: relative; overflow: hidden; padding: clamp(22px, 2.6vw, 34px) 0; background: radial-gradient(60% 120% at 85% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(120deg, #ff9166 0%, var(--intigris-coral) 45%, #d9481f 100%); }
+.tb1 .tb-track b { font-size: clamp(34px, 4.6vw, 64px); font-weight: 500; letter-spacing: -.035em; color: #fcf7eb; }
+.tb1 .tb-track i { margin: 0 .7em; font-size: clamp(16px, 1.8vw, 24px); color: var(--intigris-dark-brown, #402301); }
+.tb1 .tb-tag { position: absolute; z-index: 2; left: clamp(16px, 4vw, 64px); top: 50%; transform: translateY(-50%); padding: 10px 16px; border-radius: 999px; background: var(--hx-night, #0e0804); color: #fcf7eb; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; }
+/* the words slide in from under a coral fade behind the tag */
+.tb1 .tb-band::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: clamp(200px, 30vw, 460px); background: linear-gradient(90deg, #ff8a5c 0%, #ff8a5c 55%, rgba(255,138,92,0) 100%); pointer-events: none; }
+@media (max-width: 700px) { .tb1 .tb-tag { position: relative; left: auto; top: auto; transform: none; display: table; margin: 0 auto 14px; } .tb1 .tb-band::before { display: none; } }
+/* 2 · dark band, two rows */
+.tb2 .tb-band { overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; padding: clamp(30px, 3.4vw, 48px) 0; background: radial-gradient(50% 120% at 50% 130%, rgba(255,95,54,.28), transparent 65%), var(--hx-night, #0e0804); }
+.tb2 .tb-label { text-align: center; color: rgba(252,247,235,.6); margin-bottom: 14px; }
+.tb2 .tb-track b { font-size: clamp(32px, 4.2vw, 58px); font-weight: 500; letter-spacing: -.035em; color: #fcf7eb; line-height: 1.15; }
+.tb2 .tb-track.out b { color: transparent; -webkit-text-stroke: 1.2px rgba(255,138,106,.85); }
+.tb2 .tb-track i { margin: 0 .6em; font-size: clamp(16px, 1.8vw, 24px); color: var(--intigris-coral); }
+/* 3 · crossed ribbons */
+.tb3 .tb-label { text-align: center; color: var(--hx-muted); margin-bottom: 8px; }
+.tb3 .tb-x { position: relative; overflow: hidden; height: clamp(170px, 16vw, 230px); }
+.tb3 .tb-rib { position: absolute; left: -5%; right: -5%; top: 50%; padding: 16px 0; overflow: hidden; }
+.tb3 .tb-rib--dark { transform: translateY(-50%) rotate(2.4deg); background: var(--hx-night, #0e0804); }
+.tb3 .tb-rib--coral { transform: translateY(-50%) rotate(-2.4deg); background: var(--intigris-coral); box-shadow: 0 24px 50px -24px rgba(150,40,0,.6); }
+.tb3 .tb-track b { font-size: clamp(22px, 2.6vw, 34px); font-weight: 500; letter-spacing: -.025em; color: #fcf7eb; }
+.tb3 .tb-rib--dark .tb-track b { color: rgba(252,247,235,.75); }
+.tb3 .tb-track i { margin: 0 .8em; font-size: 14px; color: var(--intigris-dark-brown, #402301); }
+.tb3 .tb-rib--dark .tb-track i { color: var(--intigris-coral); }
+/* 4 · editorial */
+.tb4 .tb-label { color: var(--hx-muted); margin-bottom: 18px; }
+.tb4 .tb-ed { overflow: hidden; padding: clamp(14px, 1.6vw, 22px) 0; border-top: 1px solid rgba(42,23,8,.16); border-bottom: 1px solid rgba(42,23,8,.16); }
+.tb4 .tb-track { animation-duration: 64s; }
+.tb4 .tb-track b { font-size: clamp(48px, 7.4vw, 112px); font-weight: 500; letter-spacing: -.05em; line-height: 1.05; color: var(--hx-ink, #2a1708); }
+.tb4 .tb-track span:nth-child(even) b { color: var(--intigris-coral); }
+.tb4 .tb-track i { margin: 0 .5em; font-size: clamp(10px, 1vw, 14px); color: var(--intigris-coral); }
+@media (prefers-reduced-motion: reduce) { .tb-track { animation: none; } }
 /* items that were coral-on-coral: the AI step in the flow goes dark, the AI-policy chip goes solid */
 .ip1-build .hx-flow-nodes .ai { background: var(--hx-night, #0e0804); color: #ff8a6a; border-color: transparent; }
 .ip1-build .hx-skills .pol { background: #eef3e8; color: #3f5a2f; }
