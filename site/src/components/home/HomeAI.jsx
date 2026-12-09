@@ -910,11 +910,12 @@ function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
      4 · three-photo mosaic next to the points, the example as a strip underneath
      5 · as 2, with the team-around-the-table photo (DSC06553)
      6 · as 3, with the example card on the left and the office caption on the right
-     7 · as 6, with the team-in-the-meeting-box photo (DSC06560) */
+     7 · as 6, with the team-in-the-meeting-box photo (DSC06560)
+     8 · as 3, with the colleague-at-her-desk wide photo (DSC06541) */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  const v = usePreviewVariant('why', 7);
+  const v = usePreviewVariant('why', 8);
   usePhotoParallax(ref, v);
   const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
   const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
@@ -936,12 +937,12 @@ function AiWhy() {
       <div className="wyB-r"><WyHead />{list}<WyExample ex={ex} lite flow={false} /></div>
     </div>
   );
-  else if (v === 3 || v === 6 || v === 7) body = (
+  else if (v === 3 || v === 6 || v === 7 || v === 8) body = (
     <>
       <div className="wyC-top"><WyHead />{list}</div>
-      <div className={'wyC-band' + (v >= 6 ? ' wyC-band--l' : '')}>
-        {v === 7
-          ? <Photo src="asterweg-office-team" alt={team} className="wyC-ph" pos="70% 55%" cap={OFFICE_CAP()} />
+      <div className={'wyC-band' + (v === 6 || v === 7 ? ' wyC-band--l' : '')}>
+        {v === 7 ? <Photo src="asterweg-office-team" alt={team} className="wyC-ph" pos="70% 55%" cap={OFFICE_CAP()} />
+          : v === 8 ? <Photo src="asterweg-office-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} className="wyC-ph" pos="50% 55%" cap={OFFICE_CAP()} />
           : <Photo src="asterweg-office-wide" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyC-ph" pos="50% 55%" cap={OFFICE_CAP()} />}
         <WyExample ex={ex} lite />
       </div>
