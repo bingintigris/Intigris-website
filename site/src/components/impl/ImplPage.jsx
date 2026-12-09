@@ -235,40 +235,26 @@ function FracBlock({ F, onCta }) {
     </div>
   );
 }
-/* TEMP preview switch: ?<key>=1..n picks a variation (0 = the current design) */
-function usePreviewVariant(key, max) {
-  const [v, setV] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(window.location.search).get(key); if (n >= 1 && n <= max) setV(n); }, []);
-  return v;
-}
-/* AI workplace section. Orange variations (Bing 2026-12-09, TEMP switch ?wp=1..4; no switch = the current cream section):
-     1 · coral sheet, cream checklist cards, cream bridge
-     2 · coral with a light that follows the mouse, glass checklist chips, photo card in a cream frame, dark bridge
-     3 · editorial: numbered checklist rows with cream lines, a slow outlined 'Claude · ChatGPT · Copilot' band
-     4 · two-tone: coral above, cream below, the photo card bridges both; dark checklist cards */
+/* AI workplace, final (Bing 2026-12-09, 'WP 1'): an orange sheet (the site's coral gradient), cream heading with
+   dark-brown highlight, cream checklist cards with dark ticks, the Frac 2 photo card, a cream Agentforce bar.
+   The other orange variations (glass, editorial, two-tone): git b2390be. */
 function V1Lead({ onCta }) {
   const ref = useRef(null);
   const W = WORKPLACE(), F = FRAC(), B = BRIDGE();
-  const v = usePreviewVariant('wp', 4);
   useGsap(ref, ({ gsap }) => {
-    /* fromTo + clearProps + once: the rows always land, also after the preview switch re-renders them */
     gsap.fromTo('.ip1-wp li', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .7, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.ip1-wp', start: 'top 80%', once: true } });
   });
-  const tools = [...W.tools, ...W.tools, ...W.tools, ...W.tools];
   return (
-    <section id="ip-workplace" className={'hx-sheet hx-light hx-light--2 hx-run ip1-lead' + (v ? ' ipw ipw' + v : '')} ref={ref} onPointerMove={v === 2 ? spot : undefined}>
+    <section id="ip-workplace" className="hx-sheet hx-light hx-run ip1-lead ipw" ref={ref}>
       <div className="container-wide">
         <div className="ip1-wp">
           <Head eyebrow={W.eyebrow} a={W.a} b={W.b} lede={W.lede} />
-          <ul>{W.li.map((l, i) => <li key={l}>{v === 3 ? <span className="ipw-n hx-mono">{String(i + 1).padStart(2, '0')}</span> : <span><Ico k="check" /></span>}{l}</li>)}</ul>
+          <ul>{W.li.map((l) => <li key={l}><span><Ico k="check" /></span>{l}</li>)}</ul>
         </div>
-        {v === 3 && <div className="ipw3-tools" aria-hidden="true"><div>{tools.map((t, i) => <span key={i}>{t}<i>·</i></span>)}</div><div>{tools.map((t, i) => <span key={i}>{t}<i>·</i></span>)}</div></div>}
-        <div className="ipw-lower">
-          <FracBlock F={F} onCta={onCta} />
+        <FracBlock F={F} onCta={onCta} />
         <div className="hx-bridge">
           <div><span className="hx-mono hx-tag">{B.tag}</span><b>{B.a} <em>{B.b}</em></b><p>{B.p}</p></div>
           <div className="hx-bridge-actions"><a className="hx-btn hx-btn--dark" href={B.href}>{B.btn} <Arrow /></a></div>
-        </div>
         </div>
       </div>
     </section>
@@ -399,48 +385,14 @@ const V1_CSS = `
 @media (max-width: 560px) { .fr-glass b { font-size: 18px; } .fr-glass div { padding: 10px; } .fr-glass span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .fr { opacity: 1 !important; transform: none !important; } .fr-chip i { animation: none; } }
 
-/* ===== AI workplace on orange: TEMP variations ?wp=1..4 (Bing 2026-12-09) ===== */
-/* shared: the site's coral gradient (as the Agentris ladder), cream heading, dark-brown highlights */
-.hx-sheet.ipw { position: relative; isolation: isolate; overflow: clip; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
+/* ===== AI workplace on orange, final ('WP 1', Bing 2026-12-09) ===== */
+.hx-sheet.ipw { position: relative; isolation: isolate; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
 .ipw .ip1-wp .hx-eyebrow { color: var(--intigris-dark-brown, #402301); }
-.ipw1 .hx-bridge, .ipw4 .hx-bridge { color: var(--hx-ink, #2a1708); }
-.ipw .hx-lede { font-weight: 450; }
 .ipw .hx-h2 { color: #fcf7eb; }
 .ipw .hx-h2 em { color: var(--intigris-dark-brown, #402301); }
-.ipw .hx-lede { color: rgba(252,247,235,.9); }
+.ipw .hx-lede { color: rgba(252,247,235,.9); font-weight: 450; }
+.ipw .ip1-wp li { background: #fcf7eb; border-color: transparent; box-shadow: 0 22px 44px -30px rgba(110,28,0,.7); }
+.ipw .ip1-wp li span { background: var(--intigris-dark-brown, #402301); }
 .ipw .hx-frac { box-shadow: 0 50px 100px -40px rgba(90,22,0,.65); }
-.ipw .hx-bridge { border: 0; }
-/* 1 · cream cards */
-.ipw1 .ip1-wp li { background: #fcf7eb; border-color: transparent; box-shadow: 0 22px 44px -30px rgba(110,28,0,.7); }
-.ipw1 .ip1-wp li span { background: var(--intigris-dark-brown, #402301); }
-.ipw1 .hx-bridge { background: #fcf7eb; box-shadow: 0 30px 60px -40px rgba(110,28,0,.6); }
-/* 2 · glass + a light that follows the mouse, framed photo card, dark bridge */
-.ipw2::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(560px circle at var(--mx, 75%) var(--my, 18%), rgba(255,232,214,.38), transparent 62%); transition: background .2s; }
-.ipw2 .ip1-wp li { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.3); color: #fff; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
-.ipw2 .ip1-wp li span { background: #fcf7eb; color: var(--intigris-coral); }
-.ipw2 .hx-frac { box-shadow: 0 0 0 8px rgba(252,247,235,.92), 0 60px 110px -40px rgba(90,22,0,.7); }
-.ipw2 .fr { margin-top: 34px; }
-.ipw2 .hx-bridge { margin-top: 30px; background: #1a120d; color: #fcf7eb; }
-.ipw2 .hx-bridge p { color: rgba(252,247,235,.7); }
-.ipw2 .hx-bridge .hx-btn { background: #fcf7eb; color: var(--hx-ink); }
-/* 3 · editorial rows + an outlined tools band */
-.ipw3 .ip1-wp ul { gap: 0; }
-.ipw3 .ip1-wp li { padding: 18px 4px; border: 0; border-top: 1px solid rgba(252,247,235,.4); border-radius: 0; background: none; color: #fcf7eb; font-size: 18px; }
-.ipw3 .ip1-wp li:last-child { border-bottom: 1px solid rgba(252,247,235,.4); }
-.ipw3 .ip1-wp li .ipw-n { flex: none; width: 34px; height: auto; border-radius: 0; background: none; color: var(--intigris-dark-brown, #402301); font-size: 13px; letter-spacing: .1em; }
-.ipw3-tools { display: flex; overflow: hidden; margin: clamp(8px, 2vw, 24px) calc(50% - 50vw) clamp(28px, 4vw, 52px); white-space: nowrap; }
-.ipw3-tools > div { flex: none; display: flex; animation: ipwMarquee 40s linear infinite; }
-.ipw3-tools span { font-size: clamp(64px, 9vw, 140px); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; color: transparent; -webkit-text-stroke: 1.5px rgba(252,247,235,.65); padding-right: .35em; }
-.ipw3-tools i { font-style: normal; padding-left: .35em; -webkit-text-stroke: 0; color: var(--intigris-dark-brown, #402301); }
-@keyframes ipwMarquee { to { transform: translateX(-100%); } }
-.ipw3 .hx-bridge { background: rgba(255,255,255,.1); border: 1px solid rgba(252,247,235,.4); color: #fcf7eb; }
-.ipw3 .hx-bridge .hx-tag, .ipw3 .hx-bridge b em { color: var(--intigris-dark-brown, #402301); }
-.ipw3 .hx-bridge p { color: rgba(252,247,235,.88); }
-/* 4 · two-tone: cream floor behind the lower half of the photo card */
-.ipw4 .ip1-wp li { background: #2a1708; border-color: transparent; color: #fcf7eb; }
-.ipw4 .ipw-lower { position: relative; }
-.ipw4 .ipw-lower::before { content: ''; position: absolute; z-index: -1; left: 50%; width: 100vw; transform: translateX(-50%); top: 280px; bottom: -400px; background: var(--hx-paper-2); }
-.ipw4 .hx-bridge { background: rgba(255,255,255,.75); border: 1px solid rgba(42,23,8,.1); }
-@media (max-width: 960px) { .ipw4 .ipw-lower::before { top: 46%; } }
-@media (prefers-reduced-motion: reduce) { .ipw3-tools > div { animation: none; } }
+.ipw .hx-bridge { border: 0; color: var(--hx-ink, #2a1708); background: #fcf7eb; box-shadow: 0 30px 60px -40px rgba(110,28,0,.6); }
 `;
