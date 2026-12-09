@@ -2,7 +2,7 @@
 import React from 'react';
 import { getLang, tx } from '../../lib/i18n.js';
 import { TrustedVelocity, TvStyles } from '../../components/home/TrustedVariants.jsx';
-import { useSfVariant, SfBg, SfSide, SF_HERO_CSS } from './SfHeroVariants.jsx'; /* TEMP ?sfh=1..8 (Bing 2026-12-09) */
+import { useSfVariant, SfBg, SfSide, SfStatsRow, SF_HERO_CSS } from './SfHeroVariants.jsx'; /* TEMP ?sfh=1..8 (Bing 2026-12-09) */
 // Hero.jsx, Bold stacked headline + warm editorial composition right.
 // Exposes: window.SiteHero
 
@@ -195,9 +195,10 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
               <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>{tx('Smarten up', 'Maak je')}</span></span>
               <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>
                 {tx('your ', '')}
-                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark || [1, 3, 4].includes(sv) ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
+                <RotatingWord words={HERO_INDUSTRIES} idx={idx} color={dark || [1, 3, 4, 9].includes(sv) ? 'var(--intigris-coral)' : 'var(--intigris-dark-brown)'} />
               </span></span>
             </h1>
+            {sv === 9 && <SfStatsRow tx={tx} />}
           </div>
 
           {/* Right, glassy credentials cell, bottom-aligned */}

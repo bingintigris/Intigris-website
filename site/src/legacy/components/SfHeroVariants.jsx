@@ -8,7 +8,8 @@
      5 · bento: a 2x2 of photo, two stat tiles and a rating tile
      6 · live CRM: an opportunity card whose stages advance to Closed Won, plus a Field Service toast
      7 · word-matched: a card that changes with the rotating word (what we do for Sales, Field Service, ...)
-     8 · split screen: coral on the left, a tall office photo filling the right half */
+     8 · split screen: coral on the left, a tall office photo filling the right half
+     9 · as 1, the stats in one row under the headline; right: Summit Partner badge above the live CRM card (Bing) */
 import React from 'react';
 
 const { useState, useEffect, useRef } = React;
@@ -17,7 +18,7 @@ const PH = (n) => '/assets/photos/office/' + n + '.webp';
 /* ?sfh=n, read after mount so the server render stays the default */
 export function useSfVariant() {
   const [v, setV] = useState(0);
-  useEffect(() => { const n = +new URLSearchParams(window.location.search).get('sfh'); if (n >= 1 && n <= 8) setV(n); }, []);
+  useEffect(() => { const n = +new URLSearchParams(window.location.search).get('sfh'); if (n >= 1 && n <= 9) setV(n); }, []);
   return v;
 }
 
@@ -46,7 +47,7 @@ export function SfBg({ v }) {
   }, [v]);
   return (
     <div ref={ref} className="sfb" aria-hidden="true">
-      {v === 1 && <><img src={PH('asterweg-office-team')} alt="" className="sfb1-ph" /><span className="sfb1-tint" /></>}
+      {(v === 1 || v === 9) && <><img src={PH('asterweg-office-team')} alt="" className="sfb1-ph" /><span className="sfb1-tint" /></>}
       {v === 2 && <>{[0, 1, 2, 3, 4].map((i) => <span key={i} className={'sfb2-cloud c' + i} />)}</>}
       {v === 3 && <><span className="sfb3-glow" /><span className="sfb3-word">salesforce</span></>}
       {v === 4 && <span className="sfb4-dots" />}
@@ -93,6 +94,11 @@ function CrmCard({ tx }) {
   );
 }
 
+/* 9: the three stats in one row under the headline */
+export function SfStatsRow({ tx }) {
+  return <div className="sfr">{STATS(tx).map(([n, l, star]) => <div key={l}><Num n={n} star={star} /><span>{l}</span></div>)}</div>;
+}
+
 export function SfSide({ v, tx, idx = 0 }) {
   const S = STATS(tx);
   if (v === 1 || v === 3) return (
@@ -120,6 +126,12 @@ export function SfSide({ v, tx, idx = 0 }) {
     </div>
   );
   if (v === 6) return <CrmCard tx={tx} />;
+  if (v === 9) return (
+    <div className="sfs9">
+      <img className="sfs9-badge" src="/assets/salesforce-summit-partner.webp" alt={tx('Salesforce Summit Partner', 'Salesforce Summit Partner')} />
+      <CrmCard tx={tx} />
+    </div>
+  );
   if (v === 7) {
     const W = WORDCARD(tx);
     return (
@@ -229,6 +241,17 @@ export const SF_HERO_CSS = `
 .sfs7-bar { display: flex; gap: 5px; margin-top: 8px; }
 .sfs7-bar i { flex: 1; height: 3px; border-radius: 3px; background: rgba(64,35,1,.12); }
 .sfs7-bar i.on { background: var(--intigris-coral); }
+/* 9 · office duotone, stats row under the headline, badge + CRM card on the right */
+.sf-hero.sfv9 { background: #2a1405; }
+.sfr { display: flex; align-items: stretch; margin-top: clamp(28px, 4vh, 44px); color: #fcf7eb; animation: sfIn .9s .4s cubic-bezier(.22,.61,.36,1) both; }
+.sfr > div { display: grid; gap: 4px; padding: 0 clamp(18px, 2.4vw, 34px); border-left: 1px solid rgba(252,247,235,.35); }
+.sfr > div:first-child { padding-left: 0; border-left: 0; }
+.sfr b { font-size: clamp(32px, 3vw, 44px); font-weight: 500; letter-spacing: -.03em; line-height: 1; }
+.sfr span { font-size: 13.5px; color: rgba(252,247,235,.78); }
+.sfs9 { display: flex; flex-direction: column; align-items: flex-end; gap: 18px; justify-self: end; width: 100%; max-width: 420px; animation: sfIn .9s .3s cubic-bezier(.22,.61,.36,1) both; }
+.sfs9-badge { width: 112px; height: auto; filter: drop-shadow(0 12px 26px rgba(0,0,0,.5)); }
+.sfs9 .sfs6 { animation: none; max-width: none; }
+@media (max-width: 620px) { .sfr > div { padding: 0 12px; } .sfr b { font-size: 26px; } .sfr span { font-size: 11.5px; } .sfs9 { align-items: flex-start; } .sfs9-badge { width: 88px; } }
 /* stars on coral: cream instead of coral */
 .sfs2-stats b i, .sfs5-t.t2 b i { color: #fcf7eb; }
 /* 4 on cream: the transparent header and the switcher go dark while this variation is shown */
@@ -249,5 +272,5 @@ body:has(.sfv4) header [class*="lang"], body:has(.sfv4) header a[href="#"] { bor
   .sfb8-ph { width: 100%; top: auto; height: 38%; border-radius: 0 0 clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px); opacity: .9; }
   .sfb3-word { font-size: 34vw; }
 }
-@media (prefers-reduced-motion: reduce) { .sfb2-cloud, .sfs2 > span, .sfs-col, .sfs2, .sfs4, .sfs5, .sfs6, .sfs7 { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sfr, .sfs9, .sfb2-cloud, .sfs2 > span, .sfs-col, .sfs2, .sfs4, .sfs5, .sfs6, .sfs7 { animation: none; } }
 `;
