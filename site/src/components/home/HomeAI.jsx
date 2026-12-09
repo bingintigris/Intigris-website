@@ -913,11 +913,12 @@ function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
      7 · as 6, with the team-in-the-meeting-box photo (DSC06560)
      8 · as 3, with the colleague-at-her-desk wide photo (DSC06541)
      9 · as 4, mosaic of two portraits on top (DSC06542, DSC06529) and one landscape below (DSC06532)
-     10 · as 9, two landscapes stacked: DSC06579 on top, DSC06532 below */
+     10 · as 9, two landscapes stacked: DSC06579 on top, DSC06532 below, in one white card
+     11-14 · card layouts for those two photos: seamless block · dark frame with caption bar · overlapping · side by side */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  const v = usePreviewVariant('why', 10);
+  const v = usePreviewVariant('why', 14);
   /* no scroll parallax in this section (Bing 2026-12-09): the photos stay still, only the one-time reveal */
   const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
   const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
@@ -950,19 +951,22 @@ function AiWhy() {
       </div>
     </>
   );
-  else if (v === 9 || v === 10) body = (
+  else if (v >= 9) body = (
     <>
       <div className="wy1 wyD">
         <div className="wy1-l"><WyHead />{list}</div>
-        <div className={'wyD-grid wyD-grid--9' + (v === 10 ? ' wyD-card' : '')}>
-          {v === 10
-            ? <Photo src="asterweg-office-desks" alt={tx('Colleagues at work in our office', 'Collega’s aan het werk in ons kantoor')} className="wyD-wide" pos="50% 60%" />
-            : <>
-              <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 62%" />
-              <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 70%" />
-            </>}
-          <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyD-wide" pos="50% 60%" cap={OFFICE_CAP()} />
-        </div>
+        {v === 9
+          ? <div className="wyD-grid wyD-grid--9">
+            <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 62%" />
+            <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 70%" />
+            <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyD-wide" pos="50% 60%" cap={OFFICE_CAP()} />
+          </div>
+          /* 10-14: the same two landscapes (DSC06579 + DSC06532) in five card layouts */
+          : <div className={'wyD-grid wyD-grid--9 wyD-two wyD-c' + v + (v === 10 ? ' wyD-card' : '')}>
+            <Photo src="asterweg-office-desks" alt={tx('Colleagues at work in our office', 'Collega’s aan het werk in ons kantoor')} pos={v === 14 ? '60% 50%' : '50% 60%'} />
+            {v === 12 && <div className="wyD-bar hx-mono"><i />{OFFICE_CAP()}</div>}
+            <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} pos={v === 14 ? '76% 55%' : '50% 60%'} cap={v === 12 ? undefined : OFFICE_CAP()} />
+          </div>}
       </div>
       <div className="wyD-ex"><WyExample ex={ex} lite /></div>
     </>
@@ -987,7 +991,7 @@ function AiWhy() {
     </div>
   );
   return (
-    <section id="ai-why" className={'hx-sheet hx-light wy hx-reveal' + (v === 10 ? ' wy--tight' : '') + (inV ? ' in' : '')} ref={ref}>
+    <section id="ai-why" className={'hx-sheet hx-light wy hx-reveal' + (v >= 10 ? ' wy--tight' : '') + (inV ? ' in' : '')} ref={ref}>
       <div className="container-wide">{body}</div>
     </section>
   );
@@ -1636,6 +1640,30 @@ const WHY_CSS = `
 .wyD-card > .hx-photo:last-child { border-radius: 0 0 22px 22px; border-top: 3px solid #fff; }
 .hx-reveal .wyD-card { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform 1s cubic-bezier(.22,.61,.36,1); }
 .hx-reveal.in .wyD-card { opacity: 1; transform: none; }
+/* 10-14 · shared: two landscapes, each full width, the block fades in once (no clip reveal per photo) */
+.wyD-two > .hx-photo { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.hx-reveal .wyD-two > .hx-photo, .hx-reveal.in .wyD-two > .hx-photo { clip-path: none; }
+.hx-reveal .wyD-two { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform 1s cubic-bezier(.22,.61,.36,1); }
+.hx-reveal.in .wyD-two { opacity: 1; transform: none; }
+/* 11 · seamless: one rounded block, a thin cream line between */
+.wyD-grid.wyD-c11 { gap: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px -50px rgba(42,23,8,.55); }
+.wyD-c11 > .hx-photo { border-radius: 0; box-shadow: none; }
+.wyD-c11 > .hx-photo + .hx-photo { border-top: 3px solid var(--hx-paper); }
+/* 12 · dark frame, the caption as the separator */
+.wyD-grid.wyD-c12 { gap: 0; padding: 8px; border-radius: 30px; background: #1a120d; box-shadow: 0 40px 80px -40px rgba(14,8,4,.6); }
+.wyD-c12 > .hx-photo { border-radius: 22px; box-shadow: none; }
+.wyD-bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 12px 12px; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: rgba(252,247,235,.78); white-space: nowrap; }
+.wyD-bar i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--intigris-coral); box-shadow: 0 0 10px rgba(255,95,54,.8); }
+.wyD-bar::after { content: ''; flex: 1; height: 1px; background: rgba(252,247,235,.2); }
+/* 13 · overlapping: two photos offset left and right */
+.wyD-grid.wyD-c13 { gap: 0; }
+.wyD-two.wyD-c13 > .hx-photo { width: 80%; aspect-ratio: 4 / 3; }
+.wyD-c13 > .hx-photo:first-child { justify-self: start; }
+.wyD-c13 > .hx-photo:last-child { justify-self: end; margin-top: -14%; border: 8px solid var(--hx-paper); border-radius: 34px; box-shadow: 0 40px 80px -40px rgba(42,23,8,.6); }
+/* 14 · side by side: one card split down the middle */
+.wyD-grid.wyD-c14 { grid-template-columns: 1fr 1fr; gap: 0; border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px -50px rgba(42,23,8,.55); }
+.wyD-two.wyD-c14 > .hx-photo { grid-column: auto; aspect-ratio: 2 / 3; border-radius: 0; box-shadow: none; }
+.wyD-c14 > .hx-photo + .hx-photo { border-left: 3px solid var(--hx-paper); }
 .wyD-ex { margin-top: clamp(32px, 4vw, 56px); }
 .wyD-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); row-gap: 14px; align-items: center; }
 .wyD-ex .wy-tag, .wyD-ex h3, .wyD-ex .wy-flow { grid-column: 1; }
