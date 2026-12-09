@@ -52,7 +52,33 @@ import { SiteContactSheet } from '../components/ContactSheet.jsx';
           });
         }
         const hero = doc.querySelector('.hx-hero, .sf-hero');
-        const go = () => { win.__modeSwitchAt = Date.now(); setMode(m); };
+        /* Bing 2026-12-09: a soft colour crossfade between the two heroes. At the swap, a still copy of the outgoing
+           hero (its content already slid out) stays on top and fades away over ~1.1 s while the new hero's
+           headline rises in underneath, so dark AI <-> warm Salesforce blend instead of cutting. */
+        const go = () => {
+          let veil = null;
+          if (hero && !reduce && doc.body) {
+            const r = hero.getBoundingClientRect();
+            veil = hero.cloneNode(true);
+            veil.setAttribute('aria-hidden', 'true');
+            veil.removeAttribute('id');
+            veil.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
+            veil.querySelectorAll('a, button').forEach((el) => el.setAttribute('tabindex', '-1'));
+            /* only the colour blends: the copy keeps its background layers, its text and cards are hidden */
+            veil.querySelectorAll(':scope > .container-wide, :scope > .hx-agent').forEach((el) => { el.style.visibility = 'hidden'; });
+            Object.assign(veil.style, {
+              position: 'absolute', left: (r.left + win.scrollX) + 'px', top: (r.top + win.scrollY) + 'px',
+              width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '5', pointerEvents: 'none',
+              opacity: '1', transition: 'opacity 1.1s cubic-bezier(.4,0,.2,1)',
+            });
+            doc.body.appendChild(veil);
+          }
+          win.__modeSwitchAt = Date.now(); setMode(m);
+          if (veil) {
+            win.requestAnimationFrame(() => win.requestAnimationFrame(() => { veil.style.opacity = '0'; }));
+            setTimeout(() => veil.remove(), 1300);
+          }
+        };
         if (hero && !reduce && hero.getBoundingClientRect().bottom > 0) { hero.classList.add('is-leaving'); setTimeout(go, 300); }
         else go();
       };
