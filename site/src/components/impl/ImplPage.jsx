@@ -100,10 +100,23 @@ function ImplHero({ onCta }) {
 }
 
 
+/* TEMP preview switch: ?<key>=1..n picks a variation (0 = the current design) */
+function usePreviewVariant(key, max) {
+  const [v, setV] = useState(0);
+  useEffect(() => { const n = +new URLSearchParams(window.location.search).get(key); if (n >= 1 && n <= max) setV(n); }, []);
+  return v;
+}
+
 /* ---------- what we build: bento of live mini UIs ---------- */
+/* Colourways (Bing 2026-12-09, TEMP switch ?wb=1..4; cream background stays; no switch = white cards, sand panels):
+     1 · dark cards, dark-brown panels, cream text
+     2 · white cards, coral panels
+     3 · soft peach: peach cards, deeper peach panels, dark icon tiles
+     4 · white cards, dark 'screen' panels with a coral glow */
 function V1Build() {
   const ref = useRef(null);
   const B = BUILD();
+  const v = usePreviewVariant('wb', 4);
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
   useGsap(ref, ({ gsap }) => {
@@ -111,7 +124,7 @@ function V1Build() {
     gsap.fromTo('.hx-bento-card', { y: 70, opacity: 0, scale: .96 }, { y: 0, opacity: 1, scale: 1, duration: 1, stagger: .08, ease: 'power3.out', clearProps: 'transform,translate,scale,opacity', scrollTrigger: { trigger: '.hx-bento', start: 'top 82%', once: true } });
   });
   return (
-    <section id="ip-build" className="hx-sheet hx-light hx-build ip1-build" ref={ref}>
+    <section id="ip-build" className={'hx-sheet hx-light hx-build ip1-build' + (v ? ' wb wb' + v : '')} ref={ref}>
       <div className="container-wide">
         <Head eyebrow={tx('WHAT WE BUILD', 'WAT WE BOUWEN')} a={tx('System-independent,', 'Systeemonafhankelijk,')} b={tx('built on what you have.', 'gebouwd op wat je hebt.')}
           lede={tx('Six things we build, in your own environment and with the tools you already pay for.', 'Zes dingen die we bouwen, in je eigen omgeving en met de tools waar je al voor betaalt.')} />
@@ -245,7 +258,7 @@ function V1Lead({ onCta }) {
     gsap.fromTo('.ip1-wp li', { x: -20, opacity: 0 }, { x: 0, opacity: 1, duration: .7, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: '.ip1-wp', start: 'top 80%', once: true } });
   });
   return (
-    <section id="ip-workplace" className="hx-sheet hx-light hx-run ip1-lead ipw" ref={ref}>
+    <section id="ip-workplace" className="hx-sheet hx-light hx-run ip1-lead ipw" ref={ref} onPointerMove={spot}>
       <div className="container-wide">
         <div className="ip1-wp">
           <Head eyebrow={W.eyebrow} a={W.a} b={W.b} lede={W.lede} />
@@ -385,8 +398,32 @@ const V1_CSS = `
 @media (max-width: 560px) { .fr-glass b { font-size: 18px; } .fr-glass div { padding: 10px; } .fr-glass span { font-size: 11.5px; } }
 @media (prefers-reduced-motion: reduce) { .fr { opacity: 1 !important; transform: none !important; } .fr-chip i { animation: none; } }
 
+/* ===== What we build: TEMP colourways ?wb=1..4 (Bing 2026-12-09), cream background stays ===== */
+/* 1 · dark cards */
+.wb1 .hx-bento-card { background: #1f150e; border-color: rgba(252,247,235,.06); box-shadow: 0 40px 70px -46px rgba(42,23,8,.8); }
+.wb1 .hx-bento-visual { background: radial-gradient(120% 90% at 85% 0%, rgba(255,95,54,.22), transparent 60%), #2c1d13; }
+.wb1 .hx-bento-text h3 { color: #fcf7eb; }
+.wb1 .hx-bento-text p { color: rgba(252,247,235,.66); }
+.wb1 .hx-ico { background: rgba(255,95,54,.16); color: #ff8a6a; }
+/* 2 · white cards, coral panels */
+.wb2 .hx-bento-visual { background: radial-gradient(90% 80% at 90% 0%, rgba(255,196,160,.55), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 50%, #e0501f 100%); }
+.wb2 .hx-ico { background: var(--intigris-coral); color: #fff; }
+/* 3 · soft peach */
+.wb3 .hx-bento-card { background: #fde6da; border-color: rgba(217,72,31,.12); box-shadow: 0 30px 60px -48px rgba(150,50,10,.55); }
+.wb3 .hx-bento-visual { background: linear-gradient(180deg, #fbd3bf, #f8c2a8); }
+.wb3 .hx-ico { background: var(--intigris-dark-brown, #402301); color: #ffb08f; }
+.wb3 .hx-bento-text p { color: #6e4a35; }
+/* 4 · white cards, dark screen panels */
+.wb4 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.35), transparent 65%), linear-gradient(rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, #1a120d; }
+.wb4 .hx-ico { background: #1a120d; color: #ff8a6a; }
+/* loose text inside dark panels (labels, orbit lines) stays readable */
+.wb1 .hx-bento-visual, .wb4 .hx-bento-visual { color: var(--hx-ink, #2a1708); }
+.wb1 .hx-router-note, .wb4 .hx-router-note { color: rgba(252,247,235,.6); }
+
 /* ===== AI workplace on orange, final ('WP 1', Bing 2026-12-09) ===== */
 .hx-sheet.ipw { position: relative; isolation: isolate; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
+/* the WP 2 background (Bing 2026-12-09): a soft light that follows the mouse over the coral */
+.ipw::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(560px circle at var(--mx, 75%) var(--my, 18%), rgba(255,232,214,.38), transparent 62%); }
 .ipw .ip1-wp .hx-eyebrow { color: var(--intigris-dark-brown, #402301); }
 .ipw .hx-h2 { color: #fcf7eb; }
 .ipw .hx-h2 em { color: var(--intigris-dark-brown, #402301); }
