@@ -113,11 +113,12 @@ function usePreviewVariant(key, max) {
      2 · white cards, coral panels
      3 · soft peach: peach cards, deeper peach panels, dark icon tiles
      4 · white cards, dark 'screen' panels with a coral glow
-     5 · as the current design, dark hero-brown cards · 6 · as 4, the same dark cards */
+     5 · as the current design, dark hero-brown cards · 6 · as 4, the same dark cards
+     7 · orange cards, dark panels · 8 · orange cards, cream panels */
 function V1Build() {
   const ref = useRef(null);
   const B = BUILD();
-  const v = usePreviewVariant('wb', 6);
+  const v = usePreviewVariant('wb', 8);
   const span = { agent: 2, route: 1 };
   const W = WORKPLACE();
   useGsap(ref, ({ gsap }) => {
@@ -428,6 +429,13 @@ const V1_CSS = `
 .wb6 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.35), transparent 65%), linear-gradient(rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgba(252,247,235,.05) 1px, transparent 1px) 0 0 / 22px 22px, #1a120d; color: var(--hx-ink, #2a1708); }
 .wb6 .hx-router-note { color: rgba(252,247,235,.6); }
 .wb6 .hx-ico { background: rgba(255,95,54,.16); color: #ff8a6a; }
+/* 7 · orange cards, dark panels · 8 · orange cards, cream panels (as the current) */
+.wb7 .hx-bento-card, .wb8 .hx-bento-card { background: radial-gradient(90% 80% at 100% 0%, rgba(255,196,160,.4), transparent 60%), linear-gradient(150deg, #ff8a5c 0%, var(--intigris-coral) 50%, #e0501f 100%); border-color: transparent; box-shadow: 0 40px 70px -46px rgba(150,40,0,.75); }
+.wb7 .hx-bento-text h3, .wb8 .hx-bento-text h3 { color: #fff; }
+.wb7 .hx-bento-text p, .wb8 .hx-bento-text p { color: rgba(255,250,240,.9); }
+.wb7 .hx-ico, .wb8 .hx-ico { background: var(--hx-night, #0e0804); color: #ff8a6a; }
+.wb7 .hx-bento-visual { background: radial-gradient(70% 90% at 50% 120%, rgba(255,95,54,.3), transparent 65%), var(--hx-night, #0e0804); color: var(--hx-ink, #2a1708); }
+.wb7 .hx-router-note { color: rgba(252,247,235,.6); }
 
 /* ===== AI workplace on orange, final ('WP 1', Bing 2026-12-09) ===== */
 .hx-sheet.ipw { position: relative; isolation: isolate; color: #fcf7eb; background: radial-gradient(70% 55% at 88% 0%, rgba(255,196,160,.45), transparent 60%), linear-gradient(140deg, #ff9166 0%, var(--intigris-coral) 42%, #d9481f 82%, #b23a14 100%); }
