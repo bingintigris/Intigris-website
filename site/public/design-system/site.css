@@ -29,40 +29,27 @@ section { position: relative; }
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-size: 11px;
+  gap: 8px;
+  font-size: 12px;
   text-transform: uppercase;
-  letter-spacing: var(--tracking-overline);
-  font-weight: var(--w-medium);
+  letter-spacing: .12em;
+  font-weight: 600;
   color: var(--fg-muted);
 }
+/* Bing 2026-12-09 ('EB 3'): a bold coral slash in front instead of the thin line */
 .eyebrow::before {
-  content: "";
-  display: inline-block;
-  width: 18px;
-  height: 1px;
-  background: var(--intigris-coral);
-  opacity: 1;
+  content: "/";
+  color: var(--intigris-coral);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  /* older per-page rules styled the line (width/height/background); keep the slash clean everywhere */
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
 }
 .eyebrow.eyebrow--bare::before { display: none; }
 
-/* TEMP (Bing 2026-12-09): five designs for the small label, switched with ?eb=1..5 (see Layout.astro) */
-/* 1 · soft pill: tinted capsule with a coral dot; adapts to light and dark sections via currentColor */
-html[data-eb="1"] .eyebrow { padding: 7px 13px 7px 11px; border-radius: 999px; font-size: 11.5px; letter-spacing: .08em; background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 18%, transparent); gap: 8px; }
-html[data-eb="1"] .eyebrow::before { width: 6px; height: 6px; border-radius: 50%; }
-/* 2 · editorial: sentence case, larger, a coral dot; reads like a byline, not a tag */
-html[data-eb="2"] .eyebrow { text-transform: none; font-size: 15px; letter-spacing: -.005em; font-weight: 500; gap: 9px; }
-html[data-eb="2"] .eyebrow::first-letter { text-transform: uppercase; }
-html[data-eb="2"] .eyebrow::before { width: 7px; height: 7px; border-radius: 50%; }
-/* 3 · coral slash: a bold coral "/" in front, tighter caps */
-html[data-eb="3"] .eyebrow { font-size: 12px; letter-spacing: .12em; font-weight: 600; gap: 8px; }
-html[data-eb="3"] .eyebrow::before { content: "/"; width: auto; height: auto; background: none; color: var(--intigris-coral); font-size: 15px; font-weight: 700; letter-spacing: 0; }
-/* 4 · coral stamp: a solid coral tag with cream letters */
-html[data-eb="4"] .eyebrow { padding: 6px 10px; border-radius: 6px; background: var(--intigris-coral); color: #fcf7eb !important; font-size: 11px; letter-spacing: .1em; font-weight: 600; }
-html[data-eb="4"] .eyebrow::before { display: none; }
-/* 5 · coral text with a line that runs out to the right */
-html[data-eb="5"] .eyebrow { color: var(--intigris-coral) !important; font-size: 12px; letter-spacing: .14em; font-weight: 600; flex-direction: row-reverse; gap: 14px; }
-html[data-eb="5"] .eyebrow::before { width: 56px; opacity: .55; }
 
 /* ---------- Buttons ---------- */
 .btn {

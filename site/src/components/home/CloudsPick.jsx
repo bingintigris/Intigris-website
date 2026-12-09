@@ -423,35 +423,15 @@ const CP_CSS = `
 .cp-list button:focus-visible { outline: 2px solid var(--intigris-coral); outline-offset: 2px; }
 .cp-list-name { display: flex; flex-direction: column; font-size: clamp(19px, 1.8vw, 24px); font-weight: 500; letter-spacing: -0.02em; }
 .cp-list-name small { font-size: 13px; font-weight: 500; letter-spacing: 0; opacity: .65; margin-top: 2px; }
-.cp-list--icon { border-top: 1px solid var(--border); }
-.cp-list--icon button { padding: 16px 4px; border-bottom: 1px solid var(--border); color: rgba(64,35,1,.45); }
+/* Bing 2026-12-09 ('CL 3'): the chosen row is a dark brown card, like the hero, with a coral icon tile */
+.cp-list--icon { gap: 4px; }
+.cp-list--icon button { padding: 14px 18px; border-radius: 16px; color: rgba(64,35,1,.45); }
 .cp-list--icon button .cl-ico { color: currentColor; }
-.cp-list--icon button:hover { color: rgba(64,35,1,.75); }
-.cp-list--icon button.on { color: var(--intigris-dark-brown); padding-left: 14px; }
-.cp-list--icon button.on .cl-ico { color: var(--intigris-coral); }
+.cp-list--icon button:hover:not(.on) { color: rgba(64,35,1,.75); background: rgba(64,35,1,.05); }
+.cp-list--icon button.on { background: var(--intigris-dark-brown); color: #fcf7eb; }
+.cp-list--icon button.on .cl-ico { background: var(--intigris-coral); color: #fcf7eb; box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; margin: -9px 0; }
 .cp-list--icon button::after { content: '→'; margin-left: auto; font-size: 22px; color: var(--intigris-coral); opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s; }
 .cp-list--icon button.on::after { opacity: 1; transform: none; }
-/* TEMP (Bing 2026-12-09): four designs for the selected item, switched with ?cl=1..4 */
-html[data-cl] .cp-list--icon { border-top: 0; gap: 4px; }
-html[data-cl] .cp-list--icon button { border-bottom: 0; border-radius: 16px; padding: 14px 18px; }
-html[data-cl] .cp-list--icon button.on { padding-left: 18px; }
-/* 1 · solid coral: the chosen row fills coral, cream text and icon */
-html[data-cl="1"] .cp-list--icon button:hover:not(.on) { background: rgba(255,95,54,.08); }
-html[data-cl="1"] .cp-list--icon button.on { background: var(--intigris-coral); color: #fcf7eb; box-shadow: 0 14px 30px -14px rgba(255,95,54,.7); }
-html[data-cl="1"] .cp-list--icon button.on .cl-ico, html[data-cl="1"] .cp-list--icon button.on::after { color: #fcf7eb; }
-/* 2 · coral tint + bar: a soft coral wash with a coral bar on the left */
-html[data-cl="2"] .cp-list--icon button { border-radius: 0 16px 16px 0; box-shadow: inset 0 0 0 0 var(--intigris-coral); transition: color .25s, background .25s, box-shadow .3s; }
-html[data-cl="2"] .cp-list--icon button:hover:not(.on) { background: rgba(255,95,54,.05); }
-html[data-cl="2"] .cp-list--icon button.on { background: rgba(255,95,54,.12); box-shadow: inset 4px 0 0 0 var(--intigris-coral); }
-/* 3 · dark brown card: the chosen row turns dark brown, like the hero, with a coral icon tile */
-html[data-cl="3"] .cp-list--icon button:hover:not(.on) { background: rgba(64,35,1,.05); }
-html[data-cl="3"] .cp-list--icon button.on { background: var(--intigris-dark-brown); color: #fcf7eb; }
-html[data-cl="3"] .cp-list--icon button.on .cl-ico { background: var(--intigris-coral); color: #fcf7eb; box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; margin: -9px 0; }
-/* 4 · coral outline card: white card with a coral border and a coral icon tile */
-html[data-cl="4"] .cp-list--icon button { border: 1.5px solid transparent; }
-html[data-cl="4"] .cp-list--icon button:hover:not(.on) { background: rgba(255,255,255,.55); }
-html[data-cl="4"] .cp-list--icon button.on { background: #fff; border-color: var(--intigris-coral); box-shadow: 0 16px 34px -18px rgba(64,35,1,.35); }
-html[data-cl="4"] .cp-list--icon button.on .cl-ico { background: var(--intigris-coral); color: #fcf7eb; box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; margin: -9px 0; }
 
 /* A · chaos to order */
 .cp-stage { position: relative; min-height: 520px; border-radius: 28px; background: radial-gradient(120% 90% at 80% 10%, #ffe1d6 0%, var(--intigris-paper) 55%); border: 1px solid var(--border); overflow: hidden; }
