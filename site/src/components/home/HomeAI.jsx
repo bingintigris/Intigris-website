@@ -911,11 +911,12 @@ function WyExample({ ex, tone = 'night', flow = true, lite = false }) {
      5 · as 2, with the team-around-the-table photo (DSC06553)
      6 · as 3, with the example card on the left and the office caption on the right
      7 · as 6, with the team-in-the-meeting-box photo (DSC06560)
-     8 · as 3, with the colleague-at-her-desk wide photo (DSC06541) */
+     8 · as 3, with the colleague-at-her-desk wide photo (DSC06541)
+     9 · as 4, mosaic of two portraits on top (DSC06542, DSC06529) and one landscape below (DSC06532) */
 function AiWhy() {
   const [ref, inV] = useIn(.2);
   const { pts, ex } = WHY();
-  const v = usePreviewVariant('why', 8);
+  const v = usePreviewVariant('why', 9);
   usePhotoParallax(ref, v);
   const list = <ul className="wy-list">{pts.map((x, i) => <li key={x.t} style={{ '--i': i }}><span className="wy-tick" /><div><b>{x.t}</b> {x.d}</div></li>)}</ul>;
   const team = tx('The Intigris team around the table in our office', 'Het Intigris-team aan tafel in ons kantoor');
@@ -946,6 +947,19 @@ function AiWhy() {
           : <Photo src="asterweg-office-wide" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyC-ph" pos="50% 55%" cap={OFFICE_CAP()} />}
         <WyExample ex={ex} lite />
       </div>
+    </>
+  );
+  else if (v === 9) body = (
+    <>
+      <div className="wy1 wyD">
+        <div className="wy1-l"><WyHead />{list}</div>
+        <div className="wyD-grid wyD-grid--9">
+          <Photo src="asterweg-desk" alt={tx('A colleague at work in our office', 'Een collega aan het werk in ons kantoor')} pos="40% 50%" />
+          <Photo src="asterweg-meeting-box" alt={tx('Colleagues in our glass meeting room', 'Collega’s in onze glazen vergaderruimte')} pos="45% 60%" />
+          <Photo src="asterweg-office-open" alt={tx('Our office at Asterweg 71', 'Ons kantoor aan de Asterweg 71')} className="wyD-wide" pos="50% 60%" cap={OFFICE_CAP()} />
+        </div>
+      </div>
+      <div className="wyD-ex"><WyExample ex={ex} lite /></div>
     </>
   );
   else if (v === 4) body = (
@@ -1601,6 +1615,9 @@ const WHY_CSS = `
 /* 4 · mosaic */
 .wyD-grid { display: grid; grid-template-columns: 1.05fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: clamp(440px, 44vw, 600px); }
 .wyD-a { grid-row: 1 / 3; }
+/* 9 · two portraits on top, one wide landscape across the bottom */
+.wyD-grid--9 { grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr; height: clamp(520px, 50vw, 680px); }
+.wyD-wide { grid-column: 1 / -1; }
 .wyD-ex { margin-top: clamp(32px, 4vw, 56px); }
 .wyD-ex .wy-ex { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 64px); row-gap: 14px; align-items: center; }
 .wyD-ex .wy-tag, .wyD-ex h3, .wyD-ex .wy-flow { grid-column: 1; }
