@@ -536,7 +536,7 @@ function HeroStats({ tx, glass = false, mode = 'salesforce' }) {
   const STATS = [
     mode === 'ai'
       ? { num: '15+', label: tx('Years of complex implementations', 'Jaar complexe implementaties') }
-      : { num: '15+',  label: tx('Years Salesforce partner', 'Jaar Salesforce-partner') },
+      : { num: '16+',  label: tx('Years Salesforce partner', 'Jaar Salesforce-partner') },
     { num: '300+', label: tx('Projects completed',       'Projecten opgeleverd') },
     { num: '4.5',  star: true, label: tx('Customer satisfaction', 'Klanttevredenheid') },
   ];

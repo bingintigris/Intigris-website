@@ -37,7 +37,7 @@ export function SfBg() {
 }
 
 const STATS = (tx) => [
-  ['15+', tx('Years Salesforce partner', 'Jaar Salesforce-partner')],
+  ['16+', tx('Years Salesforce partner', 'Jaar Salesforce-partner')],
   ['300+', tx('Projects completed', 'Projecten opgeleverd')],
   ['4.5', tx('Customer satisfaction', 'Klanttevredenheid'), true],
 ];

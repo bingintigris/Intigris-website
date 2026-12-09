@@ -55,6 +55,8 @@ const robotsContent = isPreview ? 'noindex, nofollow' : robots;
     window.SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt6b25lZmp5dmFlZGFvb2Rja21qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQ3MjI2OTYsImV4cCI6MjEwMDI5ODY5Nn0.FZiSfRI1OxeJhHzZvF5rhVi-xJ5ut1TgFQBPRhskv54';
   </script>
   <Fragment set:html={headExtra} />
+  <!-- TEMP (Bing 2026-12-09): design review switches. ?eb=1..5 = small label above titles, ?cl=1..4 = 'What we implement' list. Remove after the pick. -->
+  <script is:inline>(function(){var q=new URLSearchParams(location.search);['eb','cl'].forEach(function(k){var v=q.get(k);if(v)document.documentElement.setAttribute('data-'+k,v);});})();</script>
 </head>
 <body>
   <div id="root"><slot /></div>
