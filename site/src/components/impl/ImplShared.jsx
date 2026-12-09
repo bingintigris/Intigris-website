@@ -45,7 +45,7 @@ export const TOOLS = () => ['CRM', 'ERP', 'Microsoft 365', 'Google Workspace', '
 
 export const WORKPLACE = () => ({
   eyebrow: tx('THE AI WORKPLACE', 'DE AI-WERKPLEK'),
-  a: tx('Your team productive', 'Je team productief'),
+  a: tx('Increase team productivity', 'Verhoog de productiviteit van je team'),
   b: tx('with the right AI setup.', 'met de juiste AI-omgeving.'),
   lede: tx('We set up business AI environments such as Claude, ChatGPT or Copilot: with agreements on data, shared instructions, connections and skills that fit your work.',
     'We richten zakelijke AI-omgevingen in zoals Claude, ChatGPT of Copilot: met afspraken over data, gedeelde instructies, koppelingen en vaardigheden die aansluiten op je werk.'),
