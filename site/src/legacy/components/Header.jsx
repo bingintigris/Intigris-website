@@ -18,6 +18,32 @@ const HEADER_INDUSTRIES = [
   { id: 'technology',    en: 'Technology',    nl: 'Technologie',tagEn: 'A revenue platform that scales with you.',      tagNl: 'Een revenue-platform dat meegroeit.' },
 ];
 
+/* AI-ify scan: a process (three steps) with an AI spark */
+function AIifyGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="2.5" y="14" width="5" height="5" rx="1.4" /><rect x="9.5" y="14" width="5" height="5" rx="1.4" /><rect x="16.5" y="14" width="5" height="5" rx="1.4" />
+      <path d="M7.5 16.5h2M14.5 16.5h2" />
+      <path d="M12 3.5l1.1 2.6 2.6 1.1-2.6 1.1L12 10.9l-1.1-2.6-2.6-1.1 2.6-1.1z" />
+    </svg>
+  );
+}
+function WorkshopGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <rect x="3" y="3.5" width="18" height="11" rx="2" /><path d="M7 11l3-3 2.5 2L17 6.5" />
+      <circle cx="8" cy="19" r="1.6" /><circle cx="16" cy="19" r="1.6" /><path d="M12 14.5v3" />
+    </svg>
+  );
+}
+/* Implementations (Bing 2026-12-08): a wrench, same stroke family as the other AI glyphs */
+function BuildGlyph() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z" />
+    </svg>
+  );
+}
 function AIScanGlyph() {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -76,19 +102,43 @@ function ServicesMega({ onNav, tx, onEnter, onLeave, theme = 'brown' }) {
                 <div className="svc-mega-eyebrow">{tx('NEW', 'NIEUW')}</div>
                 <div className="svc-mega-title">{tx('Across the AI stack.', 'Op de hele AI-stack.')}</div>
               </div>
-              <a className="svc-mega-all" onClick={() => (win.location.href = lp("/ai-readiness-scan"))}>
+              {/* Bing 2026-12-09: the AI readiness scan left this menu; 'All services' now opens the AI Solutions home */}
+              <a className="svc-mega-all" href={lp("/")}>
                 {tx('All services', 'Alle diensten')} <span aria-hidden>→</span>
               </a>
             </div>
             <div className="svc-mega-ai">
-              <a className="svc-mega-item" onClick={() => (win.location.href = lp("/ai-readiness-scan"))}>
-                <div className="svc-mega-icon"><AIScanGlyph /></div>
+              {/* AI-ify scan (Bing 2026-12-01): the method page, steps 1-4 moved there from the AI home */}
+              <a className="svc-mega-item" href={lp("/ai-ify-scan")}>
+                <div className="svc-mega-icon"><AIifyGlyph /></div>
                 <div className="svc-mega-copy">
                   <div className="svc-mega-name">
-                    {tx('AI readiness scan', 'AI-readiness scan')}
+                    {tx('AI-ify scan', 'AI-ify-scan')}
                     <span className="svc-mega-arrow" aria-hidden>→</span>
                   </div>
-                  <div className="svc-mega-desc">{tx('See where AI can move the needle in your business.', 'Ontdek waar AI het verschil kan maken in je business.')}</div>
+                  <div className="svc-mega-desc">{tx('Map, score and upgrade your processes with AI.', 'Breng je processen in kaart, scoor ze en upgrade ze met AI.')}</div>
+                </div>
+              </a>
+              {/* Workshops (Bing 2026-12-08): the new /ai-workshops page */}
+              <a className="svc-mega-item" href={lp("/ai-workshops")}>
+                <div className="svc-mega-icon"><WorkshopGlyph /></div>
+                <div className="svc-mega-copy">
+                  <div className="svc-mega-name">
+                    {tx('Workshops', 'Workshops')}
+                    <span className="svc-mega-arrow" aria-hidden>→</span>
+                  </div>
+                  <div className="svc-mega-desc">{tx('Get your team working with AI, safely and practically.', 'Zet je team aan het werk met AI, veilig en praktisch.')}</div>
+                </div>
+              </a>
+              {/* Implementations (Bing 2026-12-08): the new /ai-implementations page */}
+              <a className="svc-mega-item" href={lp("/ai-implementations")}>
+                <div className="svc-mega-icon"><BuildGlyph /></div>
+                <div className="svc-mega-copy">
+                  <div className="svc-mega-name">
+                    {tx('Implementations', 'Implementaties')}
+                    <span className="svc-mega-arrow" aria-hidden>→</span>
+                  </div>
+                  <div className="svc-mega-desc">{tx('From idea to an agent that runs every day.', 'Van idee naar een agent die elke dag meedraait.')}</div>
                 </div>
               </a>
             </div>

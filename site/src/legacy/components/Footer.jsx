@@ -120,23 +120,28 @@ function SiteFooter({ divider }) {
     const mine = win.getComputedStyle(rootRef.current).backgroundColor;
     // A transparent block above means the body's cream shows through, which is
     // exactly the case we want to draw a line for.
-    const seeThrough = /^rgba\(0, 0, 0, 0\)$|transparent/.test(above);
+    // A gradient (e.g. the coral newsletter band) has a transparent background-color but is not see-through.
+    const hasImage = win.getComputedStyle(prev).backgroundImage !== 'none';
+    const seeThrough = !hasImage && /^rgba\(0, 0, 0, 0\)$|transparent/.test(above);
     setAutoDivider(seeThrough || above === mine);
   }, [divider]);
 
   const showDivider = divider !== undefined ? divider : autoDivider;
+  /* Column titles in the style of the new pages (Bing 2026-12-07): mono font, a small coral square, coral text.
+     Footer designs F1-F5 were tried and not chosen: git history 2a970e0. */
   const COL = (title, items) => (
     <div>
       <div style={{
-        fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase',
-        fontWeight: 600, color: 'var(--intigris-coral)',
+        fontFamily: 'var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace)',
+        fontSize: 11.5, letterSpacing: '0.14em', textTransform: 'uppercase',
+        fontWeight: 400, color: 'var(--intigris-coral)',
         marginBottom: 18,
-        display: 'inline-flex', alignItems: 'center', gap: 8,
+        display: 'inline-flex', alignItems: 'center', gap: 10,
       }}>
         <span aria-hidden style={{
-          width: 18, height: 1, background: 'var(--intigris-coral)', display: 'inline-block',
+          width: 6, height: 6, borderRadius: 2, background: 'var(--intigris-coral)', display: 'inline-block',
         }} />
-        <span style={{ color: 'var(--intigris-dark-brown)' }}>{title}</span>
+        <span>{title}</span>
       </div>
       <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {items.map((it, i) => {
@@ -205,17 +210,23 @@ function SiteFooter({ divider }) {
               Amsterdam, Noord-Holland<br/>
               {tx('The Netherlands', 'Nederland')}
             </div>
-            <div style={{
-              marginTop: 14,
-              fontSize: 16, color: 'rgba(64,35,1,0.9)', lineHeight: 1.55, fontWeight: 400,
-            }}>
-              {/* Class, not inline styles, so the :hover rule below can win. */}
-              <a href="mailto:info@intigris.nl" className="footer-email">info@intigris.nl</a>
+            <div style={{ marginTop: 22 }}>
+              {/* The email as a button, like 'Plan a call' in the coral card (Bing 2026-12-07): envelope icon, address, arrow. */}
+              <a href="mailto:info@intigris.nl" className="footer-mail-btn">
+                <svg className="footer-mail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7l8 6 8-6" />
+                </svg>
+                info@intigris.nl
+                <span className="footer-mail-arrow" aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
 
-          {COL(tx('SERVICES', 'DIENSTEN'), [{ label: 'Sales Cloud', href: lp("/quickstarts/sales-cloud") }, { label: 'Field Service', href: lp("/quickstarts/field-service") }, { label: 'Service Cloud', href: lp("/quickstarts/service-cloud") }, 'Integrations', { label: 'Agentforce', href: lp("/quickstarts/agentforce") }, 'Data 360', 'FieldBuddy', 'Experience Cloud'])}
-          {COL(tx('SOLUTIONS', 'OPLOSSINGEN'), ['Salesforce Consulting', 'Integration Development', 'Field Service Consulting', { label: tx('Salesforce Quickstarts', 'Salesforce Quickstarts'), href: lp("/quickstarts") }, 'ISA Academy'])}
+          {/* Bing 2026-12-07: AI solutions | Salesforce solutions (the former 'Services' list) | Company.
+              The former 'Solutions' column (Salesforce Consulting, Integration Development, Field Service Consulting,
+              Salesforce Quickstarts, ISA Academy) was dropped. /ai-workshops and /ai-implementations are future pages. */}
+          {COL(tx('AI SOLUTIONS', 'AI-OPLOSSINGEN'), [{ label: 'Workshops', href: lp("/ai-workshops") }, { label: tx('AI-ify scan', 'AI-ify-scan'), href: lp("/ai-ify-scan") }, { label: tx('Implementations', 'Implementaties'), href: lp("/ai-implementations") }])}
+          {COL(tx('SALESFORCE SOLUTIONS', 'SALESFORCE-OPLOSSINGEN'), [{ label: 'Sales Cloud', href: lp("/quickstarts/sales-cloud") }, { label: 'Field Service', href: lp("/quickstarts/field-service") }, { label: 'Service Cloud', href: lp("/quickstarts/service-cloud") }, 'Integrations', { label: 'Agentforce', href: lp("/quickstarts/agentforce") }, 'Data 360', 'FieldBuddy', 'Experience Cloud'])}
           {COL(tx('COMPANY', 'BEDRIJF'), [{ label: tx('About', 'Over ons'), href: lp("/company") }, { label: 'Blog', href: lp("/blog") }, { label: tx('Careers', 'Werken bij'), href: lp("/careers") }, { label: tx('Contact', 'Contact'), href: lp("/contact") }, 'LinkedIn', { label: tx('Admin', 'Admin'), href: 'https://intigris-admin.netlify.app' }])}
         </div>
 
@@ -276,6 +287,30 @@ function SiteFooter({ divider }) {
         .footer-legal a:focus-visible::after,
         .footer-email:hover::after,
         .footer-email:focus-visible::after { transform: scaleX(1); }
+        /* The email as a button (Bing 2026-12-07), like 'Plan a call' in the coral card:
+           white, the card's rounded corners, coral envelope left, arrow right; lifts on hover. */
+        .footer-mail-btn {
+          display: inline-flex; align-items: center; gap: 10px;
+          padding: 14px 20px; border-radius: 16px;
+          background: #fff; color: var(--intigris-dark-brown); text-decoration: none;
+          font-size: 15.5px; font-weight: 500;
+          box-shadow: 0 14px 30px -18px rgba(64,35,1,.45), 0 0 0 1px rgba(64,35,1,.08);
+          transition: transform .3s cubic-bezier(.22,.61,.36,1), box-shadow .3s ease;
+        }
+        .footer-mail-btn:hover, .footer-mail-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 20px 36px -16px rgba(64,35,1,.5), 0 0 0 1px rgba(255,95,54,.35); outline: none; }
+        .footer-mail-ico { width: 19px; height: 19px; flex: none; color: var(--intigris-coral); }
+        .footer-mail-btn:hover .footer-mail-ico { animation: footerMailHop .6s ease; }
+        @keyframes footerMailHop { 0%, 100% { transform: none; } 35% { transform: translateY(-3px) rotate(-8deg); } 65% { transform: translateY(1px) rotate(4deg); } }
+        .footer-mail-arrow { display: inline-block; transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+        .footer-mail-btn:hover .footer-mail-arrow { transform: translateX(5px); }
+        @media (prefers-reduced-motion: reduce) { .footer-mail-btn:hover .footer-mail-ico { animation: none; } }
+        /* (earlier email link style, no longer used) */
+        .footer-email { color: var(--intigris-coral); }
+        .footer-email::before {
+          content: ''; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px;
+          background: var(--intigris-coral); opacity: .35;
+        }
+        .footer-email::after { height: 1.5px; bottom: -3.25px; }
         /* Keyboard users get the same affordance, not a browser default outline. */
         .footer-legal a:focus-visible,
         .footer-email:focus-visible { outline: none; }

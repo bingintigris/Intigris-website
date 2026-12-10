@@ -423,12 +423,13 @@ const CP_CSS = `
 .cp-list button:focus-visible { outline: 2px solid var(--intigris-coral); outline-offset: 2px; }
 .cp-list-name { display: flex; flex-direction: column; font-size: clamp(19px, 1.8vw, 24px); font-weight: 500; letter-spacing: -0.02em; }
 .cp-list-name small { font-size: 13px; font-weight: 500; letter-spacing: 0; opacity: .65; margin-top: 2px; }
-.cp-list--icon { border-top: 1px solid var(--border); }
-.cp-list--icon button { padding: 16px 4px; border-bottom: 1px solid var(--border); color: rgba(64,35,1,.45); }
+/* Bing 2026-12-09 ('CL 3'): the chosen row is a dark brown card, like the hero, with a coral icon tile */
+.cp-list--icon { gap: 4px; }
+.cp-list--icon button { padding: 14px 18px; border-radius: 16px; color: rgba(64,35,1,.45); }
 .cp-list--icon button .cl-ico { color: currentColor; }
-.cp-list--icon button:hover { color: rgba(64,35,1,.75); }
-.cp-list--icon button.on { color: var(--intigris-dark-brown); padding-left: 14px; }
-.cp-list--icon button.on .cl-ico { color: var(--intigris-coral); }
+.cp-list--icon button:hover:not(.on) { color: rgba(64,35,1,.75); background: rgba(64,35,1,.05); }
+.cp-list--icon button.on { background: var(--intigris-dark-brown); color: #fcf7eb; }
+.cp-list--icon button.on .cl-ico { background: var(--intigris-coral); color: #fcf7eb; box-sizing: content-box; width: 20px; height: 20px; padding: 7px; border-radius: 10px; margin: -9px 0; }
 .cp-list--icon button::after { content: '→'; margin-left: auto; font-size: 22px; color: var(--intigris-coral); opacity: 0; transform: translateX(-8px); transition: opacity .25s, transform .25s; }
 .cp-list--icon button.on::after { opacity: 1; transform: none; }
 

@@ -1,0 +1,13 @@
+---
+/* EN /ai-ify-scan — AI-ify scan page (Bing 2026-12-07): Agentris ai-ify page rebuilt in the AI home design */
+import Layout from '../layouts/Layout.astro';
+import App from '../legacy/apps/AIifyScan.jsx';
+import meta from '../legacy/pages.json';
+import { setLang } from '../lib/i18n.js';
+const lang = 'en';
+setLang(lang);
+const m = meta['AIifyScan'];
+---
+<Layout lang={lang} title={m.title} description={m.description} route={m.route} robots={m.robots} headExtra={m.head} bodyExtra={m.body}>
+  <App client:load />
+</Layout>

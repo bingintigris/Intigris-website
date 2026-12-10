@@ -20,7 +20,7 @@ export const CLOUDS = () => [
     ask: tx('Deals in Excel?', 'Deals in Excel?'),
     does: tx('One pipeline for leads, deals and quotes, synced with Outlook or Gmail.', 'Eén pipeline voor leads, deals en offertes, gekoppeld aan Outlook of Gmail.'),
     result: tx('A forecast you can trust.', 'Een forecast waar je op kunt bouwen.'),
-    price: tx('Quickstart · €7,000 fixed', 'Quickstart · €7.000 vaste prijs'), href: '/quickstarts/sales-cloud',
+    price: tx('Quickstart · live in 4 weeks', 'Quickstart · live in 4 weken'), href: '/quickstarts/sales-cloud',
   },
   {
     id: 'service', name: 'Service Cloud', who: tx('For customer service', 'Voor klantenservice'),
@@ -28,7 +28,7 @@ export const CLOUDS = () => [
     ask: tx('Customers calling twice?', 'Klanten die twee keer bellen?'),
     does: tx('Every case in one console, with queues, response times and a knowledge base.', 'Elke case in één console, met wachtrijen, reactietijden en een kennisbank.'),
     result: tx('Faster answers, calmer customers.', 'Snellere antwoorden, rustigere klanten.'),
-    price: tx('Quickstart · €7,000 fixed', 'Quickstart · €7.000 vaste prijs'), href: '/quickstarts/service-cloud',
+    price: tx('Quickstart · fixed scope and price', 'Quickstart · vaste scope en prijs'), href: '/quickstarts/service-cloud',
   },
   {
     id: 'field', name: 'Field Service', who: tx('For field service', 'Voor de buitendienst'),
@@ -36,7 +36,7 @@ export const CLOUDS = () => [
     ask: tx('Planning on a whiteboard?', 'Plannen op een whiteboard?'),
     does: tx('Smart scheduling and the whole job on the engineer’s phone.', 'Slim plannen en de hele klus op de telefoon van de monteur.'),
     result: tx('Fewer wasted trips, invoices the same day.', 'Minder loze ritten, dezelfde dag factureren.'),
-    price: tx('Quickstart · €13,000 fixed', 'Quickstart · €13.000 vaste prijs'), href: '/quickstarts/field-service',
+    price: tx('Quickstart · fixed scope and price', 'Quickstart · vaste scope en prijs'), href: '/quickstarts/field-service',
   },
   {
     id: 'agentforce', name: 'Agentforce', who: tx('For teams starting with AI', 'Voor teams die starten met AI'),
@@ -44,7 +44,7 @@ export const CLOUDS = () => [
     ask: tx('AI that stays a pilot?', 'AI die een pilot blijft?'),
     does: tx('AI agents that do real work on your own Salesforce data, with guardrails.', 'AI-agents die echt werk doen op je eigen Salesforce-data, met vangrails.'),
     result: tx('A working agent in two weeks.', 'Een werkende agent in twee weken.'),
-    price: tx('Kickstart · €3,950', 'Kickstart · €3.950'), href: '/quickstarts/agentforce',
+    price: tx('Kickstart · 2 weeks, fixed price', 'Kickstart · 2 weken, vaste prijs'), href: '/quickstarts/agentforce',
   },
   {
     id: 'experience', name: 'Experience Cloud', who: tx('For customers, partners & dealers', 'Voor klanten, partners & dealers'),
@@ -52,7 +52,7 @@ export const CLOUDS = () => [
     ask: tx('Answering the same mails?', 'Steeds dezelfde mails?'),
     does: tx('A portal where customers or partners log in, see their own data and arrange things themselves.', 'Een portaal waar klanten of partners inloggen, hun eigen gegevens zien en zelf dingen regelen.'),
     result: tx('Fewer calls, self-service around the clock.', 'Minder telefoontjes, 24/7 zelf regelen.'),
-    price: tx('Price on request', 'Prijs op aanvraag'), href: '/services',
+    price: tx('Scoped with you', 'Samen gescoped'), href: '/services',
   },
   {
     id: 'data', name: 'Data 360', who: tx('For data & marketing', 'Voor data & marketing'),
@@ -60,7 +60,7 @@ export const CLOUDS = () => [
     ask: tx('Five versions of one customer?', 'Vijf versies van één klant?'),
     does: tx('One customer profile combining ERP, website, service and marketing data.', 'Eén klantprofiel dat ERP-, website-, service- en marketingdata samenbrengt.'),
     result: tx('One truth for sales, service and marketing.', 'Eén waarheid voor sales, service en marketing.'),
-    price: tx('Price on request', 'Prijs op aanvraag'), href: '/services',
+    price: tx('Scoped with you', 'Samen gescoped'), href: '/services',
   },
 ];
 

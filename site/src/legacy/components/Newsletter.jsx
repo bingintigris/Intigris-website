@@ -53,62 +53,79 @@ function SiteNewsletter() {
     setStatus('done'); setEmail('');
   }
 
-  return (
-    <section style={{ background: 'var(--intigris-coral)', color: 'var(--intigris-off-white)', padding: 'clamp(48px, 6vw, 88px) 0' }}>
-      <div className="container-wide nl-grid" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 'clamp(32px, 5vw, 64px)', alignItems: 'center' }}>
-        <div>
-          <div style={{ fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', fontWeight: 600, color: 'var(--intigris-off-white)' }}>
-            {tx('NEWSLETTER', 'NIEUWSBRIEF')}
-          </div>
-          <h2 style={{ fontSize: 'clamp(34px, 4.5vw, 56px)', fontWeight: 500, letterSpacing: '-0.026em', lineHeight: 1.02, margin: '12px 0 0', color: 'var(--intigris-dark-brown)' }}>
-            {tx('Stay in the ', 'Blijf op de ')}<span style={{ fontStyle: 'italic', color: 'var(--intigris-off-white)' }}>{tx('loop.', 'hoogte.')}</span>
-          </h2>
-          <p style={{ margin: '16px 0 0', fontSize: 17, fontWeight: 500, color: 'rgba(252,247,235,0.9)', maxWidth: 440 }}>
-            {tx(
-              'Get the latest insights on new product releases, Salesforce updates, and business solutions, a few times a quarter.',
-              'Ontvang de laatste inzichten over nieuwe productreleases, Salesforce-updates en business solutions, een paar keer per kwartaal.'
-            )}
-          </p>
-        </div>
+  /* Design N6 (Bing 2026-12-07): full-width coral gradient, title left, coral glass email field right.
+     N1-N5 and the earlier coral band: git history f3d8694. The sign-up logic above is unchanged. */
+  return <NewsletterDesign email={email} setEmail={setEmail} status={status} err={err} submit={submit} />;
+}
 
-        <div>
-          {status === 'done' ? (
-            <div>
-              <div style={{ fontSize: 22, fontWeight: 500, color: 'var(--intigris-off-white)' }}>
-                {tx('You’re in. ', 'Je bent aangemeld. ')}<span aria-hidden>→</span>
-              </div>
-              <p style={{ marginTop: 8, fontSize: 15, color: 'rgba(252,247,235,0.85)' }}>
-                {tx('Thanks for subscribing, keep an eye on your inbox.', 'Bedankt voor je aanmelding, hou je inbox in de gaten.')}
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={submit}>
-              <div className="nl-form" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <input
-                  type="email" value={email} onChange={(e) => setEmail(e.target.value)}
-                  placeholder={tx('Please insert your email here', 'Vul hier je e-mailadres in')}
-                  style={{
-                    flex: 1, minWidth: 0, height: 52, borderRadius: 999, border: '1.5px solid rgba(64,35,1,0.2)',
-                    background: 'var(--intigris-off-white)', padding: '0 20px', fontFamily: 'inherit',
-                    fontSize: 16, color: 'var(--intigris-dark-brown)', outline: 'none',
-                  }}
-                />
-                <button type="submit" disabled={status === 'sending'} className="btn btn-lg"
-                  style={{ background: 'var(--intigris-dark-brown)', color: 'var(--intigris-off-white)' }}>
-                  {status === 'sending' ? tx('Subscribing…', 'Aanmelden…') : tx('Subscribe', 'Aanmelden')} <span className="arrow">→</span>
-                </button>
-              </div>
-              {status === 'error' && <div style={{ marginTop: 10, fontSize: 14, color: 'var(--intigris-off-white)', fontWeight: 500 }}>{err}</div>}
-              <div style={{ marginTop: 12, fontSize: 13, fontWeight: 500, color: 'rgba(252,247,235,0.85)' }}>
-                {tx('No spam. We respect your inbox.', 'Geen spam. We respecteren je inbox.')}
-              </div>
-            </form>
-          )}
-        </div>
+/* ---- New newsletter designs N1-N5 (Bing 2026-12-07), in the style of the new AI pages ---- */
+const NL_COPY = () => ({
+  eyebrow: tx('NEWSLETTER', 'NIEUWSBRIEF'),
+  a: tx('Stay in the ', 'Blijf op de '), b: tx('loop.', 'hoogte.'),
+  p: tx('Get the latest insights on new product releases, Salesforce updates, and business solutions, a few times a quarter.',
+    'Ontvang de laatste inzichten over nieuwe productreleases, Salesforce-updates en business solutions, een paar keer per kwartaal.'),
+  ph: tx('Your email address', 'Je e-mailadres'),
+  btn: tx('Subscribe', 'Aanmelden'), sending: tx('Subscribing…', 'Aanmelden…'),
+  note: tx('No spam. We respect your inbox.', 'Geen spam. We respecteren je inbox.'),
+  done: tx('You’re in.', 'Je bent aangemeld.'), doneP: tx('Thanks for subscribing, keep an eye on your inbox.', 'Bedankt voor je aanmelding, hou je inbox in de gaten.'),
+});
+const NlArrow = () => <span className="nlx-arrow" aria-hidden="true">→</span>;
+function NlForm({ c, email, setEmail, status, err, submit }) {
+  if (status === 'done') return <div className="nlx-done" role="status"><b>{c.done} <NlArrow /></b><span>{c.doneP}</span></div>;
+  return (
+    <form className="nlx-form" onSubmit={submit} noValidate>
+      <div className="nlx-field">
+        <label className="nlx-sr" htmlFor="nlx-email">{c.ph}</label>
+        <input id="nlx-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={c.ph} />
+        <button type="submit" disabled={status === 'sending'}>{status === 'sending' ? c.sending : c.btn} <NlArrow /></button>
       </div>
-      <style dangerouslySetInnerHTML={{ __html: `@media (max-width: 820px) { .nl-grid { grid-template-columns: 1fr !important; gap: 28px !important; } }` }} />
+      {status === 'error' && <div className="nlx-err" role="alert">{err}</div>}
+      <div className="nlx-note">{c.note}</div>
+    </form>
+  );
+}
+function NewsletterDesign(f) {
+  const c = NL_COPY();
+  return (
+    <section className="nlx">
+      <div className="container-wide nlx-row">
+        <div className="nlx-head">
+          <span className="nlx-eyebrow"><i />{c.eyebrow}</span>
+          <h2>{c.a}<em>{c.b}</em></h2>
+          <p>{c.p}</p>
+        </div>
+        <NlForm c={c} {...f} />
+      </div>
+      <style dangerouslySetInnerHTML={{ __html: NLX_CSS }} />
     </section>
   );
 }
+const NLX_CSS = `
+/* Newsletter N6 (Bing 2026-12-07): full-width coral gradient, title left, coral glass email field right */
+.nlx { --nl-coral: var(--intigris-coral, #ff5f36); --nl-ink: #2a1708; --nl-cream: var(--intigris-off-white, #fcf7eb); --nl-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  padding: clamp(64px, 8vw, 110px) 0; background: linear-gradient(120deg, #ff9166 0%, var(--nl-coral) 45%, #d9481f 85%, #b23a14 100%); color: var(--nl-cream); }
+.nlx-row { display: flex; align-items: center; justify-content: space-between; gap: clamp(24px, 4vw, 60px); }
+.nlx-head { flex: 1; }
+.nlx-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nlx-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--nl-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #402301; }
+.nlx-eyebrow i { width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
+.nlx h2 { margin: 12px 0 0; font-size: clamp(36px, 4.4vw, 60px); font-weight: 500; letter-spacing: -.045em; line-height: 1; color: inherit; }
+.nlx h2 em { font-style: normal; color: #402301; }
+.nlx-head p { margin: 16px 0 0; font-size: 17px; line-height: 1.55; max-width: 34em; opacity: .9; }
+.nlx-arrow { display: inline-block; transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+.nlx-form { flex: none; width: min(460px, 100%); }
+.nlx-field { display: flex; align-items: center; gap: 8px; padding: 6px; border-radius: 999px; background: rgba(255,255,255,.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.35), 0 20px 40px -20px rgba(110,30,0,.6); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: box-shadow .25s ease; }
+.nlx-field:focus-within { box-shadow: inset 0 1px 0 rgba(255,255,255,.6), inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.35), 0 20px 40px -20px rgba(110,30,0,.6); }
+.nlx-field input { flex: 1; min-width: 0; height: 46px; border: 0; background: none; padding: 0 16px; font: inherit; font-size: 16px; color: #fff; outline: none; }
+.nlx-field input::placeholder { color: rgba(255,255,255,.82); }
+.nlx-field button { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 500; font-size: 15px; background: #fff; color: var(--nl-ink); transition: transform .3s cubic-bezier(.22,.61,.36,1); }
+.nlx-field button:hover { transform: translateY(-1px); } .nlx-field button:hover .nlx-arrow { transform: translateX(4px); }
+.nlx-field button:disabled { opacity: .7; cursor: default; }
+.nlx-note { margin-top: 12px; font-size: 13px; opacity: .8; }
+.nlx-err { margin-top: 10px; font-size: 14px; font-weight: 500; color: #fff; }
+.nlx-done { display: grid; gap: 6px; } .nlx-done b { font-size: 24px; font-weight: 500; letter-spacing: -.02em; } .nlx-done span { font-size: 15px; opacity: .85; }
+@media (max-width: 900px) { .nlx-row { flex-direction: column; align-items: flex-start; } .nlx-field button { padding: 0 16px; } }
+`;
 
 export { SiteNewsletter };

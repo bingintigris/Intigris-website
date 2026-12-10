@@ -1,0 +1,13 @@
+---
+/* NL /nl/ai-ify-scan-inspo — previous AI-ify scan page, kept for inspiration (Bing 2026-12-07) */
+import Layout from '../../layouts/Layout.astro';
+import App from '../../legacy/apps/AIifyScanInspo.jsx';
+import meta from '../../legacy/pages.json';
+import { setLang } from '../../lib/i18n.js';
+const lang = 'nl';
+setLang(lang);
+const m = meta['AIifyScanInspo'];
+---
+<Layout lang={lang} title={m.title} description={m.description} route={m.route} robots={m.robots} headExtra={m.head} bodyExtra={m.body}>
+  <App client:load />
+</Layout>

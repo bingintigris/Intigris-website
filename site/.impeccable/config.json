@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/legacy/components/SalesShowcase.jsx"
+        ],
+        "createdAt": "2026-12-09T15:44:13.422Z",
+        "reason": "Claude triage: .sf-kcard is a mock of a Salesforce Lightning kanban card, whose left stage-colour bar is the real product UI being depicted; pre-existing, not from this session"
+      }
+    ]
+  }
+}

@@ -135,6 +135,38 @@
     "head": "",
     "body": "<script src=\"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2\"></script>\n<style>\n    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }\n    @keyframes slideRight { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }\n  </style>"
   },
+  "AIifyScanInspo": {
+    "route": "/ai-ify-scan-inspo",
+    "title": "AI-ify scan (inspiration) | Intigris",
+    "description": "Previous version of the Intigris AI-ify scan page, kept for inspiration.",
+    "robots": "",
+    "head": "",
+    "body": ""
+  },
+  "AIifyScan": {
+    "route": "/ai-ify-scan",
+    "title": "AI-ify scan | Intigris",
+    "description": "AI-ify: the Intigris 8-step method to upgrade your processes with AI. From a scan with a business case to working agents.",
+    "robots": "",
+    "head": "",
+    "body": ""
+  },
+  "AIWorkshops": {
+    "route": "/ai-workshops",
+    "title": "AI workshops | Intigris",
+    "description": "AI workshops for teams: AI foundations & AI literacy, AI process automation or a custom programme. On site or online, in Dutch or English.",
+    "robots": "",
+    "head": "<link rel=\"stylesheet\" href=\"https://unpkg.com/lenis@1.1.20/dist/lenis.css\">",
+    "body": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js\"></script>\n<script src=\"https://unpkg.com/lenis@1.1.20/dist/lenis.min.js\"></script>\n<script src=\"/components/SmoothScroll.js?v=1789080000000\"></script>"
+  },
+  "AIImplementations": {
+    "route": "/ai-implementations",
+    "title": "AI implementations | Intigris",
+    "description": "AI agents, workflow automation, AI in your existing systems, integrations and AI cost optimisation. From pilot to production, with run & improve plans you can cancel monthly.",
+    "robots": "",
+    "head": "<link rel=\"stylesheet\" href=\"https://unpkg.com/lenis@1.1.20/dist/lenis.css\">",
+    "body": "<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js\"></script>\n<script src=\"https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js\"></script>\n<script src=\"https://unpkg.com/lenis@1.1.20/dist/lenis.min.js\"></script>\n<script src=\"/components/SmoothScroll.js?v=1789080000000\"></script>"
+  },
   "Privacy": {
     "route": "/privacy",
     "title": "Privacy notice | Intigris",

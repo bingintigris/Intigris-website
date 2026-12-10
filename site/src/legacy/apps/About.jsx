@@ -99,7 +99,7 @@ import { SiteContactSheet } from '../components/ContactSheet.jsx';
 
       const STATS = [
         { v: '2009', k: tx('Founded', 'Opgericht') },
-        { v: '15+', k: tx('Years as a Salesforce partner', 'Jaar Salesforce-partner') },
+        { v: '16+', k: tx('Years as a Salesforce partner', 'Jaar Salesforce-partner') },
         { v: teamCount ? String(teamCount) : '…', k: tx('Intigrants', 'Intigranten') },
         { v: tx('Amsterdam', 'Amsterdam'), k: tx('NDSM wharf, Noord', 'NDSM-werf, Noord') },
       ];
