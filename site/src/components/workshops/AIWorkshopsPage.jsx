@@ -6,6 +6,7 @@
 /*  No prices (agreed 19-11-2026), informal 'je' in Dutch.               */
 /* ==================================================================== */
 import React, { useEffect, useRef, useState } from 'react';
+import { announceScrollShift } from '../../lib/scrollShift.js';
 import { tx } from '../../lib/i18n.js';
 import { useHeadingReveal } from '../../lib/headingReveal.js';
 import { WsBolder } from './WsBolder.jsx';
@@ -184,6 +185,7 @@ function usePinnedLab(trackRef, secRef, inV) {
       if (!above || !rh) return;
       /* the runway sat above the viewport: shift the scroll by the same amount so nothing on screen moves */
       const L = window.lenis;
+      announceScrollShift(Math.max(0, y - rh) - y); // the header must not read this as scrolling up
       if (L) { L.targetScroll -= rh; L.animatedScroll -= rh; }
       window.scrollTo(0, Math.max(0, y - rh));
       if (window.ScrollTrigger) window.ScrollTrigger.refresh();

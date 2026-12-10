@@ -532,7 +532,11 @@ function SiteHeader({ onNav, theme, overlay = false, lang = 'en', onLang, megaTh
       });
     };
     win.addEventListener('scroll', onScroll, { passive: true });
-    return () => win.removeEventListener('scroll', onScroll);
+    /* a section that played once moved the page by code (scroll correction): shift the
+       reference point by the same amount, so the header doesn't pop up or hide for it */
+    const onShift = (e) => { lastY += (e.detail && e.detail.dy) || 0; };
+    win.addEventListener('intigris:scrollshift', onShift);
+    return () => { win.removeEventListener('scroll', onScroll); win.removeEventListener('intigris:scrollshift', onShift); };
   }, []);
 
   // Header now lives on coral, per brandbook pairing, coral surface
