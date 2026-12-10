@@ -13,9 +13,11 @@ const HERO_INDUSTRIES_NL = ['Business', 'Sales', 'Field Service', 'Integraties',
 /* AI view (default, 2026-11-25): words about work instead of Salesforce clouds */
 const HERO_AI_EN = ['Business', 'Processes', 'Team', 'Workflows', 'Back office'];
 const HERO_AI_NL = ['Business', 'Processen', 'Team', 'Workflows', 'Backoffice'];
+/* Salesforce view: the tagline "Smarten up your Business." stays English on the Dutch site too
+   (Bing 2026-12-10), so its rotating words are the English ones in both languages. */
 const getHeroIndustries = (mode = 'salesforce') => (mode === 'ai'
   ? (getLang() === 'nl' ? HERO_AI_NL : HERO_AI_EN)
-  : (getLang() === 'nl' ? HERO_INDUSTRIES_NL : HERO_INDUSTRIES_EN));
+  : HERO_INDUSTRIES_EN);
 
 function SiteHero({ onCta, onSecondary, variant = 'split', mood = 'coral', mode = 'ai', onMode }) {
   const [rawIdx, setIdx] = useHeroState(0);
@@ -171,9 +173,10 @@ function HeroCinematic({ onCta, onSecondary, idx, HERO_INDUSTRIES, tx, mood = 'c
               </div>
             </div>
             <h1 className="display-stack" style={{ color: 'var(--intigris-off-white)', fontSize: 'clamp(44px, 7.4vw, 116px)' }}>
-              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>{tx('Smarten up', 'Maak je')}</span></span>
-              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }}>
-                {tx('your ', '')}
+              {/* English tagline in both languages (Bing 2026-12-10) */}
+              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }} lang="en">Smarten up</span></span>
+              <span className="hero-line-mask"><span className="hero-line" style={{ display: 'block', whiteSpace: 'nowrap' }} lang="en">
+                {'your '}
                 <RotatingWord words={HERO_INDUSTRIES} idx={idx} color="var(--intigris-coral)" />
               </span></span>
             </h1>
