@@ -17,21 +17,23 @@ export function useHeadingReveal(ref, selector = 'h2') {
   useEffect(() => {
     if (typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let ctx, alive = true, t;
-    loadGsap().then(({ gsap, ScrollTrigger, SplitText }) => {
+    /* split only after the web fonts are in, so word sizes are measured on the final font */
+    const fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    Promise.all([loadGsap(), fontsReady]).then(([{ gsap, ScrollTrigger, SplitText }]) => {
       const root = ref.current;
       if (!alive || !root || !SplitText) return;
       gsap.registerPlugin(ScrollTrigger, SplitText);
       ctx = gsap.context(() => {
         root.querySelectorAll(selector).forEach((h) => {
-          const s = SplitText.create(h, { type: 'words', mask: 'words' });
-          /* Bing 2026-11-25: descenders (y, g) were clipped by the masks on tight
-             headline line heights. Give each mask room below the baseline, cancelled
-             by a negative margin so the layout doesn't move... */
-          (s.masks || []).forEach((m) => { m.style.paddingBottom = '0.18em'; m.style.marginBottom = '-0.18em'; });
-          gsap.from(s.words, { yPercent: 120, duration: 0.9, stagger: 0.05, ease: 'power3.out',
-            scrollTrigger: { trigger: h, start: 'top 85%' },
-            /* ...and once the title is in, remove the split entirely: plain text, nothing can be cut off */
-            onComplete: () => s.revert() });
+          /* Bing 2026-12-10: titles sometimes showed clipped corners and then "flinched".
+             Cause: every word sat in its own clipping mask (overflow hidden), which cut off
+             letters that overhang their box at tight letter-spacing (W, f, y, italics), and
+             the split was reverted to plain text at the end, which re-laid out the line (the
+             jump). Now: no masks and no revert. Each word rises a little and fades in, always
+             fully visible; the end state is the same layout, so nothing moves afterwards. */
+          const s = SplitText.create(h, { type: 'words' });
+          gsap.from(s.words, { yPercent: 45, opacity: 0, duration: 0.85, stagger: 0.05, ease: 'power3.out',
+            scrollTrigger: { trigger: h, start: 'top 85%' } });
         });
       }, root);
       /* sections with pinned/sticky parts change the page height: re-measure once */
