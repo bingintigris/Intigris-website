@@ -74,7 +74,7 @@ const sc3 = {
 
 function SalesCloudV3({ onCta }) {
   useReveal();
-  const wv = useV('w'), shv = useV('sh'), stv = useV('st'); /* TEMP round 1 (Bing 2026-12-09) */
+  const wv = useV('w', 6), shv = useV('sh'), stv = useV('st'); /* TEMP rounds 1-2 (Bing 2026-12-09) */
   const S = CK_STORIES();
   return (
     <main style={{ background: 'var(--intigris-off-white)' }}>
@@ -84,7 +84,7 @@ function SalesCloudV3({ onCta }) {
         lede={tx('Salesforce Sales Cloud is the CRM where your team keeps every lead, customer, deal and forecast. No more post-its, inboxes and spreadsheets that only one person understands. We implement it, connected to the systems you already use.', 'Salesforce Sales Cloud is het CRM waarin je team elke lead, klant, deal en forecast bijhoudt. Geen post-its, inboxen en spreadsheets meer die maar één persoon snapt. Wij implementeren het, gekoppeld aan de systemen die je al gebruikt.')}
         onCta={onCta} secondary={{ href: '#start', label: tx('Ways to start', 'Manieren om te starten') }} chaos={sc3.chaos()} record={sc3.record()} />
       {wv ? <WhatItIsV v={wv} head={{ eyebrow: tx('WHAT IT IS', 'WAT HET IS'), a: tx('The CRM your sales team', 'Het CRM waar je salesteam'), b: tx('runs on.', 'op draait.') }} label={tx('With Sales Cloud', 'Met Sales Cloud')} benefits={sc3.benefits()} image={"/assets/glass-facade-clouds.jpg"} /> : <V3WhatItIs head={{ eyebrow: tx('WHAT IT IS', 'WAT HET IS'), a: tx('The CRM your sales team', 'Het CRM waar je salesteam'), b: tx('runs on.', 'op draait.') }} label={tx('With Sales Cloud', 'Met Sales Cloud')} benefits={sc3.benefits()} image={"/assets/glass-facade-clouds.jpg"} />}
-      {shv ? <StepsV v={shv} head={{ eyebrow: tx('FROM LEAD TO CLOSED DEAL', 'VAN LEAD TOT GESLOTEN DEAL'), a: tx('Six steps.', 'Zes stappen.'), b: tx('One system.', 'Eén systeem.'), lede: tx('Click a step to see what it looks like in Salesforce.', 'Klik op een stap en zie hoe het eruitziet in Salesforce.') }} /> : <V3SalesShowcase head={{ eyebrow: tx('FROM LEAD TO CLOSED DEAL', 'VAN LEAD TOT GESLOTEN DEAL'), a: tx('Six steps.', 'Zes stappen.'), b: tx('One system.', 'Eén systeem.'), lede: tx('Click a step to see what it looks like in Salesforce.', 'Klik op een stap en zie hoe het eruitziet in Salesforce.') }} />}
+      {shv ? <StepsV v={shv} head={{ eyebrow: tx('FROM LEAD TO CLOSED DEAL', 'VAN LEAD TOT GESLOTEN DEAL'), a: tx('Every deal.', 'Elke deal.'), b: tx('One system.', 'Eén systeem.'), lede: tx('Click a step to see what it looks like in Salesforce.', 'Klik op een stap en zie hoe het eruitziet in Salesforce.') }} /> : <V3SalesShowcase head={{ eyebrow: tx('FROM LEAD TO CLOSED DEAL', 'VAN LEAD TOT GESLOTEN DEAL'), a: tx('Every deal.', 'Elke deal.'), b: tx('One system.', 'Eén systeem.'), lede: tx('Click a step to see what it looks like in Salesforce.', 'Klik op een stap en zie hoe het eruitziet in Salesforce.') }} />}
       {(() => { const sw = [
         { w: tx('guessing.', 'gokken.'), d: tx('One forecast, built from the deals themselves.', 'Eén forecast, opgebouwd uit de deals zelf.') },
         { w: tx('retyping.', 'overtypen.'), d: tx('Mail, calendar and quotes logged automatically.', 'Mail, agenda en offertes automatisch vastgelegd.') },

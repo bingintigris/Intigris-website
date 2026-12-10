@@ -1,7 +1,7 @@
 /* ==================================================================== */
 /*  TEMP (Bing 2026-12-09): product-page template, round 1.             */
 /*  Three designs each for the Sales Cloud sections below the hero:     */
-/*    ?w=1..3  'What it is'   ?sh=1..3 'Six steps'   ?st=1..3 'Stop…'  */
+/*    ?w=1..6 What it is (4-6 = round 2) ?sh=1..3 Six steps ?st=1..3 Stop */
 /*  Data-driven (same props as the V3 sections), so the picked design   */
 /*  can become the template for every product page.                     */
 /* ==================================================================== */
@@ -35,9 +35,100 @@ function useInView(ref) {
 }
 
 /* ---------------- What it is ---------------- */
+/* round 2 (Bing 2026-12-09: none of W1-W3) -> W4-W6 */
+const W_ICONS = [
+  <path key="0" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c.8-3.4 3.6-5.5 7-5.5s6.2 2.1 7 5.5" />,
+  <path key="1" d="M4 5h16l-6 7.5V19l-4-2v-4.5L4 5Z" />,
+  <path key="2" d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z" />,
+  <path key="3" d="M5 20V11m5 9V5m5 15v-7m5 7V8" />,
+  <path key="4" d="M5 19 19 5m0 0h-9m9 0v9" />,
+];
+const WIcon = ({ i }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{W_ICONS[i % W_ICONS.length]}</svg>;
+const W5_PHOTOS = ['asterweg-office-team', 'asterweg-office-desks', 'asterweg-office-open'];
+
 export function WhatItIsV({ v, head, label, benefits }) {
   const ref = useRef(null);
   useInView(ref);
+  /* W5: active benefit, auto-advances every 5s, pauses on hover */
+  const [wa, setWa] = useState(0);
+  const [wp, setWp] = useState(false);
+  useEffect(() => {
+    if (v !== 5 || wp || reduced()) return undefined;
+    const t = setTimeout(() => setWa((x) => (x + 1) % benefits.length), 5000);
+    return () => clearTimeout(t);
+  }, [v, wa, wp]);
+
+  if (v === 4) return (
+    <section className="ck-section sv-w4" ref={ref}>
+      <div className="container-wide">
+        <CkHead {...head} />
+        <div className="sv-w4-stage">
+          <ul className="sv-w4-col sv-w4-col--l">
+            {benefits.slice(0, 2).map((b, i) => (
+              <li key={i} data-in style={{ '--d': (i * 0.08) + 's' }}><i>{pad(i)}</i><b>{b.t}</b><span>{b.d}</span></li>
+            ))}
+          </ul>
+          <div className="sv-w4-screen" data-in>
+            <div className="sv-w4-label">{label}</div>
+            <Illo kind="account" />
+          </div>
+          <ul className="sv-w4-col sv-w4-col--r">
+            {benefits.slice(2).map((b, i) => (
+              <li key={i} data-in style={{ '--d': ((i + 2) * 0.08) + 's' }}><i>{pad(i + 2)}</i><b>{b.t}</b><span>{b.d}</span></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <style dangerouslySetInnerHTML={{ __html: SC_SHOWCASE_CSS }} />
+    </section>
+  );
+  if (v === 5) {
+    const b = benefits[wa];
+    return (
+      <section className="ck-section sv-w5" ref={ref}>
+        <div className="container-wide sv-w5-grid" onMouseEnter={() => setWp(true)} onMouseLeave={() => setWp(false)}>
+          <div>
+            <CkHead {...head} />
+            <div className="sv-w5-label">{label}</div>
+            <ul className="sv-w5-list">
+              {benefits.map((x, i) => (
+                <li key={i}>
+                  <button type="button" className={i === wa ? 'on' : ''} aria-pressed={i === wa} onClick={() => setWa(i)} onMouseEnter={() => setWa(i)}>
+                    <i>{pad(i)}</i><b>{x.t}</b><span className="sv-w5-arrow" aria-hidden>→</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <figure className="sv-w5-photo">
+            {W5_PHOTOS.map((p, k) => <img key={p} src={PH(p)} alt="" loading="lazy" className={k === wa % W5_PHOTOS.length ? 'on' : ''} />)}
+            <figcaption key={'c' + wa}>
+              <i>{pad(wa)} / {pad(benefits.length - 1)}</i>
+              <b>{b.t}</b>
+              <p>{b.d}</p>
+              {!wp && !reduced() && <span className="sv-w5-bar" key={'b' + wa} />}
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    );
+  }
+  if (v === 6) return (
+    <section className="ck-section sv-w6" ref={ref}>
+      <div className="container-wide">
+        <CkHead {...head} />
+        <figure className="sv-w6-photo"><img src={PH('asterweg-office-open')} alt="" loading="lazy" /><figcaption>{label}</figcaption></figure>
+        <ul className="sv-w6-dock">
+          {benefits.map((b, i) => (
+            <li key={i} data-in style={{ '--d': (i * 0.07) + 's' }}>
+              <span className="sv-w6-ico"><WIcon i={i} /></span>
+              <b>{b.t}</b><span>{b.d}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
   if (v === 1) return (
     <section className="ck-section sv-w1" ref={ref}>
       <div className="container-wide">
@@ -279,6 +370,61 @@ export const CLOUD_VARIANTS_CSS = `
 .sv-w3-list b { font-size: clamp(19px, 1.7vw, 23px); font-weight: 500; letter-spacing: -.02em; }
 .sv-w3-list p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: rgba(252,247,235,.7); }
 @media (max-width: 860px) { .sv-w3 { grid-template-columns: 1fr; } .sv-w3-photo { min-height: 280px; border-radius: 0 0 32px 32px; } }
+
+/* W4 · product-led: benefits as callouts around a live Salesforce account screen */
+.sv-w4-stage { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(20px, 2.6vw, 40px); align-items: center; margin-top: clamp(36px, 4vw, 60px); }
+.sv-w4-col { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(22px, 2.6vw, 36px); }
+.sv-w4-col li { position: relative; display: grid; gap: 6px; }
+.sv-w4-col i { font-style: normal; justify-self: start; padding: 4px 10px; border-radius: 999px; background: rgba(255,95,54,.12); color: var(--intigris-coral); font-size: 11.5px; font-weight: 700; letter-spacing: .08em; }
+.sv-w4-col b { font-size: clamp(18px, 1.5vw, 21px); font-weight: 500; letter-spacing: -.018em; line-height: 1.2; color: var(--intigris-dark-brown); }
+.sv-w4-col span { font-size: 14.5px; line-height: 1.5; color: rgba(64,35,1,.66); }
+.sv-w4-col--l { text-align: right; } .sv-w4-col--l i { justify-self: end; }
+.sv-w4-col li::after { content: ''; position: absolute; top: 12px; width: clamp(12px, 1.6vw, 26px); height: 1.5px; background: var(--intigris-coral); }
+.sv-w4-col li::before { content: ''; position: absolute; top: 9px; width: 8px; height: 8px; border-radius: 50%; background: var(--intigris-coral); }
+.sv-w4-col--l li::after { right: calc(-1 * clamp(20px, 2.6vw, 40px)); } .sv-w4-col--l li::before { right: calc(-1 * clamp(20px, 2.6vw, 40px) - 4px); }
+.sv-w4-col--r li::after { left: calc(-1 * clamp(20px, 2.6vw, 40px)); } .sv-w4-col--r li::before { left: calc(-1 * clamp(20px, 2.6vw, 40px) - 4px); }
+.sv-w4-screen { position: relative; padding: clamp(14px, 1.6vw, 22px); border-radius: 28px; background: var(--intigris-coral); box-shadow: 0 50px 90px -50px rgba(120,45,10,.7); color: #181818; min-width: 0; overflow: hidden; }
+.sv-w4-screen .sf { max-width: none; width: 100%; }
+.sv-w4-label { margin: 0 0 12px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #fcf7eb; }
+@media (max-width: 960px) { .sv-w4-stage { grid-template-columns: 1fr; } .sv-w4-screen { order: -1; } .sv-w4-col--l { text-align: left; } .sv-w4-col--l i { justify-self: start; } .sv-w4-col li::before, .sv-w4-col li::after { display: none; } }
+
+/* W5 · interactive: big benefit titles left, office photo with the explanation right */
+.sv-w5-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 88px); align-items: stretch; }
+.sv-w5-label { margin-top: clamp(28px, 3vw, 40px); font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--intigris-coral); }
+.sv-w5-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.sv-w5-list button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 44px 1fr 24px; align-items: center; gap: 8px; padding: clamp(14px, 1.5vw, 20px) 0; border-bottom: 1px solid rgba(64,35,1,.14); color: rgba(64,35,1,.38); transition: color .3s; }
+.sv-w5-list li:first-child button { border-top: 1px solid rgba(64,35,1,.14); }
+.sv-w5-list button:hover, .sv-w5-list button.on { color: var(--intigris-dark-brown); }
+.sv-w5-list button:focus-visible { outline: 2px solid var(--intigris-coral); outline-offset: 2px; }
+.sv-w5-list i { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.sv-w5-list button.on i { color: var(--intigris-coral); }
+.sv-w5-list b { font-size: clamp(22px, 2.2vw, 32px); font-weight: 500; letter-spacing: -.025em; line-height: 1.1; }
+.sv-w5-arrow { color: var(--intigris-coral); opacity: 0; transform: translateX(-8px); transition: opacity .3s, transform .3s; font-size: 20px; }
+.sv-w5-list button.on .sv-w5-arrow { opacity: 1; transform: none; }
+.sv-w5-photo { position: relative; margin: 0; min-height: 520px; border-radius: 32px; overflow: hidden; background: var(--intigris-dark-brown); }
+.sv-w5-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity .8s, transform 6s linear; }
+.sv-w5-photo img.on { opacity: 1; transform: scale(1); }
+.sv-w5-photo figcaption { position: absolute; left: 18px; right: 18px; bottom: 18px; overflow: hidden; padding: 22px 24px 24px; border-radius: 22px; background: rgba(252,247,235,.95); backdrop-filter: blur(8px); color: var(--intigris-dark-brown); animation: svIn .5s cubic-bezier(.22,.61,.36,1) both; }
+.sv-w5-photo figcaption i { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .1em; color: var(--intigris-coral); }
+.sv-w5-photo figcaption b { display: block; margin-top: 8px; font-size: clamp(20px, 1.8vw, 26px); font-weight: 500; letter-spacing: -.02em; }
+.sv-w5-photo figcaption p { margin: 8px 0 0; font-size: 15.5px; line-height: 1.5; color: rgba(64,35,1,.72); }
+.sv-w5-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--intigris-coral); transform-origin: left; animation: svBar 5s linear both; }
+@media (max-width: 860px) { .sv-w5-grid { grid-template-columns: 1fr; } .sv-w5-photo { min-height: 420px; } }
+
+/* W6 · wide office photo with a white dock of five benefits overlapping it */
+.sv-w6-photo { position: relative; margin: clamp(32px, 4vw, 52px) 0 0; border-radius: 32px; overflow: hidden; aspect-ratio: 21 / 8; }
+.sv-w6-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sv-w6-photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(64,35,1,0) 40%, rgba(64,35,1,.45)); }
+.sv-w6-photo figcaption { position: absolute; z-index: 1; left: 24px; top: 24px; padding: 8px 14px; border-radius: 999px; background: var(--intigris-coral); color: #fcf7eb; font-size: 13px; font-weight: 600; }
+.sv-w6-dock { list-style: none; position: relative; z-index: 1; margin: calc(-1 * clamp(56px, 7vw, 110px)) clamp(12px, 2.4vw, 40px) 0; padding: clamp(10px, 1.2vw, 16px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: #fff; border-radius: 28px; box-shadow: 0 40px 80px -50px rgba(64,35,1,.55); }
+.sv-w6-dock li { display: flex; flex-direction: column; gap: 8px; padding: clamp(16px, 1.8vw, 26px); border-left: 1px solid rgba(64,35,1,.1); }
+.sv-w6-dock li:first-child { border-left: 0; }
+.sv-w6-ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 10px; border-radius: 14px; background: rgba(255,95,54,.1); color: var(--intigris-coral); transition: background .25s, color .25s, transform .25s; }
+.sv-w6-dock li:hover .sv-w6-ico { background: var(--intigris-coral); color: #fcf7eb; transform: translateY(-3px); }
+.sv-w6-dock b { font-size: clamp(17px, 1.35vw, 20px); font-weight: 500; letter-spacing: -.018em; line-height: 1.2; color: var(--intigris-dark-brown); }
+.sv-w6-dock span { font-size: 14px; line-height: 1.5; color: rgba(64,35,1,.66); }
+@media (max-width: 1100px) { .sv-w6-dock { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sv-w6-dock li { border-left: 0; border-top: 1px solid rgba(64,35,1,.1); } .sv-w6-dock li:nth-child(-n+2) { border-top: 0; } }
+@media (max-width: 640px) { .sv-w6-photo { aspect-ratio: 4 / 3; } .sv-w6-dock { grid-template-columns: 1fr; margin-left: 0; margin-right: 0; } .sv-w6-dock li:nth-child(2) { border-top: 1px solid rgba(64,35,1,.1); } }
 
 /* shared step detail */
 .sv-s1-detail h3, .sv-s2-detail h3, .sv-s3-detail h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 500; letter-spacing: -.025em; line-height: 1.08; }

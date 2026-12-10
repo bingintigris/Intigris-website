@@ -317,17 +317,20 @@ const SC_SHOWCASE_CSS = `
 .sc-dot { width: 7px; height: 7px; border-radius: 999px; background: var(--intigris-coral); flex: none; margin-top: 7px; }
 .sc-show { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr); gap: clamp(24px, 3vw, 48px); align-items: start; }
 .sc-show-list { display: flex; flex-direction: column; gap: 10px; }
-.sc-show-item { appearance: none; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 34px 1fr 20px; gap: 12px; align-items: center; padding: 14px 16px; background: var(--intigris-paper); border: 1px solid var(--border); border-radius: 16px; color: var(--intigris-dark-brown); transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.sc-show-item { appearance: none; font: inherit; text-align: left; cursor: pointer; display: grid; grid-template-columns: 40px 1fr 20px; gap: 12px; align-items: center; padding: 14px 16px; background: var(--intigris-paper); border: 1px solid var(--border); border-radius: 16px; color: var(--intigris-dark-brown); transition: background 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 200ms var(--ease-out); }
 .sc-show-item:hover { border-color: var(--intigris-coral); }
 .sc-show-item.is-on { background: var(--intigris-coral); border-color: var(--intigris-coral); color: var(--intigris-dark-brown); transform: translateX(6px); }
-.sc-show-num { font-size: 12px; font-weight: 600; letter-spacing: .12em; color: var(--intigris-coral-700); }
-.sc-show-item.is-on .sc-show-num { color: var(--intigris-dark-brown); }
+.sc-show-ico { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,95,54,.1); color: var(--intigris-coral); transition: background 200ms var(--ease-out), color 200ms var(--ease-out); }
+.sc-show-item.is-on .sc-show-ico { background: rgba(252,247,235,.2); color: #fcf7eb; }
+.sc-show-num { font-style: normal; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--intigris-coral-700); margin-right: 8px; vertical-align: 1px; }
+.sc-show-item.is-on .sc-show-num { color: rgba(252,247,235,.75); }
+.sc-show-item.is-on .sc-show-copy b { color: #fcf7eb; }
 .sc-show-copy { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .sc-show-copy b { font-size: 17px; font-weight: 500; letter-spacing: -.014em; }
 .sc-show-copy small { font-size: 12.5px; color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sc-show-item.is-on .sc-show-copy small { color: rgba(64,35,1,.75); }
 .sc-show-arrow { color: var(--intigris-coral); transition: transform 200ms var(--ease-out); }
-.sc-show-item.is-on .sc-show-arrow { color: var(--intigris-dark-brown); transform: translateX(3px); }
+.sc-show-item.is-on .sc-show-arrow { color: #fcf7eb; transform: translateX(3px); }
 .sc-show-stage { background: var(--intigris-paper); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: clamp(20px, 2.5vw, 36px); }
 .sc-show-stage--stack { display: flex; flex-direction: column; gap: clamp(20px, 2.5vw, 32px); }
 .sc-show-detail--stack h3 { margin: 0 0 14px; }
@@ -349,12 +352,24 @@ const SC_SHOWCASE_CSS = `
 @media (prefers-reduced-motion: reduce) { .sc-show-screen, .sc-show-detail { animation: none; } }
 `;
 
+/* line icons for the step list, one per step (by illo kind); Bing 2026-12-09 */
+const SS_ICON_PATHS = {
+  lead: 'M4 13h4l1.5 2.5h5L16 13h4M4 13l2.2-7.2A1.5 1.5 0 0 1 7.6 4.7h8.8a1.5 1.5 0 0 1 1.4 1.1L20 13v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5V13Z',
+  account: 'M4 20V6.5A1.5 1.5 0 0 1 5.5 5H12v15M12 9h6.5A1.5 1.5 0 0 1 20 10.5V20M3 20h18M7.5 9h1.5m-1.5 3.5h1.5M7.5 16h1.5m6-3.5h1.5M15 16h1.5',
+  pipeline: 'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v5h-4z',
+  forecast: 'M4 19h16M5 15l4-4 3.5 3L19 7m0 0h-4.5M19 7v4.5',
+  quote: 'M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8L14 3.5Zm0 0V8h4.5M9 13l2 2 4-4',
+  dashboard: 'M4 15a8 8 0 1 1 16 0M12 15l3.5-4.5M4 19h16',
+};
+const SsIcon = ({ kind }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={SS_ICON_PATHS[kind]} /></svg>;
+
 function V3SalesShowcase({ head }) {
   const steps = SS_STEPS();
   const [active, setActive] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
   const reduce = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  React.useEffect(() => { if (paused || reduce) return; const t = setInterval(() => setActive(a => (a + 1) % steps.length), 6000); return () => clearInterval(t); }, [paused]);
+  /* each step gets its full 6s (also after a click), so a progress bar can follow it */
+  React.useEffect(() => { if (paused || reduce) return; const t = setTimeout(() => setActive(a => (a + 1) % steps.length), 6000); return () => clearTimeout(t); }, [paused, active]);
   const s = steps[active];
   return (
     <section id="how" className="ck-section sc-showcase">
@@ -364,7 +379,7 @@ function V3SalesShowcase({ head }) {
           <div className="sc-show-list">
             {steps.map((st, i) => (
               <button key={st.num} type="button" className={'sc-show-item' + (i === active ? ' is-on' : '')} onClick={() => setActive(i)} aria-pressed={i === active}>
-                <span className="sc-show-num">{st.num}</span>
+                <span className="sc-show-ico"><SsIcon kind={st.illo} /></span>
                 <span className="sc-show-copy"><b>{st.title}</b><small>{st.points[0]} · {st.points[1]}</small></span>
                 <span className="sc-show-arrow" aria-hidden>→</span>
               </button>
